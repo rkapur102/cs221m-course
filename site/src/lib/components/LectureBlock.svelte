@@ -106,8 +106,8 @@
 
 	.supplemental a {
 		color: var(--cardinal);
-		text-decoration-color: rgba(140, 21, 21, 0.35);
-		text-underline-offset: 0.15em;
+		text-decoration-color: var(--link-underline);
+		text-underline-offset: var(--link-offset);
 	}
 
 	.supplemental a:hover {

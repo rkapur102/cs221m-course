@@ -57,6 +57,11 @@
 	/* Space above a subpage's title, clearing the top bar (logo 4rem plus its padding). */
 	--page-top: 7rem;
 
+	/* The site's one link style: cardinal text, a light cardinal underline that deepens on hover. */
+	--link-underline: rgba(140, 21, 21, 0.35);
+	--link-offset: 0.15em;
+	--link-ease: 150ms ease;
+
 	--font-title: 'Forum', Georgia, serif;
 	--font-sub: 'Nunito Sans', system-ui, sans-serif;
 	--font-body: 'Prompt', system-ui, sans-serif;
