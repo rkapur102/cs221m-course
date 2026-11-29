@@ -24,16 +24,16 @@
 		<link href="../_app/immutable/chunks/DPhby1z4.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/BVAi5cWk.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D19jwMRw.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.D9h4I7Fa.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.nyCnBIfn.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.CYHHSoXA.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.CWq6kqwF.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/C3lqtmV2.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/CLyPWJOD.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/5.ccRiAsWe.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/BSkVvw1H.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/5.POyWIN4r.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/CpsaJwLT.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/XuR_JW7R.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/Bfkz6HRi.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/Ds2LCphl.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CXSYpncw.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DQ7zo-AO.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/O77xW6IW.js" rel="modulepreload">
 		<!--12qhfyh--><!--[0--><meta name="robots" content="noindex, nofollow"/><!--]--> <link rel="preload" href="/cs221m-course/fonts/Forum-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous"/><!----><!--rkhiic--><!----><title>Week 5 | CS 221M</title>
 		<link href="../_app/immutable/assets/0.ChNYQ9cg.css" rel="stylesheet">
 		<link href="../_app/immutable/assets/SiteFooter.U0ucNgSW.css" rel="stylesheet">
@@ -45,7 +45,7 @@
 <p>The result was a map of where the relevant information was stored and how it flowed through the model. More specifically, information about the Eiffel Tower stayed at “Eiffel” in the early layers, then moved to the final token around layer 26. In this sort of analysis, we can also choose a finer <strong>mediator</strong>. Each attention layer is made of several heads that pull information from other tokens. Swapping one head’s output at a time showed that just a single head was responsible for moving this information to the final token! Finally, interventions can be combined. Patching from the Tokyo prompt and from “Eiffel Tower is in the city of” at once made the model answer “Tokyo”, which neither source prompt answers on its own (they answer “Japan” and “Paris”), so the patches must have carried abstract variables: which monument <em>and</em> which attribute.</p>
 <p>Mediation tells us <em>where</em> information flows, and Lecture 8 shifted our focus to what <em>role</em> information plays. <strong>Causal abstraction</strong> describes both a step-by-step algorithm and a neural network as <strong>causal models</strong>: directed acyclic graphs whose nodes are variables, each getting its value from a <strong>mechanism</strong> (a function of its parents, which are the variables with edges into it!). Intervening to fix one variable therefore changes everything downstream, which gives us a way to compare the two. For the network, the variables are its neurons, so we can ask whether each of the algorithm’s variables corresponds to some group of them. </p>
 <p>Our example algorithm from the notebook read four letters and decided whether its two pairs follow the same pattern (the <strong>hierarchical equality task</strong>: AABB and ABCD do, ABCC does not), first checking each pair and then comparing the two answers. To test that correspondence, an <strong>alignment</strong> maps each variable of the algorithm to a set of the network’s neurons. We verify an alignment with interchange interventions: if it is right, replacing those neurons’ values with their values from another input should change the network’s output exactly as the algorithm predicts. <strong>Interchange intervention accuracy (IIA)</strong> (a key metric and often the y-axis on mechanistic interpretability result graphs, alongside layers as the x-axis!) is the fraction of input pairs on which this holds. The correct alignment scored a perfect 1.0, while moving a single neuron into the wrong group dropped it to about 0.85, so IIA is sensitive to the network’s actual structure!</p>
-<p>This week closes out the core material of the course. Since an IIA score is only as informative as the input pairs that produce it, Lecture 9 on <strong>counterfactual design</strong> provides guidance on how to choose pairs that most effectively test a variable; these are singular pairs that directly change it as well as the output the algorithm predicts, and which cannot be explained equally well by a competing variable. Lecture 10 then drops the assumption that each variable is aligned with a disjoint set of neurons (which we made so far!). Neurons in language models are often <strong>polysemantic</strong> (just like polysemous words! each refers to several unrelated concepts), so <strong>distributed alignment search (DAS)</strong> looks for variables along learned directions in activation space, and we will use it to test whether an intervention can change one attribute of an entity, like the country of Paris, while leaving the others intact. From week 6 onward, the course turns to guest lectures and <a href="https://github.com/rkapur102/cs221m-course/blob/main/materials/final-project.pdf" target="_blank" rel="noopener">final projects</a>, where you will bring these methods to questions of your own!</p>
+<p>This week closes out the core material of the course. Since an IIA score is only as informative as the input pairs that produce it, Lecture 9 on <strong>counterfactual design</strong> provides guidance on how to choose pairs that most effectively test a variable; these are singular pairs that directly change it as well as the output the algorithm predicts, and which cannot be explained equally well by a competing variable. Lecture 10 then drops the assumption that each variable is aligned with a disjoint set of neurons (which we made so far!). Neurons in language models are often <strong>polysemantic</strong> (just like polysemous words! each refers to several unrelated concepts), so <strong>distributed alignment search (DAS)</strong> looks for variables along learned directions in activation space, and we will use it to test whether an intervention can change one attribute of an entity, like the country of Paris, while leaving the others intact. From week 6 onward, the course turns to guest lectures and <a href="/cs221m-course/materials/final-project.pdf" target="_blank" rel="noopener">final projects</a>, where you will bring these methods to questions of your own!</p>
 <hr>
 <p><strong>What we learned from last week’s notebooks</strong></p>
 <p><em>Causal mediation analysis</em></p>
@@ -70,17 +70,17 @@
 			
 			<script>
 				{
-					__sveltekit_1pulmka = {
+					__sveltekit_rewdsp = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1795974250888",
+						version: "1795976575696",
 						assets: "/cs221m-course"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.r2dJI8Yf.js").then(async (kit) => {
-						kit.init(__sveltekit_1pulmka);
-						const app = await import("../_app/immutable/entry/app.D9h4I7Fa.js");
+						kit.init(__sveltekit_rewdsp);
+						const app = await import("../_app/immutable/entry/app.CYHHSoXA.js");
 						kit.start(app, element, {
 							node_ids: [0, 5],
 							data: [null,null],
