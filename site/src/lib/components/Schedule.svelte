@@ -70,13 +70,13 @@
 									<span class="num">{parts.label}</span>
 									<span class="name"
 										>{parts.name}{#if row.link}<a class="tag" href={linkHref(row.link.url)} target="_blank" rel="noopener"
-												><span class="label">{row.link.label}</span><ExternalLink class="ext" size="0.83rem" strokeWidth={2} aria-hidden="true" /></a
+												><span class="label">{row.link.label}</span><ExternalLink class="ext" size="1.15em" strokeWidth={2} aria-hidden="true" /></a
 											>{/if}{#if row.readings}<button
 												type="button"
 												class="tag"
 												aria-expanded={openReadings[row.date] ?? false}
 												onclick={() => (openReadings[row.date] = !openReadings[row.date])}
-												><span class="label">Suggested readings</span><ChevronDown class="chev" size="0.83rem" strokeWidth={2} aria-hidden="true" /></button
+												><span class="label">Suggested readings</span><ChevronDown class="chev" size="1.15em" strokeWidth={2} aria-hidden="true" /></button
 											>{/if}</span
 									>
 								</span>
@@ -331,17 +331,21 @@
 		background: transparent;
 		color: var(--cardinal);
 		font-family: var(--font-sub);
-		font-size: 0.82rem;
-		font-weight: 600;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
 		line-height: 1;
+		text-transform: uppercase;
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: pointer;
 		transition: background-color 150ms ease;
 	}
 
+	/* Caps sit high in a line-height:1 box; this centers them on the icons. */
 	.tag .label {
 		display: block;
+		padding-top: var(--caps-nudge);
 	}
 
 	.tag :global(svg) {

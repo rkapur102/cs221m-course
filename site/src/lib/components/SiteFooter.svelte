@@ -64,9 +64,10 @@
 
 	.label {
 		font-family: var(--font-sub);
-		font-size: 0.85rem;
-		font-weight: 600;
-		line-height: 1.15rem;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
 	}
 
 	.sponsor-logo img {

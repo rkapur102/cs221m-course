@@ -34,7 +34,9 @@
 	}
 
 	.num {
-		font-weight: 600;
+		font-variant-caps: all-small-caps;
+		letter-spacing: 0.06em;
+		font-weight: 700;
 		color: var(--muted);
 	}
 

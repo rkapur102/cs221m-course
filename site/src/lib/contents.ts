@@ -4,7 +4,7 @@ import type { View } from './view.svelte.ts';
 export interface ContentsItem {
 	href: string;
 	label: string;
-	/** Tag before the label, in the site's own terms (e.g. "Lecture 3", "Guest"). */
+	/** Small-caps tag before the label, in the site's own terms (e.g. "Lecture 3", "Guest"). */
 	tag?: string;
 	/** Parts of this section, each linking to its own spot (e.g. Logistics > Syllabus). */
 	children?: ContentsItem[];
