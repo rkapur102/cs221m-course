@@ -46,8 +46,6 @@
 	--ink: #1a1a1a;
 	/* Secondary text uses the same black as body text (no gray). */
 	--muted: #1a1a1a;
-	/* Nunito Sans caps in a line-height:1 box sit slightly high; this padding centers them on icons. */
-	--caps-nudge: 0.055em;
 	--bg: #ffffff;
 	--content: 60rem;
 	/* Side gutter for every content column; roomier on phones. */
@@ -125,10 +123,8 @@ html[data-view='enrolled']:not([data-ready]) body {
 	gap: 0.6em;
 	padding: 0.55rem 0.85rem;
 	font-family: var(--font-sub);
-	font-weight: 700;
-	font-size: 0.72rem;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-weight: 600;
+	font-size: 0.82rem;
 	line-height: 1;
 	white-space: nowrap;
 	color: var(--ink);
@@ -146,10 +142,8 @@ html[data-view='enrolled']:not([data-ready]) body {
 	flex: none;
 }
 
-/* Caps sit high in a line-height:1 box; this centers them on the icons. */
 .btn-quiet .label {
 	display: block;
-	padding-top: var(--caps-nudge);
 }
 
 .btn-quiet:hover {

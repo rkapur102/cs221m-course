@@ -55,10 +55,8 @@
 		height: 2.25rem;
 		padding: 0 0.85rem;
 		font-family: var(--font-sub);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		font-size: 0.85rem;
+		font-weight: 600;
 		white-space: nowrap;
 		line-height: 1;
 		border: 0;
@@ -76,10 +74,8 @@
 		flex: none;
 	}
 
-	/* Caps sit high in the line box; nudge them so they center on the icon. */
 	button span {
 		display: block;
-		padding-top: var(--caps-nudge);
 	}
 
 	button:hover {

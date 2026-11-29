@@ -304,8 +304,6 @@
 		font-family: var(--font-sub);
 		font-weight: 600;
 		font-size: 1.05rem;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
 		color: var(--cardinal);
 	}
 
@@ -361,8 +359,6 @@
 		font-family: var(--font-sub);
 		font-size: 0.78rem;
 		font-weight: 600;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
 		color: var(--muted);
 		text-decoration: none;
 	}
@@ -415,7 +411,6 @@
 
 		.sub {
 			font-size: 0.9rem;
-			letter-spacing: 0.08em;
 			text-wrap: balance;
 		}
 	}

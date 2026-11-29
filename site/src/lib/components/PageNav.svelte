@@ -306,10 +306,8 @@
 		background: none;
 		color: var(--ink);
 		font-family: var(--font-sub);
-		font-weight: 700;
-		font-size: 0.72rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		font-weight: 600;
+		font-size: 0.85rem;
 		line-height: 1;
 		cursor: pointer;
 	}
@@ -317,7 +315,8 @@
 		flex: none;
 	}
 	.current .label {
-		padding-top: var(--caps-nudge);
+		/* Room for descenders, which overflow: hidden would otherwise clip. */
+		line-height: 1.3;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -361,7 +360,7 @@
 		mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 1.25rem), transparent);
 	}
 
-	/* Two columns: the small-caps tag ("Lecture 3", "Guest") and the name; headings sit over the names. */
+	/* Two columns: the tag ("Lecture 3", "Guest") and the name; headings sit over the names. */
 	.item {
 		display: grid;
 		grid-template-columns: 4.1rem 1fr;
@@ -371,11 +370,9 @@
 		display: block;
 		margin: 1rem 0 0.3rem;
 		padding-left: 4.5rem;
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		line-height: 1.3;
+		font-size: 0.8rem;
+		font-weight: 600;
+		line-height: 0.9rem;
 		color: var(--cardinal);
 		text-decoration: none;
 	}
@@ -412,10 +409,8 @@
 		padding: 0.1rem 0;
 	}
 	.tag {
-		font-size: 0.6rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-size: 0.72rem;
+		font-weight: 600;
 		white-space: nowrap;
 	}
 	.item:hover .text {
@@ -439,7 +434,6 @@
 		}
 		.current {
 			gap: 0.4rem;
-			letter-spacing: 0.08em;
 		}
 	}
 

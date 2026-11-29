@@ -20,16 +20,16 @@
 	<div class="buttons">
 		{#each lecture.notebooks as nb}
 			<a class="btn-quiet" href={colabUrl(nb.file)} target="_blank" rel="noopener">
-				<NotebookPen size="1.35em" strokeWidth={1.75} aria-hidden="true" />
+				<NotebookPen size="0.97rem" strokeWidth={1.75} aria-hidden="true" />
 				<span class="label">Open notebook{nb.label ? ` (${nb.label})` : ''} in Colab</span>
-				<ExternalLink size="1.15em" strokeWidth={1.75} aria-hidden="true" />
+				<ExternalLink size="0.83rem" strokeWidth={1.75} aria-hidden="true" />
 			</a>
 		{/each}
 		{#if lecture.slides}
 			<a class="btn-quiet" href={href(slidesUrl(lecture.num))} target="_blank" rel="noopener">
-				<Presentation size="1.35em" strokeWidth={1.75} aria-hidden="true" />
+				<Presentation size="0.97rem" strokeWidth={1.75} aria-hidden="true" />
 				<span class="label">Slides (PDF)</span>
-				<ExternalLink size="1.15em" strokeWidth={1.75} aria-hidden="true" />
+				<ExternalLink size="0.83rem" strokeWidth={1.75} aria-hidden="true" />
 			</a>
 		{/if}
 	</div>
@@ -88,10 +88,10 @@
 	h3 {
 		margin: 0 0 0.8rem;
 		font-family: var(--font-sub);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		font-size: 0.85rem;
+		font-weight: 600;
+		/* The old line height (0.72rem caps at 1.15), so the readings below stay put. */
+		line-height: 0.83rem;
 		color: var(--muted);
 	}
 
