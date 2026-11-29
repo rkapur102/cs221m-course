@@ -1,9 +1,10 @@
 <script lang="ts">
 	import LeadIn from '#lib/components/LeadIn.svelte';
 	import { bridgingHtml } from '../../lib/bridging';
+	import { base } from '../../lib/paths';
 	import { closing, courseStoryId, progressFor } from '../../lib/course';
 
-	const html = bridgingHtml(closing.bridging);
+	const html = bridgingHtml(closing.bridging, base);
 </script>
 
 <svelte:head>

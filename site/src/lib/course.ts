@@ -66,8 +66,9 @@ export function scheduleWeekAnchor(n: number): string {
 	return `schedule-week-${n}`;
 }
 
+/** Slides PDFs are served by the site itself (site/static/materials links to the repo's materials/). */
 export function slidesUrl(n: number): string {
-	return `https://github.com/${REPO}/blob/main/materials/${String(n).padStart(2, '0')}_slides.pdf`;
+	return `/materials/${String(n).padStart(2, '0')}_slides.pdf`;
 }
 
 export const weeks: Week[] = [
@@ -250,7 +251,7 @@ export const guestRows: ScheduleRow[] = [
 	{ week: 6, date: 'Mon. May 4', title: 'Guest lecture: Chris Potts', link: { label: 'Slides', url: 'https://docs.google.com/presentation/d/1BOVhpBoGD-At0hrsHruK78ZYSFU0dEKW1ztY03IwDrk/edit?usp=sharing' } },
 	{ week: 6, date: 'Wed. May 6', title: 'Guest lecture: Jack Merullo' },
 	{ week: 7, date: 'Mon. May 11', title: 'Guest lecture: David Bau' },
-	{ week: 7, date: 'Wed. May 13', title: 'Mid-project check-in', link: { label: 'Final project description', url: 'https://github.com/rkapur102/cs221m-course/blob/main/materials/final-project.pdf' } },
+	{ week: 7, date: 'Wed. May 13', title: 'Mid-project check-in', link: { label: 'Final project description', url: '/materials/final-project.pdf' } },
 	{ week: 8, date: 'Mon. May 18', title: 'Guest lecture: Neel Nanda' },
 	{
 		week: 8,
@@ -267,7 +268,7 @@ export const guestRows: ScheduleRow[] = [
 	{ week: 9, date: 'Mon. May 25', title: 'No lecture (Memorial Day)' },
 	{ week: 9, date: 'Wed. May 27', title: 'Guest lecture: Jack Lindsey' },
 	{ week: 10, date: 'Mon. June 1', title: 'Guest lecture: Naomi Saphra' },
-	{ week: 10, date: 'Wed. June 3', title: 'Project presentations', link: { label: 'Final project description', url: 'https://github.com/rkapur102/cs221m-course/blob/main/materials/final-project.pdf' } },
+	{ week: 10, date: 'Wed. June 3', title: 'Project presentations', link: { label: 'Final project description', url: '/materials/final-project.pdf' } },
 ];
 
 export const extras: Lecture[] = [

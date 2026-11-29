@@ -4,6 +4,7 @@
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Presentation from '@lucide/svelte/icons/presentation';
 	import { colabUrl, lectureLabel, slidesUrl, type Lecture } from '../course';
+	import { href } from '../paths';
 
 	let { lecture }: { lecture: Lecture } = $props();
 	const headText = $derived(`${lectureLabel(lecture)}: ${lecture.title}`);
@@ -25,7 +26,7 @@
 			</a>
 		{/each}
 		{#if lecture.slides}
-			<a class="btn-quiet" href={slidesUrl(lecture.num)} target="_blank" rel="noopener">
+			<a class="btn-quiet" href={href(slidesUrl(lecture.num))} target="_blank" rel="noopener">
 				<Presentation size="1.35em" strokeWidth={1.75} aria-hidden="true" />
 				<span class="label">Slides (PDF)</span>
 				<ExternalLink size="1.15em" strokeWidth={1.75} aria-hidden="true" />

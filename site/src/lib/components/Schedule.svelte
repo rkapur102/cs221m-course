@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, weeks, type ScheduleRow, type Tag } from '../course';
 	import { viewState } from '../view.svelte.ts';
-	import { href } from '../paths';
+	import { href, linkHref } from '../paths';
 	import TagMark from './TagMark.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -69,7 +69,7 @@
 								<span class="title numbered">
 									<span class="num">{parts.label}</span>
 									<span class="name"
-										>{parts.name}{#if row.link}<a class="tag" href={row.link.url} target="_blank" rel="noopener"
+										>{parts.name}{#if row.link}<a class="tag" href={linkHref(row.link.url)} target="_blank" rel="noopener"
 												><span class="label">{row.link.label}</span><ExternalLink class="ext" size="1.15em" strokeWidth={2} aria-hidden="true" /></a
 											>{/if}{#if row.readings}<button
 												type="button"

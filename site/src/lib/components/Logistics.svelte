@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { href } from '../paths';
 	const email = 'cs221m-spr2526-staff@lists.stanford.edu';
 </script>
 
@@ -20,7 +21,7 @@
 	</ul>
 
 	<h3 id="logistics-syllabus">Syllabus</h3>
-	<p>Please download the syllabus <a href="https://github.com/rkapur102/cs221m-course/blob/main/materials/syllabus.pdf" target="_blank" rel="noopener"><b>here</b></a>.</p>
+	<p>Please download the syllabus <a href={href('/materials/syllabus.pdf')} target="_blank" rel="noopener"><b>here</b></a>.</p>
 </div>
 
 <style>

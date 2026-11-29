@@ -23,7 +23,7 @@ describe('course', () => {
 	});
 	it('urls', () => {
 		expect(colabUrl('04_probes.ipynb')).toBe('https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/04_probes.ipynb');
-		expect(slidesUrl(3)).toBe('https://github.com/rkapur102/cs221m-course/blob/main/materials/03_slides.pdf');
+		expect(slidesUrl(3)).toBe('/materials/03_slides.pdf');
 	});
 	it('bridging files', () => {
 		expect(weeks.map((w) => w.bridging)).toEqual(['00_into_week_1.md', '01_week_1_to_week_2.md', '02_week_2_to_week_3.md', '03_week_3_to_week_4.md', '04_week_4_to_week_5.md']);
