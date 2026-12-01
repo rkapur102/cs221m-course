@@ -47,11 +47,13 @@
 	const draw = $derived(1 - Math.pow(1 - intro.progress, 2));
 
 	let cancelAutoScroll: (() => void) | undefined;
+	/** Set by layoutPlots(): the column is narrower than its full width (phones), so no auto-scroll. */
+	let phoneLayout = false;
 
 	/** After the intro runs out on its own, glide down to the course details unless the visitor acts first. */
 	function scheduleAutoScroll() {
 		const target = document.getElementById('about');
-		if (!target || prefersReducedMotion() || window.scrollY > 0) return;
+		if (!target || phoneLayout || prefersReducedMotion() || window.scrollY > 0) return;
 		const ctrl = new AbortController();
 		const { signal } = ctrl;
 		const events = ['wheel', 'touchstart', 'keydown', 'pointerdown', 'pagehide'] as const;
@@ -254,7 +256,13 @@
 		const lower = 0.5 * oneMost;
 		const t = Math.min(1, Math.max(0, (one - 24 * rem) / (12 * rem)));
 		const desktop = t * t * (3 - 2 * t);
-		const sized = (cap: number) => cap - (cap - Math.min(cap, Math.max(room, lower))) * (1 - desktop);
+		// On phones the first screen ends just under the cue's arrow: the space below it (the foot's
+		// padding) can sit past the bottom edge, so the plot gets that height instead of empty space.
+		const phoneRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
+		const sized = (cap: number) => cap - (cap - Math.min(cap, Math.max(phoneRoom, lower))) * (1 - desktop);
+		// The glide down to the details after the intro is for full-width layouts; on phones the first
+		// screen already ends at the cue.
+		phoneLayout = one < 36 * rem;
 		// Three plots, then two, then one. Fewer plots are never drawn taller than the site-wide ceiling
 		// (plotCeiling: the height of three plots at the switch to two). Each layout stays while its plots
 		// are as tall as the next one's would be; once they would be shorter, the next takes over. At each
