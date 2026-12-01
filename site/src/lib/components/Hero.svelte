@@ -220,10 +220,23 @@
 
 	const homeStories = homeStoryIds.map((id) => storyPoints(id));
 
+	let svhProbe: HTMLDivElement | undefined;
+	function screenHeight(): number {
+		if (typeof CSS === 'undefined' || !CSS.supports('height', '100svh')) return window.innerHeight;
+		if (!svhProbe) {
+			svhProbe = document.createElement('div');
+			svhProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+			document.body.appendChild(svhProbe);
+		}
+		return svhProbe.getBoundingClientRect().height || window.innerHeight;
+	}
+
 	function layoutPlots() {
 		if (!hero || !subEl || !cueEl || !plotsEl) return;
 		const vw = window.innerWidth;
-		const vh = window.innerHeight;
+		// The screen's height with the browser's toolbars showing (100svh): it stays the same while a phone's
+		// toolbar collapses or reappears during a swipe, so the plots do not resize as the page is moved.
+		const vh = screenHeight();
 		const heroCs = getComputedStyle(hero);
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 		const content = hero.clientWidth - parseFloat(heroCs.paddingLeft) - parseFloat(heroCs.paddingRight);
@@ -396,6 +409,8 @@
 		return () => {
 			window.removeEventListener('resize', layoutPlots);
 			if (easing) cancelAnimationFrame(easing.raf);
+			svhProbe?.remove();
+			svhProbe = undefined;
 		};
 	});
 
