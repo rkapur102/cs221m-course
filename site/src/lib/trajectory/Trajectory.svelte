@@ -272,7 +272,7 @@
 			ctx.lineWidth = mk.ring ? 2 : 1.5;
 			ctx.stroke();
 			if (!showLabels) return;
-			const markerFont = Math.max(11, font);
+			const markerFont = font;
 			ctx.font = labelFont(markerFont);
 			const tw = ctx.measureText(mk.label).width;
 			const gap = r * 2.6 + 4;

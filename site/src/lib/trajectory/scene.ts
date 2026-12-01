@@ -45,11 +45,9 @@ export const scaleFor = (showCloud: boolean, zoom: number, radius: number) => ((
 export const lineWidth = (m: number, lineScale = 1) => Math.min(3.4, Math.max(1.3, m * 0.0085)) * lineScale;
 /** Radius of the Start and End dots. */
 export const endRadius = (line: number) => Math.max(2.5, line * 1.35);
-/**
- * Label size for a canvas whose shorter side is m (labels are left out below 60). Not rounded: a whole-
- * pixel step would make the space the labels need jump, and the plots' size with it.
- */
-export const labelSize = (m: number) => Math.min(12, Math.max(9.5, m * 0.026));
+/** Size of every label on a plot (Start, End, and the week marker): one fixed size on every plot. */
+export const LABEL_PX = 13;
+export const labelSize = (_m: number) => LABEL_PX;
 
 /**
  * The floor grid: short pieces whose alpha (0.1 x fall) falls off with distance from the center, so it

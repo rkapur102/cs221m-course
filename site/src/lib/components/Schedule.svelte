@@ -177,9 +177,8 @@
 	.week {
 		font-family: var(--font-title);
 		/* 1.35rem on wide screens, along the shared sub-heading scale (app.css). */
-		/* Sub-heading: --wide rem on wide screens, along the shared heading curve (app.css), stopping at 75% of it. */
-		--wide: 1.35;
-		font-size: max(calc(var(--wide) * 0.75rem), calc(var(--heading-curve) * var(--wide) / 3.9));
+		/* One size on every screen: the lecture titles beside it do not shrink, so it never drops below them. */
+		font-size: 1.35rem;
 		line-height: 1.3;
 	}
 
@@ -199,9 +198,11 @@
 		grid-template-columns: 7.5rem 1fr;
 	}
 
+	/* Dates and the cardinal labels: the same light Prompt as the rest of the row, a step smaller than the
+	   titles (0.9rem, the size of the footer text). */
 	.date {
 		font-family: var(--font-body);
-		font-size: 0.82rem;
+		font-size: 0.9rem;
 		color: var(--muted);
 		white-space: nowrap;
 	}
@@ -216,8 +217,7 @@
 
 	.num {
 		font-family: var(--font-body);
-		font-size: 0.82rem;
-		font-weight: 400;
+		font-size: 0.9rem;
 		color: var(--cardinal);
 		white-space: nowrap;
 	}

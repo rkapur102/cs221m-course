@@ -170,52 +170,13 @@
 	let plotZoom = $state(1);
 	let plotShift = $state(0);
 
-	// Prompt's proportions (per em): the font box above and below the baseline, and capital height.
-	// Used only while the font is still loading; once it is in, the text is measured directly.
-	const ASCENT = 1.09;
-	const DESCENT = 0.42;
-	const CAP = 0.7;
-
-	/** Viewport rect of the font box of an element's first text's last line, as laid out. */
-	function textRect(el: HTMLElement): DOMRect | null {
-		const node = [...el.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
-		if (!node) return null;
-		const range = document.createRange();
-		range.selectNodeContents(node);
-		const rects = range.getClientRects();
-		return rects.length ? rects[rects.length - 1] : null;
-	}
-
 	/**
-	 * Where the text sits inside its boxes: how far the subtitle's box reaches below its baseline, and
-	 * how far below the top of the cue's box its capitals start.
+	 * The gaps are measured from the letters: the subtitle is trimmed to the baseline of its last line and
+	 * the cue's label to the top of its capitals (text-box, in the CSS), so only the cue's own padding sits
+	 * between the gap and its letters.
 	 */
 	function textInsets(): { subBelowBaseline: number; cueCapInset: number } {
-		const subCs = getComputedStyle(subEl);
-		const cueCs = getComputedStyle(cueEl);
-		const subBox = subEl.getBoundingClientRect();
-		const cueBox = cueEl.getBoundingClientRect();
-		if (document.fonts.check(`300 ${subCs.fontSize} Prompt`)) {
-			const sub = textRect(subEl);
-			const cue = textRect(cueEl);
-			const ctx = document.createElement('canvas').getContext('2d')!;
-			ctx.font = `300 ${subCs.fontSize} Prompt`;
-			const subDescent = ctx.measureText('H').fontBoundingBoxDescent;
-			ctx.font = `300 ${cueCs.fontSize} Prompt`;
-			const m = ctx.measureText('H');
-			if (sub && cue)
-				return {
-					subBelowBaseline: subBox.bottom - (sub.bottom - subDescent),
-					cueCapInset: cue.top + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent - cueBox.top
-				};
-		}
-		const lineIn = (size: number, line: number) => (line - (ASCENT + DESCENT) * size) / 2;
-		const subSize = parseFloat(subCs.fontSize);
-		const cueSize = parseFloat(cueCs.fontSize);
-		return {
-			subBelowBaseline: lineIn(subSize, parseFloat(subCs.lineHeight)) + DESCENT * subSize,
-			cueCapInset: parseFloat(cueCs.paddingTop) + lineIn(cueSize, parseFloat(cueCs.lineHeight)) + (ASCENT - CAP) * cueSize
-		};
+		return { subBelowBaseline: 0, cueCapInset: parseFloat(getComputedStyle(cueEl).paddingTop) };
 	}
 
 	const homeStories = homeStoryIds.map((id) => storyPoints(id));
@@ -488,7 +449,7 @@
 	<div class="foot">
 		<!-- Always laid out so the plots do not shift when the cue appears after the intro. -->
 		<a class="cue" bind:this={cueEl} class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href="#about" tabindex={started && !done ? -1 : 0}>
-			Details
+			<span class="cue-label">Details</span>
 			<ArrowDown size="0.78rem" strokeWidth={1.25} aria-hidden="true" />
 		</a>
 	</div>
@@ -577,6 +538,8 @@
 		line-height: 1.4;
 		text-wrap: balance;
 		color: var(--cardinal);
+		/* Trimmed to the baseline, so the gap below is measured from the letters. */
+		text-box: trim-end cap alphabetic;
 	}
 
 	.plots {
@@ -646,6 +609,11 @@
 		align-items: center;
 		gap: 0.25rem;
 		padding: 0.4rem 0.8rem;
+	}
+
+	/* Trimmed to the top of the capitals, so the gap above is measured from the letters. */
+	.cue-label {
+		text-box: trim-start cap alphabetic;
 	}
 
 	.cue:hover,

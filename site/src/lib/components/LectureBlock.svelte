@@ -91,10 +91,10 @@
 	h3 {
 		margin: 0 0 0.8rem;
 		font-family: var(--font-body);
-		font-size: 0.86rem;
+		/* The same size as the readings below it. */
+		font-size: inherit;
 		font-weight: 300;
-		/* The height it had as small capitals, so the readings below stay put. */
-		line-height: 0.83rem;
+		line-height: 1.4;
 		color: var(--muted);
 	}
 

@@ -5,46 +5,67 @@
 	let { lectures }: { lectures: Lecture[] } = $props();
 </script>
 
-<ul class="lectures">
+<ul class="lectures" class:dated={viewState.current === 'enrolled'}>
 	{#each lectures as lec (lec.title)}
 		<li>
-			<span class="num">{lectureLabel(lec)}</span>
-			<span class="title">{lec.title}</span>
-			{#if viewState.current === 'enrolled' && lec.num > 0}<span class="date">{lec.date}</span>{/if}
+			<!-- No space inside the label (its margins set the gaps); one space before the title, where it can wrap. -->
+			<span class="meta"><span class="num">{lectureLabel(lec)}</span>{#if viewState.current === 'enrolled' && lec.num > 0}<span class="date">{lec.date}</span>{/if}</span> <span class="title">{lec.title}</span>
 		</li>
 	{/each}
 </ul>
 
 <style>
+	/* Each lecture reads as one line of text: its label (the cardinal "Lecture N", as in the homepage
+	   schedule), then its title. Where it does not fit it wraps like a sentence, so the label stays on the
+	   line with the start of its title and each lecture stays one group, on any width. */
 	.lectures {
-		margin: 0.75rem 0 0;
+		margin: 1rem 0 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-body);
 		font-size: 1.1rem;
-		line-height: 1.5;
+		line-height: 1.4;
 	}
 
 	li {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		align-items: baseline;
-		gap: 0 0.7em;
+		text-wrap: balance;
+	}
+
+	li + li {
+		margin-top: 0.7rem;
+	}
+
+	/* Trimmed to the baseline of the last line, so the space below the header is measured from the
+	   letters (LeadIn); in the Student view the title is its own block, so it is trimmed too. */
+	li:last-child,
+	.dated li:last-child .title {
+		text-box: trim-end cap alphabetic;
+	}
+
+	/* With dates (Student view) the title is one unit: it shares the line with the label and date when it
+	   fits, and otherwise moves to its own line as a whole, so the date never runs into the title's words. */
+	.dated .title {
+		display: inline-block;
+	}
+
+	/* The label and date never split from each other. */
+	.meta {
+		white-space: nowrap;
+		/* With the space before the title, about 0.6em. */
+		margin-right: 0.35em;
 	}
 
 	.num {
-		font-family: var(--font-body);
-		font-weight: 300;
-		color: var(--muted);
+		color: var(--cardinal);
+	}
+
+	.date {
+		margin-left: 0.5em;
+		font-style: italic;
+		color: var(--ink);
 	}
 
 	.title {
 		color: var(--ink);
-	}
-
-	.date {
-		font-size: 0.85rem;
-		color: var(--muted);
 	}
 </style>

@@ -68,7 +68,8 @@ export function contentsFor(view: View): ContentsGroup[] {
 	];
 	for (const w of weeks) {
 		groups.push({
-			heading: `Week ${w.n}`,
+			// Named for the page it opens, as the navigator's bar names it.
+			heading: `Week ${w.n}: Lead-In`,
 			href: `/week/${w.n}`,
 			items: w.lectures.map((l) => ({
 				href: `/week/${w.n}/materials#lecture-${l.num}`,

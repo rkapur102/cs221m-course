@@ -9,7 +9,7 @@ describe('contentsFor', () => {
 		]);
 	});
 	it('week headings open the lead-in and list the real lectures', () => {
-		const week2 = contentsFor('self').find((g) => g.heading === 'Week 2')!;
+		const week2 = contentsFor('self').find((g) => g.heading === 'Week 2: Lead-In')!;
 		expect(week2.href).toBe('/week/2');
 		expect(week2.items).toEqual([
 			{ href: '/week/2/materials#lecture-3', label: 'Behavioral analysis and input attribution', tag: 'Lecture 3' },
@@ -23,10 +23,10 @@ describe('contentsFor', () => {
 		expect(new Set(labels).size).toBe(labels.length);
 	});
 	it('continues the weeks with the guest and project sessions in the Student view only', () => {
-		expect(contentsFor('self').map((g) => g.heading)).toEqual(['Home', 'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Wrap-up']);
+		expect(contentsFor('self').map((g) => g.heading)).toEqual(['Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Wrap-up']);
 		const groups = contentsFor('enrolled');
 		expect(groups.map((g) => g.heading)).toEqual([
-			'Home', 'Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Wrap-up'
+			'Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Wrap-up'
 		]);
 		const week7 = groups.find((g) => g.heading === 'Week 7')!;
 		expect(week7.href).toBe('/#schedule-week-7');

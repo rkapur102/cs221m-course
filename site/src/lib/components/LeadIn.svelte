@@ -201,10 +201,14 @@
 		container-type: inline-size;
 	}
 
+	/* The space above and below the plot is measured from the letters, as on the homepage: the header is
+	   trimmed to the baseline of its last line, and the essay to the capitals of its first line, so their
+	   line spacing does not add to the gap. */
 	header {
 		width: min(var(--content), 100% - 2 * var(--gutter));
 		margin: 0 auto;
 		text-align: center;
+		text-box: trim-end cap alphabetic;
 	}
 
 	/* The plot's height is set in the script (the same rule as a single homepage plot); this is the
@@ -226,6 +230,7 @@
 	}
 
 	.essay {
+		text-box: trim-start cap alphabetic;
 		opacity: 0;
 		transform: translateY(10px);
 		transition:

@@ -8,12 +8,6 @@
 
 <footer class="site-footer">
 	<div class="inner">
-		<div class="sponsor">
-			<span class="label">Sponsor:</span>
-			<a href="https://www.goodfire.com/" class="sponsor-logo" target="_blank" rel="noopener">
-				<img src={goodfire} alt="Goodfire" width="163" height="35" />
-			</a>
-		</div>
 		<div class="text">
 			<!-- Order: what this is and where the materials are, who to ask, then how the site was made. -->
 			{#if viewState.current === 'enrolled'}
@@ -35,6 +29,12 @@
 			</p>
 			<p class="credit">Special thanks to <a href="https://x.com/reathchris" target="_blank" rel="noopener">Chris Reath</a> for design feedback.</p>
 		</div>
+		<div class="sponsor">
+			<span class="label">Sponsored by</span>
+			<a href="https://www.goodfire.com/" class="sponsor-logo" target="_blank" rel="noopener">
+				<img src={goodfire} alt="Goodfire" width="163" height="35" />
+			</a>
+		</div>
 	</div>
 </footer>
 
@@ -49,25 +49,31 @@
 	.inner {
 		max-width: var(--content);
 		margin: 0 auto;
+		/* The sponsor comes after the text in the page, so when there is not room for both side by side it
+		   drops below the text; when there is, the row is reversed and it sits on the left. */
 		display: flex;
+		flex-direction: row-reverse;
 		flex-wrap: wrap;
 		gap: 1.5rem 3rem;
 		align-items: flex-start;
-		justify-content: space-between;
 	}
 
+	/* "Sponsored by" and the logo on one line, so it reads as one credit on every screen. */
 	.sponsor {
 		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
+		align-items: center;
+		gap: 0.6rem;
+		/* At the left edge on either layout. */
+		margin-right: auto;
 	}
 
+	/* The same size and weight as the footer's text. */
 	.label {
 		font-family: var(--font-body);
-		font-size: 0.86rem;
+		font-size: 0.9rem;
 		font-weight: 300;
-		/* The height it had as small capitals. */
-		line-height: 1.152rem;
+		line-height: 1;
+		white-space: nowrap;
 	}
 
 	.sponsor-logo img {
