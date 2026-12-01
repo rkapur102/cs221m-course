@@ -159,7 +159,7 @@
 		{/if}
 
 		<button class="current" aria-expanded={open} aria-controls="contents" onclick={toggle}>
-			<List size="1.1em" strokeWidth={1.75} aria-hidden="true" />
+			<List size="0.79rem" strokeWidth={1.75} aria-hidden="true" />
 			<span class="label">{current?.label ?? 'Contents'}</span>
 		</button>
 
@@ -264,7 +264,7 @@
 		margin-inline: auto;
 		z-index: 20;
 		width: var(--nav-w);
-		font-family: var(--font-sub);
+		font-family: var(--font-body);
 	}
 
 	.pill {
@@ -276,16 +276,21 @@
 		box-shadow: var(--nav-shadow);
 	}
 
+	/* The arrow cells ease from 3rem down to 2.75rem on small phones (so the longest page name still
+	   fits); the arrows and the gap beside the page name stay in proportion. */
+	.dock {
+		--arrow-cell: clamp(2.75rem, 2rem + 3vw, 3rem);
+	}
 	.arrow {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		flex: none;
-		width: 3rem;
+		width: var(--arrow-cell);
 		border-radius: 999px;
 	}
 	.arrow :global(.arrow-glyph) {
-		width: 1.75rem;
+		width: calc(var(--arrow-cell) * 0.583);
 	}
 	.arrow:hover {
 		background: #fdf4ee;
@@ -299,17 +304,15 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.55rem;
+		gap: calc(var(--arrow-cell) * 0.183);
 		min-width: 0;
 		padding: 0 0.25rem;
 		border: 0;
 		background: none;
 		color: var(--ink);
-		font-family: var(--font-sub);
-		font-weight: 700;
-		font-size: 0.72rem;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		font-family: var(--font-body);
+		font-weight: 300;
+		font-size: 0.86rem;
 		line-height: 1;
 		cursor: pointer;
 	}
@@ -317,7 +320,8 @@
 		flex: none;
 	}
 	.current .label {
-		padding-top: var(--caps-nudge);
+		/* Room for descenders, which overflow: hidden would otherwise clip. */
+		line-height: 1.3;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -361,7 +365,7 @@
 		mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 1.25rem), transparent);
 	}
 
-	/* Two columns: the small-caps tag ("Lecture 3", "Guest") and the name; headings sit over the names. */
+	/* Two columns: the tag ("Lecture 3", "Guest") and the name; headings sit over the names. */
 	.item {
 		display: grid;
 		grid-template-columns: 4.1rem 1fr;
@@ -371,11 +375,11 @@
 		display: block;
 		margin: 1rem 0 0.3rem;
 		padding-left: 4.5rem;
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		line-height: 1.3;
+		font-family: var(--font-body);
+		font-size: 0.82rem;
+		font-weight: 300;
+		/* The height it had as small capitals. */
+		line-height: 0.884rem;
 		color: var(--cardinal);
 		text-decoration: none;
 	}
@@ -387,7 +391,7 @@
 		text-underline-offset: 0.2em;
 	}
 	a.heading[aria-current='page'] {
-		font-weight: 900;
+		font-weight: 500;
 	}
 	ul {
 		list-style: none;
@@ -399,23 +403,25 @@
 		padding: 0.2rem 0;
 		color: var(--ink);
 		text-decoration: none;
-		font-size: 0.86rem;
-		font-weight: 500;
-		line-height: 1.3;
+		/* Prompt runs about 7% wider than the font this menu was laid out in; this size keeps every entry
+		   wrapping exactly as before, and the line height keeps each line the same height. */
+		font-size: 0.8rem;
+		font-weight: 300;
+		line-height: 1.118rem;
 	}
 	/* A section's parts (Logistics > Syllabus): indented under its name, a size smaller. */
 	.sub .text {
 		padding-left: 0.9rem;
-		font-size: 0.8rem;
+		font-size: 0.744rem;
+		line-height: 1.04rem;
 	}
 	.sub .item {
 		padding: 0.1rem 0;
 	}
 	.tag {
-		font-size: 0.6rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-family: var(--font-body);
+		font-size: 0.72rem;
+		font-weight: 300;
 		white-space: nowrap;
 	}
 	.item:hover .text {
@@ -426,22 +432,9 @@
 		color: var(--cardinal);
 	}
 	.item[aria-current='page'] .text {
-		font-weight: 800;
+		font-weight: 500;
 	}
 
-	/* Small phones: tighter arrow cells so the longest page name ("Week 5: Materials") still fits. */
-	@media (max-width: 400px) {
-		.arrow {
-			width: 2.75rem;
-		}
-		.arrow :global(.arrow-glyph) {
-			width: 1.5rem;
-		}
-		.current {
-			gap: 0.4rem;
-			letter-spacing: 0.08em;
-		}
-	}
 
 	/* Phone menu: a sheet across the whole bottom of the screen, like Notion's, with a
 	   downward trajectory arrow as its handle (drag it down or tap it to close). */
@@ -485,7 +478,9 @@
 		);
 	}
 	.sheet .item {
-		font-size: 0.95rem;
+		/* The same width compensation as the desktop menu (see .item), at the same line height. */
+		font-size: 0.884rem;
+		line-height: 1.235rem;
 		padding: 0.3rem 0;
 	}
 </style>

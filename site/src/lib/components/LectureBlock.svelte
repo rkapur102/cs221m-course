@@ -20,16 +20,16 @@
 	<div class="buttons">
 		{#each lecture.notebooks as nb}
 			<a class="btn-quiet" href={colabUrl(nb.file)} target="_blank" rel="noopener">
-				<NotebookPen size="1.35em" strokeWidth={1.75} aria-hidden="true" />
+				<NotebookPen size="0.97rem" strokeWidth={1.75} aria-hidden="true" />
 				<span class="label">Open notebook{nb.label ? ` (${nb.label})` : ''} in Colab</span>
-				<ExternalLink size="1.15em" strokeWidth={1.75} aria-hidden="true" />
+				<ExternalLink size="0.83rem" strokeWidth={1.75} aria-hidden="true" />
 			</a>
 		{/each}
 		{#if lecture.slides}
 			<a class="btn-quiet" href={href(slidesUrl(lecture.num))} target="_blank" rel="noopener">
-				<Presentation size="1.35em" strokeWidth={1.75} aria-hidden="true" />
+				<Presentation size="0.97rem" strokeWidth={1.75} aria-hidden="true" />
 				<span class="label">Slides (PDF)</span>
-				<ExternalLink size="1.15em" strokeWidth={1.75} aria-hidden="true" />
+				<ExternalLink size="0.83rem" strokeWidth={1.75} aria-hidden="true" />
 			</a>
 		{/if}
 	</div>
@@ -39,7 +39,7 @@
 
 	{#if lecture.readings.length > 0}
 		<div class="supplemental">
-			<h3>Supplemental readings</h3>
+			<h3>Supplemental readings:</h3>
 			<ul class="readings">
 				{#each lecture.readings as r}
 					<li>
@@ -60,7 +60,10 @@
 
 	h2 {
 		margin: 0 0 0.8rem;
-		font-size: 1.7rem;
+		/* Lecture heading: 1.7rem on wide screens, along the shared sub-heading scale (app.css). */
+		/* Sub-heading: --wide rem on wide screens, along the shared heading curve (app.css), stopping at 75% of it. */
+		--wide: 1.7;
+		font-size: max(calc(var(--wide) * 0.75rem), calc(var(--heading-curve) * var(--wide) / 3.9));
 	}
 
 	/* Keeps the mark on the same line as the last word. */
@@ -76,7 +79,7 @@
 
 	.none {
 		margin: 1.05rem 0 0;
-		font-family: var(--font-sub);
+		font-family: var(--font-body);
 		color: var(--muted);
 	}
 
@@ -87,11 +90,11 @@
 
 	h3 {
 		margin: 0 0 0.8rem;
-		font-family: var(--font-sub);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		font-family: var(--font-body);
+		font-size: 0.86rem;
+		font-weight: 300;
+		/* The height it had as small capitals, so the readings below stay put. */
+		line-height: 0.83rem;
 		color: var(--muted);
 	}
 

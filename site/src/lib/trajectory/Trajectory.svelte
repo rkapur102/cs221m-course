@@ -1,10 +1,24 @@
 <script lang="ts">
-	import { cloud, getStory, type Emotion, type Vec3 } from './data';
+	import { cloud, type Emotion, type Vec3 } from './data';
 	import { project } from './projection';
 	import { cloudColors as defaultCloudColors, gradientAt, pathGradients } from './palette';
 	import { prefersReducedMotion } from './animate';
-	import { simplifyPath } from './simplify';
 	import { splitPath } from './splitPath';
+	import {
+		BASE_YAW,
+		PITCH,
+		PERSP,
+		MAX_PITCH_OFFSET,
+		cloudPoints,
+		endRadius,
+		frameFor,
+		gridPieces,
+		labelFont,
+		labelSize,
+		lineWidth,
+		scaleFor,
+		storyPoints
+	} from './scene';
 
 	interface Props {
 		storyIds: string[];
@@ -32,6 +46,14 @@
 		cloudColors?: Record<Emotion, string>;
 		/** Multiplier on how much of the cell the cloud fills (1 leaves a margin for rotation). */
 		zoom?: number;
+		/** Moves the drawing down by this many CSS px (a parent uses it to center the drawing). */
+		shiftY?: number;
+		/**
+		 * The canvas size in CSS px, when the parent has laid it out; the plot then draws at that size
+		 * right away instead of waiting to measure itself.
+		 */
+		width?: number;
+		height?: number;
 		class?: string;
 	}
 
@@ -51,45 +73,24 @@
 		simplify = 0,
 		cloudColors = defaultCloudColors,
 		zoom = 1,
+		shiftY = 0,
+		width,
+		height,
 		class: className = ''
 	}: Props = $props();
 
-	/** Base view, matching the demo camera at (1.45, 1.45, 1.05). */
-	const BASE_YAW = -0.75 * Math.PI;
-	const PITCH = Math.atan2(1.05, Math.hypot(1.45, 1.45));
-	const MAX_PITCH_OFFSET = 0.6;
 	const IDLE_SPEED = (2 * Math.PI) / 150; // radians per second
 	const EMOTIONS: Emotion[] = ['anger', 'disgust', 'fear', 'happiness', 'sadness', 'surprise'];
 
-	// Stretch each axis to the cloud's full range, like Plotly's default cube aspect.
-	const axisScale = [0, 1, 2].map(
-		(k) => 1 / Math.max(1e-6, ...cloud.points.map((p) => Math.abs(p[k])))
-	) as Vec3;
-	const stretch = (p: Vec3): Vec3 => [p[0] * axisScale[0], p[1] * axisScale[1], p[2] * axisScale[2]];
-	const cloudPoints = cloud.points.map(stretch);
-	const cloudRadius = Math.max(...cloudPoints.map((p) => Math.hypot(p[0], p[1], p[2])));
-	const floorZ = Math.min(...cloudPoints.map((p) => p[2]));
-
 	let wrap: HTMLDivElement;
 	let canvas: HTMLCanvasElement;
-	let size = $state({ w: 0, h: 0 });
+	/** As measured; a size passed in by the parent (width, height) takes precedence. */
+	let measured = $state({ w: 0, h: 0 });
+	const size = $derived(width !== undefined && height !== undefined ? { w: width, h: height } : measured);
 	let idleYaw = $state(0);
 
-	const stories = $derived(storyIds.map((id) => simplifyPath(getStory(id).points, simplify).map(stretch)));
-
-	/** Center and radius of what is drawn, so the view stays framed while it turns. */
-	const frame = $derived.by(() => {
-		if (showCloud) return { center: [0, 0, 0] as Vec3, radius: cloudRadius };
-		const pts = stories.flat();
-		const lo = [0, 1, 2].map((k) => Math.min(...pts.map((p) => p[k])));
-		const hi = [0, 1, 2].map((k) => Math.max(...pts.map((p) => p[k])));
-		const center = [0, 1, 2].map((k) => (lo[k] + hi[k]) / 2) as Vec3;
-		const radius = Math.max(
-			1e-3,
-			...pts.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1], p[2] - center[2]))
-		);
-		return { center, radius };
-	});
+	const stories = $derived(storyIds.map((id) => storyPoints(id, simplify)));
+	const frame = $derived(frameFor(showCloud, stories));
 
 	/** Per-story segment colors, computed once per story and gradient. */
 	const colors = $derived(
@@ -116,9 +117,17 @@
 
 		const angle = BASE_YAW + yaw + idleYaw;
 		const { center, radius } = frame;
-		const opts = { pitch: PITCH + Math.min(MAX_PITCH_OFFSET, Math.max(-MAX_PITCH_OFFSET, pitch)), persp: 0.12, scale: ((showCloud ? 0.86 : 0.9) * zoom) / radius };
-		const proj = (p: Vec3) =>
-			project([p[0] - center[0], p[1] - center[1], p[2] - center[2]], angle, size, opts);
+		const opts = {
+			pitch: PITCH + Math.min(MAX_PITCH_OFFSET, Math.max(-MAX_PITCH_OFFSET, pitch)),
+			persp: PERSP,
+			scale: scaleFor(showCloud, zoom, radius)
+		};
+		const shift = shiftY;
+		const proj = (p: Vec3) => {
+			const q = project([p[0] - center[0], p[1] - center[1], p[2] - center[2]], angle, size, opts);
+			q.y += shift;
+			return q;
+		};
 
 		const m = Math.min(w, h);
 		const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -129,30 +138,17 @@
 		// 1. Faint floor grid.
 		if (showCloud && cloudAlpha > 0) {
 			ctx.globalAlpha = cloudAlpha;
-			// Short pieces whose alpha falls off with distance from the center,
-			// so the grid fades out and its corners never read as a hard box.
 			ctx.lineWidth = 1;
-			const N = 16;
-			for (let k = -1; k <= 1.0001; k += 0.4) {
-				for (let i = 0; i < N; i++) {
-					const u0 = -1 + (2 * i) / N;
-					const u1 = -1 + (2 * (i + 1)) / N;
-					const um = (u0 + u1) / 2;
-					const fall = Math.max(0, 1 - (k * k + um * um) / 1.6);
-					if (fall <= 0) continue;
-					ctx.strokeStyle = `rgba(26, 26, 26, ${(0.1 * fall).toFixed(3)})`;
-					ctx.beginPath();
-					for (const [p0, p1] of [
-						[[k, u0, floorZ], [k, u1, floorZ]],
-						[[u0, k, floorZ], [u1, k, floorZ]]
-					] as [Vec3, Vec3][]) {
-						const a = proj(p0);
-						const b = proj(p1);
-						ctx.moveTo(a.x, a.y);
-						ctx.lineTo(b.x, b.y);
-					}
-					ctx.stroke();
+			for (const piece of gridPieces) {
+				ctx.strokeStyle = `rgba(26, 26, 26, ${(0.1 * piece.fall).toFixed(3)})`;
+				ctx.beginPath();
+				for (const [p0, p1] of piece.ends) {
+					const a = proj(p0);
+					const b = proj(p1);
+					ctx.moveTo(a.x, a.y);
+					ctx.lineTo(b.x, b.y);
 				}
+				ctx.stroke();
 			}
 
 			// 2. Cloud dots, batched by emotion.
@@ -174,7 +170,7 @@
 
 		if (t <= 0) return;
 
-		const line = Math.min(3.4, Math.max(1.3, m * 0.0085)) * lineScale;
+		const line = lineWidth(m, lineScale);
 		const halo = line * 2.6;
 		const markerR = m >= 160 ? line * 0.8 : 0;
 		ctx.lineCap = 'round';
@@ -238,9 +234,9 @@
 
 		// 5. Start and End markers with labels.
 		if (m < 60) return;
-		const endR = Math.max(2.5, line * 1.35);
-		const font = Math.round(Math.min(12, Math.max(9.5, m * 0.026)));
-		ctx.font = `600 ${font}px "Nunito Sans", system-ui, sans-serif`;
+		const endR = endRadius(line);
+		const font = labelSize(m);
+		ctx.font = labelFont(font);
 		ctx.textBaseline = 'middle';
 		const mark = (p: { x: number; y: number }, fill: string, label: string) => {
 			ctx.beginPath();
@@ -276,8 +272,8 @@
 			ctx.lineWidth = mk.ring ? 2 : 1.5;
 			ctx.stroke();
 			if (!showLabels) return;
-			const labelFont = Math.max(11, font);
-			ctx.font = `600 ${labelFont}px "Nunito Sans", system-ui, sans-serif`;
+			const markerFont = Math.max(11, font);
+			ctx.font = labelFont(markerFont);
 			const tw = ctx.measureText(mk.label).width;
 			const gap = r * 2.6 + 4;
 			const edge = 4;
@@ -300,14 +296,17 @@
 
 	// Redraw whenever an input changes.
 	$effect(() => {
-		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, cloudColors, colors, frame, size.w, size.h];
+		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, cloudColors, colors, frame, size.w, size.h, zoom, shiftY];
 		render();
 	});
 
-	// Labels use Nunito Sans; redraw once the font has loaded.
+	// Canvas text does not make the browser load a font (it is preloaded, but in case): redraw once in.
 	$effect(() => {
 		let live = true;
-		document.fonts?.ready.then(() => live && render());
+		document.fonts
+			?.load(labelFont(12))
+			.catch(() => undefined)
+			.then(() => live && render());
 		return () => (live = false);
 	});
 
@@ -315,7 +314,7 @@
 	$effect(() => {
 		const ro = new ResizeObserver(([entry]) => {
 			const r = entry.contentRect;
-			size = { w: r.width, h: r.height };
+			measured = { w: r.width, h: r.height };
 		});
 		ro.observe(wrap);
 		return () => ro.disconnect();

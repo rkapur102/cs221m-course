@@ -1,0 +1,300 @@
+/**
+ * The 3D scene behind every trajectory plot: camera, cloud, sizes of lines, dots and labels, and the
+ * floor grid. The plots draw with these, and layouts measure with them (turnExtent), so what a page
+ * plans for is exactly what gets drawn.
+ */
+import { cloud, getStory, type Vec3 } from './data';
+import { simplifyPath } from './simplify';
+import { homeStoryIds } from '../course';
+
+/** Base view, matching the demo camera at (1.45, 1.45, 1.05). */
+export const BASE_YAW = -0.75 * Math.PI;
+export const PITCH = Math.atan2(1.05, Math.hypot(1.45, 1.45));
+export const PERSP = 0.12;
+export const MAX_PITCH_OFFSET = 0.6;
+
+/** Labels drawn on the plots ("Start", "End", markers) use the site's body font. */
+export const labelFont = (px: number) => `400 ${px}px Prompt, system-ui, sans-serif`;
+
+// Stretch each axis to the cloud's full range, like Plotly's default cube aspect.
+const axisScale = [0, 1, 2].map((k) => 1 / Math.max(1e-6, ...cloud.points.map((p) => Math.abs(p[k])))) as Vec3;
+export const stretch = (p: Vec3): Vec3 => [p[0] * axisScale[0], p[1] * axisScale[1], p[2] * axisScale[2]];
+export const cloudPoints = cloud.points.map(stretch);
+export const cloudRadius = Math.max(...cloudPoints.map((p) => Math.hypot(p[0], p[1], p[2])));
+export const floorZ = Math.min(...cloudPoints.map((p) => p[2]));
+
+/** A story's path in scene space (optionally thinned to every Nth point, keeping Start and End). */
+export const storyPoints = (id: string, simplify = 0): Vec3[] =>
+	simplifyPath(getStory(id).points, simplify).map(stretch);
+
+/** Center and radius of what is drawn, so the view stays framed while it turns. */
+export function frameFor(showCloud: boolean, stories: Vec3[][]): { center: Vec3; radius: number } {
+	if (showCloud) return { center: [0, 0, 0], radius: cloudRadius };
+	const pts = stories.flat();
+	const lo = [0, 1, 2].map((k) => Math.min(...pts.map((p) => p[k])));
+	const hi = [0, 1, 2].map((k) => Math.max(...pts.map((p) => p[k])));
+	const center = [0, 1, 2].map((k) => (lo[k] + hi[k]) / 2) as Vec3;
+	const radius = Math.max(1e-3, ...pts.map((p) => Math.hypot(p[0] - center[0], p[1] - center[1], p[2] - center[2])));
+	return { center, radius };
+}
+
+/** Projection scale for a zoom (1 leaves a margin for rotation). */
+export const scaleFor = (showCloud: boolean, zoom: number, radius: number) => ((showCloud ? 0.86 : 0.9) * zoom) / radius;
+
+/** Path line width for a canvas whose shorter side is m. */
+export const lineWidth = (m: number, lineScale = 1) => Math.min(3.4, Math.max(1.3, m * 0.0085)) * lineScale;
+/** Radius of the Start and End dots. */
+export const endRadius = (line: number) => Math.max(2.5, line * 1.35);
+/**
+ * Label size for a canvas whose shorter side is m (labels are left out below 60). Not rounded: a whole-
+ * pixel step would make the space the labels need jump, and the plots' size with it.
+ */
+export const labelSize = (m: number) => Math.min(12, Math.max(9.5, m * 0.026));
+
+/**
+ * The floor grid: short pieces whose alpha (0.1 x fall) falls off with distance from the center, so it
+ * fades out and its corners never read as a hard box.
+ */
+export const gridPieces: { fall: number; ends: [Vec3, Vec3][] }[] = (() => {
+	const pieces: { fall: number; ends: [Vec3, Vec3][] }[] = [];
+	const N = 16;
+	for (let k = -1; k <= 1.0001; k += 0.4) {
+		for (let i = 0; i < N; i++) {
+			const u0 = -1 + (2 * i) / N;
+			const u1 = -1 + (2 * (i + 1)) / N;
+			const um = (u0 + u1) / 2;
+			const fall = Math.max(0, 1 - (k * k + um * um) / 1.6);
+			if (fall <= 0) continue;
+			pieces.push({
+				fall,
+				ends: [
+					[
+						[k, u0, floorZ],
+						[k, u1, floorZ]
+					],
+					[
+						[u0, k, floorZ],
+						[u1, k, floorZ]
+					]
+				]
+			});
+		}
+	}
+	return pieces;
+})();
+
+/**
+ * Grid pieces at least this strong count as visible. A line of alpha 0.1 x fall shows on white from
+ * about alpha 0.025, and the lines double up at every crossing, so crossings stay visible down to half.
+ */
+const VISIBLE_FALL = 0.125;
+
+/** Angles around a circle, from the side toward the near side (sin < 0), for sideways reach. */
+const CIRCLE = Array.from({ length: 25 }, (_, i) => {
+	const a = (-Math.PI / 2) * (i / 24);
+	return [Math.cos(a), Math.sin(a)] as const;
+});
+
+/** A visible extent in canvas CSS px. */
+export interface Extent {
+	top: number;
+	bottom: number;
+	left: number;
+	right: number;
+}
+
+/**
+ * How far the Start/End label glyphs reach from their dot at a given size: measured once at 100px in the
+ * label font (once it is loaded) and scaled, since text metrics scale with the size.
+ */
+let glyphsAt100: { up: number; run: number } | null = null;
+function labelGlyphs(font: number): { up: number; run: number } {
+	let g = glyphsAt100;
+	if (!g) {
+		const ctx = document.createElement('canvas').getContext('2d')!;
+		ctx.font = labelFont(100);
+		ctx.textBaseline = 'middle';
+		let up = 0;
+		let run = 0;
+		for (const text of ['Start', 'End']) {
+			const t = ctx.measureText(text);
+			up = Math.max(up, t.actualBoundingBoxAscent, t.actualBoundingBoxDescent);
+			run = Math.max(run, t.actualBoundingBoxRight);
+		}
+		g = { up, run };
+		// Keep it only once the real font is in (before that it is a stand-in's measurement).
+		if (document.fonts?.check(labelFont(12))) glyphsAt100 = g;
+	}
+	return { up: (g.up * font) / 100, run: (g.run * font) / 100 };
+}
+
+/**
+ * Where a point can reach on screen over a whole turn, in units that scale with zoom and canvas size:
+ * screen y = h/2 - up x unit, screen x = w/2 +- side x unit, with unit = (shorter side / 2) x scale.
+ * Turning about the vertical axis moves a point around a circle of radius r (its distance from the
+ * axis) at a fixed height. On screen it is highest on the far side and lowest on the near side (screen
+ * height rises steadily with depth for these small scenes); sideways its widest reach comes a little
+ * toward the near side, where perspective enlarges it (sampled around the circle). None of this depends
+ * on the zoom or the canvas, so it is worked out once per point.
+ */
+interface Reach {
+	upFar: number;
+	depthFar: number;
+	upNear: number;
+	depthNear: number;
+	side: number;
+	depthSide: number;
+}
+function reachOf(p: Vec3, center: Vec3): Reach {
+	const x = p[0] - center[0];
+	const y = p[1] - center[1];
+	const z = p[2] - center[2];
+	const r = Math.hypot(x, y);
+	const cos = Math.cos(PITCH);
+	const sin = Math.sin(PITCH);
+	const persp = (depth: number) => 1 / Math.max(0.2, 1 - PERSP * depth);
+	// project() puts the camera on the -y side: depth = z sin - y cos, up = y sin + z cos.
+	const depthFar = z * sin - r * cos;
+	const depthNear = z * sin + r * cos;
+	let side = 0;
+	let depthSide = 0;
+	for (const [c, sn] of CIRCLE) {
+		const depth = z * sin - r * sn * cos;
+		const sx = r * c * persp(depth);
+		if (sx > side) {
+			side = sx;
+			depthSide = depth;
+		}
+	}
+	return {
+		upFar: (r * sin + z * cos) * persp(depthFar),
+		depthFar,
+		upNear: (-r * sin + z * cos) * persp(depthNear),
+		depthNear,
+		side,
+		depthSide
+	};
+}
+
+/** The cloud and visible grid ends, worked out once (the cloud is always framed on its own center). */
+const sceneReach = (() => {
+	const center: Vec3 = [0, 0, 0];
+	const grid: Reach[] = [];
+	for (const piece of gridPieces) if (piece.fall >= VISIBLE_FALL) for (const [a, b] of piece.ends) grid.push(reachOf(a, center), reachOf(b, center));
+	return { grid, cloud: cloudPoints.map((p) => reachOf(p, center)) };
+})();
+
+/**
+ * What a plot visibly covers over a whole turn (every yaw), at the base tilt and fully drawn, in canvas
+ * CSS px for a canvas of the given size, before any vertical shift: grid pieces strong enough to see,
+ * cloud dots, the colored paths, and the Start/End dots and label glyphs. White halos and label
+ * outlines are left out: on the white page they take up no visible space.
+ */
+export function turnExtent(opts: {
+	stories: Vec3[][];
+	size: { w: number; h: number };
+	zoom: number;
+	showCloud?: boolean;
+	showLabels?: boolean;
+	lineScale?: number;
+}): Extent {
+	const { stories, size, zoom, showCloud = true, showLabels = true, lineScale = 1 } = opts;
+	const { w, h } = size;
+	const { center, radius } = frameFor(showCloud, stories);
+	const m = Math.min(w, h);
+	const unit = (m / 2) * scaleFor(showCloud, zoom, radius);
+	const line = lineWidth(m, lineScale);
+	const pathPad = line / 2;
+	const endR = endRadius(line);
+	const labels = m >= 60 && showLabels;
+	const glyphs = labels ? labelGlyphs(labelSize(m)) : { up: 0, run: 0 };
+	const endPad = m < 60 ? 0 : Math.max(endR, glyphs.up);
+	const labelRun = labels ? endR + 4 + glyphs.run : endR;
+	let top = Infinity;
+	let bottom = -Infinity;
+	let left = Infinity;
+	let right = -Infinity;
+	const add = (q: Reach, pad: (depth: number) => number, run = 0) => {
+		const yFar = h / 2 - q.upFar * unit;
+		const yNear = h / 2 - q.upNear * unit;
+		const pf = pad(q.depthFar);
+		const pn = pad(q.depthNear);
+		top = Math.min(top, yFar - pf, yNear - pn);
+		bottom = Math.max(bottom, yFar + pf, yNear + pn);
+		const sx = q.side * unit;
+		const ps = pad(q.depthSide);
+		left = Math.min(left, w / 2 - sx - ps);
+		right = Math.max(right, w / 2 + sx + Math.max(ps, run));
+	};
+	const dot = (depth: number) => 1.7 * (1 + 0.12 * depth);
+	if (showCloud) {
+		for (const q of sceneReach.grid) add(q, () => 0.5);
+		for (const q of sceneReach.cloud) add(q, dot);
+	}
+	for (const pts of stories) {
+		pts.forEach((p, j) => {
+			const end = j === 0 || j === pts.length - 1;
+			const pad = end ? Math.max(pathPad, endPad) : pathPad;
+			add(reachOf(p, center), () => pad, end ? labelRun : 0);
+		});
+	}
+	return { top, bottom, left, right };
+}
+
+/**
+ * For a canvas of a given size, every edge of what a plot covers moves in exact proportion to the zoom
+ * (perspective depends on depth, not zoom; dots and labels keep their size). So two evaluations give each
+ * edge as a straight line in the zoom, and the zoom for any target can be solved directly.
+ */
+export function edgesIn(size: { w: number; h: number }, stories: Vec3[][]) {
+	const a = turnExtent({ stories, size, zoom: 1 });
+	const b = turnExtent({ stories, size, zoom: 2 });
+	const at = (k: keyof Extent) => (z: number) => a[k] + (b[k] - a[k]) * (z - 1);
+	/** The zoom at which edge k reaches `value`. */
+	const when = (k: keyof Extent, value: number) => 1 + (value - a[k]) / (b[k] - a[k]);
+	/** The zoom at which the height reaches `value`. */
+	const tallAt = (value: number) => 1 + (value - (a.bottom - a.top)) / (b.bottom - b.top - (a.bottom - a.top));
+	return { top: at('top'), bottom: at('bottom'), when, tallAt };
+}
+
+/** The tallest a plot can be drawn in a column `width` wide (the width is the only limit). */
+export function tallestIn(width: number, stories: Vec3[][]): number {
+	const e = edgesIn({ w: width, h: 4 * width }, stories);
+	const z = Math.min(e.when('right', width), e.when('left', 0));
+	return e.bottom(z) - e.top(z);
+}
+
+/**
+ * The homepage shows three plots on screens at least this wide (75rem, 1200px at the default text size),
+ * then two, then one. The row's layout mirrors the homepage CSS: 1rem side padding, at most 84rem wide,
+ * gaps of 2% of the width between 0.5rem and 2rem.
+ */
+export const PLOT_SWITCH_REM = 75;
+
+/**
+ * The tallest two plots or one are drawn, on the homepage or a week page: the height each of the
+ * homepage's three plots has at the switch to two. So fewer plots never jump up in size when they replace
+ * more as the screen narrows, and every single plot on the site shares the same ceiling.
+ */
+let ceilingCache: { rem: number; fontsIn: boolean; value: number } | null = null;
+export function plotCeiling(rem: number): number {
+	const fontsIn = !!document.fonts?.check(labelFont(12));
+	if (ceilingCache && ceilingCache.rem === rem && ceilingCache.fontsIn === fontsIn) return ceilingCache.value;
+	const width = PLOT_SWITCH_REM * rem;
+	const gap = Math.min(2 * rem, Math.max(0.5 * rem, 0.02 * width));
+	const third = (Math.min(width - 2 * rem, 84 * rem) - 2 * gap) / 3;
+	const value = tallestIn(third, homeStoryIds.map((id) => storyPoints(id)));
+	ceilingCache = { rem, fontsIn, value };
+	return value;
+}
+
+/**
+ * The zoom that makes a plot exactly fill a w x h canvas over a whole turn (as tall as the canvas, or as
+ * wide if the width is the limit), and the vertical shift that centers it: no empty band above or below,
+ * so the space around a plot is set by the page's own spacing.
+ */
+export function fitTurn(w: number, h: number, stories: Vec3[][]): { zoom: number; shift: number } {
+	const e = edgesIn({ w, h }, stories);
+	const zoom = Math.min(e.tallAt(h), e.when('right', w), e.when('left', 0));
+	return { zoom, shift: (h - e.top(zoom) - e.bottom(zoom)) / 2 };
+}

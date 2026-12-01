@@ -20,7 +20,7 @@
 		margin: 0.75rem 0 0;
 		padding: 0;
 		list-style: none;
-		font-family: var(--font-sub);
+		font-family: var(--font-body);
 		font-size: 1.1rem;
 		line-height: 1.5;
 	}
@@ -34,9 +34,8 @@
 	}
 
 	.num {
-		font-variant-caps: all-small-caps;
-		letter-spacing: 0.06em;
-		font-weight: 700;
+		font-family: var(--font-body);
+		font-weight: 300;
 		color: var(--muted);
 	}
 

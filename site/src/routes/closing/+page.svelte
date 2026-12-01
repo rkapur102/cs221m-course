@@ -27,12 +27,13 @@
 
 <style>
 	h1 {
+		/* Page title: 7% of the width, from 2.6rem up to 4rem (smooth, and one way with the width). */
 		font-size: clamp(2.6rem, 7vw, 4rem);
 	}
 
 	.done {
 		margin: 0.75rem 0 0;
-		font-family: var(--font-sub);
+		font-family: var(--font-body);
 		font-size: 1.1rem;
 		line-height: 1.5;
 		color: var(--muted);

@@ -28,7 +28,7 @@
 		<p class="cta">
 			<a class="btn-quiet" href={href(`/week/${week.n}/materials`)}>
 				<span class="label">Go to Week {week.n}: Materials</span>
-				<ArrowRight size="1.35em" strokeWidth={1.75} aria-hidden="true" />
+				<ArrowRight size="0.97rem" strokeWidth={1.75} aria-hidden="true" />
 			</a>
 		</p>
 	{/snippet}
@@ -36,6 +36,7 @@
 
 <style>
 	h1 {
+		/* Page title: 7% of the width, from 2.6rem up to 4rem (smooth, and one way with the width). */
 		font-size: clamp(2.6rem, 7vw, 4rem);
 	}
 

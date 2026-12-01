@@ -9,7 +9,7 @@
 <footer class="site-footer">
 	<div class="inner">
 		<div class="sponsor">
-			<span class="label">Sponsor</span>
+			<span class="label">Sponsor:</span>
 			<a href="https://www.goodfire.com/" class="sponsor-logo" target="_blank" rel="noopener">
 				<img src={goodfire} alt="Goodfire" width="163" height="35" />
 			</a>
@@ -63,11 +63,11 @@
 	}
 
 	.label {
-		font-family: var(--font-sub);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		font-family: var(--font-body);
+		font-size: 0.86rem;
+		font-weight: 300;
+		/* The height it had as small capitals. */
+		line-height: 1.152rem;
 	}
 
 	.sponsor-logo img {

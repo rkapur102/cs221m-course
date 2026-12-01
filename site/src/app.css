@@ -1,17 +1,11 @@
+/* Every font is preloaded (see +layout.svelte) and blocks until it arrives, so text never shows in a
+   stand-in font first and then swaps (no flicker in style or size). They are small and self-hosted. */
 @font-face {
 	font-family: 'Forum';
 	src: url('/fonts/Forum-Regular.woff2') format('woff2');
 	font-weight: 400;
 	font-style: normal;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: 'Nunito Sans';
-	src: url('/fonts/NunitoSans-wght.woff2') format('woff2');
-	font-weight: 200 1000;
-	font-style: normal;
-	font-display: swap;
+	font-display: block;
 }
 
 @font-face {
@@ -19,7 +13,7 @@
 	src: url('/fonts/Prompt-Light.woff2') format('woff2');
 	font-weight: 300;
 	font-style: normal;
-	font-display: swap;
+	font-display: block;
 }
 
 @font-face {
@@ -27,7 +21,7 @@
 	src: url('/fonts/Prompt-Regular.woff2') format('woff2');
 	font-weight: 400;
 	font-style: normal;
-	font-display: swap;
+	font-display: block;
 }
 
 @font-face {
@@ -35,7 +29,32 @@
 	src: url('/fonts/Prompt-Medium.woff2') format('woff2');
 	font-weight: 500;
 	font-style: normal;
-	font-display: swap;
+	font-display: block;
+}
+
+/* Real italics (Google Fonts, SIL OFL), so emphasis and reading titles are not slanted uprights. */
+@font-face {
+	font-family: 'Prompt';
+	src: url('/fonts/Prompt-LightItalic.woff2') format('woff2');
+	font-weight: 300;
+	font-style: italic;
+	font-display: block;
+}
+
+@font-face {
+	font-family: 'Prompt';
+	src: url('/fonts/Prompt-Italic.woff2') format('woff2');
+	font-weight: 400;
+	font-style: italic;
+	font-display: block;
+}
+
+@font-face {
+	font-family: 'Prompt';
+	src: url('/fonts/Prompt-MediumItalic.woff2') format('woff2');
+	font-weight: 500;
+	font-style: italic;
+	font-display: block;
 }
 
 :root {
@@ -46,14 +65,16 @@
 	--ink: #1a1a1a;
 	/* Secondary text uses the same black as body text (no gray). */
 	--muted: #1a1a1a;
-	/* Nunito Sans caps in a line-height:1 box sit slightly high; this padding centers them on icons. */
-	--caps-nudge: 0.055em;
 	--bg: #ffffff;
 	--content: 60rem;
 	/* Side gutter for every content column; roomier on phones. */
-	--gutter: 1.5rem;
+	/* Side margin: 1.75rem on phones easing to 1.5rem by 640px, continuously (no jump at a breakpoint). */
+	--gutter: clamp(1.5rem, 2.1667rem - 1.6667vw, 1.75rem);
 	/* Vertical space before every homepage section and subsection heading. */
-	--section-gap: 3.5rem;
+	/* One spacing value for the homepage's vertical rhythm: around the plots, under the "Details" cue and
+	   between every section, so all of it scales together (5% of the screen's height, 1rem to 3.25rem). */
+	--space: clamp(1rem, 5vh, 3.25rem);
+	--section-gap: var(--space);
 	/* Space above a subpage's title, clearing the top bar (logo 4rem plus its padding). */
 	--page-top: 7rem;
 
@@ -63,14 +84,11 @@
 	--link-ease: 150ms ease;
 
 	--font-title: 'Forum', Georgia, serif;
-	--font-sub: 'Nunito Sans', system-ui, sans-serif;
+	/* One size curve for every heading, so they all scale at the same pace: 4.6% of the width on wide
+	   screens (3.9rem at most), easing to 2.2rem + 1.5vw as it narrows. A heading's size is this curve
+	   times its wide-screen size / 3.9rem. */
+	--heading-curve: min(max(4.6vw, 2.2rem + 1.5vw), 3.9rem);
 	--font-body: 'Prompt', system-ui, sans-serif;
-}
-
-@media (max-width: 40rem) {
-	:root {
-		--gutter: 1.75rem;
-	}
 }
 
 *,
@@ -124,11 +142,9 @@ html[data-view='enrolled']:not([data-ready]) body {
 	align-items: center;
 	gap: 0.6em;
 	padding: 0.55rem 0.85rem;
-	font-family: var(--font-sub);
-	font-weight: 700;
-	font-size: 0.72rem;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
+	font-family: var(--font-body);
+	font-weight: 300;
+	font-size: 0.86rem;
 	line-height: 1;
 	white-space: nowrap;
 	color: var(--ink);
@@ -146,10 +162,8 @@ html[data-view='enrolled']:not([data-ready]) body {
 	flex: none;
 }
 
-/* Caps sit high in a line-height:1 box; this centers them on the icons. */
 .btn-quiet .label {
 	display: block;
-	padding-top: var(--caps-nudge);
 }
 
 .btn-quiet:hover {

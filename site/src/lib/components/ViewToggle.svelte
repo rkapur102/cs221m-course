@@ -54,11 +54,9 @@
 		gap: 0.45rem;
 		height: 2.25rem;
 		padding: 0 0.85rem;
-		font-family: var(--font-sub);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		font-family: var(--font-body);
+		font-size: 0.86rem;
+		font-weight: 300;
 		white-space: nowrap;
 		line-height: 1;
 		border: 0;
@@ -76,10 +74,8 @@
 		flex: none;
 	}
 
-	/* Caps sit high in the line box; nudge them so they center on the icon. */
 	button span {
 		display: block;
-		padding-top: var(--caps-nudge);
 	}
 
 	button:hover {
@@ -95,13 +91,6 @@
 	button:focus-visible {
 		outline: 2px solid var(--cardinal);
 		outline-offset: -3px;
-	}
-
-	@media (max-width: 40rem) {
-		button {
-			height: 2.125rem;
-			padding: 0 0.65rem;
-		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

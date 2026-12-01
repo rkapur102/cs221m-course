@@ -90,8 +90,9 @@
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-		gap: 2rem 1.25rem;
+		/* At least two columns on the narrowest phones; the gaps, photos and role text scale smoothly. */
+		grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, calc(50% - 0.75rem)), 1fr));
+		gap: clamp(1.75rem, 1.5rem + 1vw, 2rem) clamp(0.75rem, 3vw, 1.25rem);
 	}
 
 	li {
@@ -102,8 +103,8 @@
 	}
 
 	.headshot {
-		width: 7rem;
-		height: 7rem;
+		width: clamp(6rem, 4.4rem + 6vw, 7rem);
+		height: clamp(6rem, 4.4rem + 6vw, 7rem);
 		border-radius: 50%;
 		object-fit: cover;
 		background: #f3efec;
@@ -112,8 +113,8 @@
 
 	.name {
 		margin-top: 0.85rem;
-		font-family: var(--font-sub);
-		font-weight: 600;
+		font-family: var(--font-body);
+		font-weight: 400;
 		font-size: 0.98rem;
 		line-height: 1.3;
 	}
@@ -167,8 +168,9 @@
 	.role {
 		margin-top: 0.2rem;
 		display: inline;
-		font-family: var(--font-sub);
-		font-size: 0.82rem;
+		font-family: var(--font-body);
+		/* Eases to 0.74rem on the narrowest phones, so "Designer & Teaching" plus its badge still fits. */
+		font-size: clamp(0.74rem, 0.64rem + 0.5vw, 0.82rem);
 		color: var(--muted);
 	}
 
@@ -186,20 +188,4 @@
 		object-fit: contain;
 	}
 
-	@media (max-width: 420px) {
-		.staff {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1.75rem 0.75rem;
-		}
-
-		.headshot {
-			width: 6rem;
-			height: 6rem;
-		}
-
-		/* Small enough that "Designer & Teaching" plus its badge fits a 320px phone column. */
-		.role {
-			font-size: 0.74rem;
-		}
-	}
 </style>

@@ -70,13 +70,13 @@
 									<span class="num">{parts.label}</span>
 									<span class="name"
 										>{parts.name}{#if row.link}<a class="tag" href={linkHref(row.link.url)} target="_blank" rel="noopener"
-												><span class="label">{row.link.label}</span><ExternalLink class="ext" size="1.15em" strokeWidth={2} aria-hidden="true" /></a
+												><span class="label">{row.link.label}</span><ExternalLink class="ext" size="0.83rem" strokeWidth={2} aria-hidden="true" /></a
 											>{/if}{#if row.readings}<button
 												type="button"
 												class="tag"
 												aria-expanded={openReadings[row.date] ?? false}
 												onclick={() => (openReadings[row.date] = !openReadings[row.date])}
-												><span class="label">Suggested readings</span><ChevronDown class="chev" size="1.15em" strokeWidth={2} aria-hidden="true" /></button
+												><span class="label">Supplemental readings:</span><ChevronDown class="chev" size="0.83rem" strokeWidth={2} aria-hidden="true" /></button
 											>{/if}</span
 									>
 								</span>
@@ -122,7 +122,7 @@
 		align-items: flex-start;
 		gap: 0.4rem 1.25rem;
 		margin: 0 0 1.25rem;
-		font-family: var(--font-sub);
+		font-family: var(--font-body);
 		font-size: 0.85rem;
 		color: var(--muted);
 	}
@@ -154,7 +154,8 @@
 		display: grid;
 		grid-template-columns: 9.75rem 1fr 1.5rem;
 		gap: 0.5rem 1.25rem;
-		padding: 1.1rem 0.75rem;
+		/* Padding scales with the row's width (a share of it, within bounds), the same on every screen. */
+		padding: clamp(1rem, 0.9rem + 0.4vw, 1.1rem) clamp(0.25rem, 1.2%, 0.75rem);
 		color: inherit;
 		text-decoration: none;
 	}
@@ -175,7 +176,10 @@
 
 	.week {
 		font-family: var(--font-title);
-		font-size: 1.35rem;
+		/* 1.35rem on wide screens, along the shared sub-heading scale (app.css). */
+		/* Sub-heading: --wide rem on wide screens, along the shared heading curve (app.css), stopping at 75% of it. */
+		--wide: 1.35;
+		font-size: max(calc(var(--wide) * 0.75rem), calc(var(--heading-curve) * var(--wide) / 3.9));
 		line-height: 1.3;
 	}
 
@@ -196,7 +200,7 @@
 	}
 
 	.date {
-		font-family: var(--font-sub);
+		font-family: var(--font-body);
 		font-size: 0.82rem;
 		color: var(--muted);
 		white-space: nowrap;
@@ -211,9 +215,9 @@
 	}
 
 	.num {
-		font-family: var(--font-sub);
+		font-family: var(--font-body);
 		font-size: 0.82rem;
-		font-weight: 600;
+		font-weight: 400;
 		color: var(--cardinal);
 		white-space: nowrap;
 	}
@@ -279,7 +283,6 @@
 	@media (max-width: 640px) {
 		.row {
 			grid-template-columns: 1fr 1.25rem;
-			padding: 1rem 0.25rem;
 		}
 
 		.week {
@@ -314,7 +317,7 @@
 		}
 	}
 
-	/* Small clickable chips beside a guest row ("Slides", "Suggested readings"). */
+	/* Small clickable chips beside a guest row ("Slides", "Supplemental readings:"). */
 	.tag {
 		display: inline-flex;
 		align-items: center;
@@ -330,22 +333,20 @@
 		border-radius: 0.35rem;
 		background: transparent;
 		color: var(--cardinal);
-		font-family: var(--font-sub);
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.12em;
+		font-family: var(--font-body);
+		font-size: 0.86rem;
+		font-weight: 300;
 		line-height: 1;
-		text-transform: uppercase;
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: pointer;
 		transition: background-color 150ms ease;
 	}
 
-	/* Caps sit high in a line-height:1 box; this centers them on the icons. */
 	.tag .label {
 		display: block;
-		padding-top: var(--caps-nudge);
+		/* The height it had as small capitals. */
+		line-height: 0.82rem;
 	}
 
 	.tag :global(svg) {
@@ -377,7 +378,7 @@
 		}
 	}
 
-	/* Phones: the tag gets its own line under the name, so Slides and Suggested readings
+	/* Phones: the tag gets its own line under the name, so Slides and Supplemental readings
 	   sit the same way instead of one inline and one wrapped. (After the base .tag rule.) */
 	@media (max-width: 640px) {
 		.tag {

@@ -92,6 +92,15 @@
 <SiteFooter />
 
 <style>
+	/* Hidden while the hero's intro plays; fades in with its "Details" cue. */
+	main {
+		transition: opacity 700ms ease;
+	}
+
+	:global(html[data-intro='playing']) main {
+		opacity: 0;
+	}
+
 	.section {
 		width: min(var(--content), 100% - 2 * var(--gutter));
 		margin: 0 auto;
@@ -102,13 +111,26 @@
 			transform 700ms ease;
 	}
 
+	/* The hero already ends one gap below its "Details" cue; the first section starts right there. */
+	#about {
+		padding-top: 0;
+	}
+
+	/* Its heading's box starts at the top of its capitals, so that gap is measured to the letters. */
+	#about h2 {
+		text-box: trim-start cap alphabetic;
+	}
+
 	.section:global(.pending) {
 		opacity: 0;
 		transform: translateY(14px);
 	}
 
 	h2 {
-		font-size: clamp(1.9rem, 4vw, 2.4rem);
+		/* Section header: 2.4rem on wide screens, along the shared heading curve (app.css). */
+		/* Sub-heading: --wide rem on wide screens, along the shared heading curve (app.css), stopping at 75% of it. */
+		--wide: 2.4;
+		font-size: max(calc(var(--wide) * 0.75rem), calc(var(--heading-curve) * var(--wide) / 3.9));
 		margin-bottom: 1.25rem;
 	}
 

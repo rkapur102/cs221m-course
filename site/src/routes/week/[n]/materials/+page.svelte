@@ -40,6 +40,7 @@
 	}
 
 	h1 {
+		/* Page title: 7% of the width, from 2.6rem up to 4rem (smooth, and one way with the width). */
 		font-size: clamp(2.6rem, 7vw, 4rem);
 	}
 
