@@ -48,6 +48,7 @@ Then open http://localhost:5173. Build the static site with `npm run build`.
 | | Topic | Notebook |
 | --- | --- | --- |
 | **Extra** | Pragmatic inference and Rational Speech Acts | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/extra_rsa_pragmatics.ipynb) |
+| **Extra** | Sparse autoencoders | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/extra_sparse_autoencoders.ipynb) |
 
 ## Learning goals
 

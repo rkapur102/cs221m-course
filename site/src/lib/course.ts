@@ -286,6 +286,21 @@ export const extras: Lecture[] = [
 				{ authors: 'Scontras et al.', year: '2021', title: 'A Practical Introduction to the Rational Speech Act Modeling Framework', url: 'https://arxiv.org/abs/2105.09867' },
 				{ authors: 'Geiger et al.', year: '2021', title: 'Causal Abstractions of Neural Networks', url: 'https://arxiv.org/abs/2106.02997' },
 			]
+		},
+		{
+			num: 0,
+			label: 'Notebook',
+			title: 'Sparse autoencoders',
+			date: 'Extra',
+			tag: 'inside',
+			notebooks: [{ file: 'extra_sparse_autoencoders.ipynb' }],
+			slides: false,
+			readings: [
+				{ authors: 'Gurnee et al.', year: '2023', title: 'Finding Neurons in a Haystack: Case Studies with Sparse Probing', url: 'https://arxiv.org/abs/2305.01610' },
+				{ authors: 'Bricken et al.', year: '2023', title: 'Towards Monosemanticity: Decomposing Language Models With Dictionary Learning', url: 'https://transformer-circuits.pub/2023/monosemantic-features' },
+				{ authors: 'Cunningham et al.', year: '2023', title: 'Sparse Autoencoders Find Highly Interpretable Features in Language Models', url: 'https://arxiv.org/abs/2309.08600' },
+				{ authors: 'Templeton et al.', year: '2024', title: 'Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet', url: 'https://transformer-circuits.pub/2024/scaling-monosemanticity/' },
+			]
 		}
 ];
 
