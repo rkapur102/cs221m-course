@@ -8,9 +8,11 @@
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<script>
 			// Prerendered HTML is the self-paced view. An enrolled view chosen earlier in this tab keeps the page
-			// hidden until the app has switched views, so the wrong content never paints.
+			// hidden until the app has switched views, so the wrong content never paints. Off on the dev server
+			// (hooks.server.ts), whose first compile of a page outlasts the wait and leaves it blank.
+			var hideUntilReady = true;
 			try {
-				if (sessionStorage.getItem('cs221m-view') === 'enrolled') {
+				if (hideUntilReady && sessionStorage.getItem('cs221m-view') === 'enrolled') {
 					document.documentElement.dataset.view = 'enrolled';
 					setTimeout(function () {
 						document.documentElement.dataset.ready = '';
