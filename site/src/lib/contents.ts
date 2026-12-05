@@ -78,7 +78,7 @@ export function contentsFor(view: View): ContentsGroup[] {
 			}))
 		});
 	}
-	// Student view: the guest weeks continue the course's own week numbering, as on the schedule. Each week
+	// Course archive view: the guest weeks continue the course's own week numbering, as on the schedule. Each week
 	// heading and each session under it jump to the top of that week's row.
 	const byWeek = new Map<number, ContentsItem[]>();
 	for (const row of scheduleFor(view).guestRows) {

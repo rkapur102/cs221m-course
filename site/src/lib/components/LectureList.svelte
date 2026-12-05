@@ -36,13 +36,13 @@
 	}
 
 	/* Trimmed to the baseline of the last line, so the space below the header is measured from the
-	   letters (LeadIn); in the Student view the title is its own block, so it is trimmed too. */
+	   letters (LeadIn); in the Course archive view the title is its own block, so it is trimmed too. */
 	li:last-child,
 	.dated li:last-child .title {
 		text-box: trim-end cap alphabetic;
 	}
 
-	/* With dates (Student view) the title is one unit: it shares the line with the label and date when it
+	/* With dates (Course archive view) the title is one unit: it shares the line with the label and date when it
 	   fits, and otherwise moves to its own line as a whole, so the date never runs into the title's words. */
 	.dated .title {
 		display: inline-block;

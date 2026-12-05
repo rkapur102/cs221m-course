@@ -22,7 +22,7 @@ describe('contentsFor', () => {
 		expect(labels).not.toContain('Materials');
 		expect(new Set(labels).size).toBe(labels.length);
 	});
-	it('continues the weeks with the guest and project sessions in the Student view only', () => {
+	it('continues the weeks with the guest and project sessions in the Course archive view only', () => {
 		expect(contentsFor('self').map((g) => g.heading)).toEqual(['Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Wrap-up']);
 		const groups = contentsFor('enrolled');
 		expect(groups.map((g) => g.heading)).toEqual([
@@ -43,7 +43,7 @@ describe('contentsFor', () => {
 	it('ends with the wrap-up pages', () => {
 		expect(contentsFor('self').at(-1)!.items.map((i) => i.href)).toEqual(['/closing', '/extras']);
 	});
-	it('gives Logistics and the FAQ their parts in the Student view', () => {
+	it('gives Logistics and the FAQ their parts in the Course archive view', () => {
 		const home = contentsFor('enrolled')[0].items;
 		expect(home.find((i) => i.label === 'Logistics')!.children!.map((c) => c.href)).toEqual([
 			'/#logistics-office-hours', '/#logistics-coursework', '/#logistics-syllabus'

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import BookOpen from '@lucide/svelte/icons/book-open';
-	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+	import Archive from '@lucide/svelte/icons/archive';
 	import { setView, viewState } from '../view.svelte.ts';
 </script>
 
@@ -20,14 +20,15 @@
 	<span class="divider" aria-hidden="true"></span>
 	<button
 		type="button"
-		title="Student view"
-		aria-label="Student view"
+		title="Course archive: the Spring 2026 offering"
+		aria-label="Course archive"
 		aria-pressed={viewState.current === 'enrolled'}
 		class:active={viewState.current === 'enrolled'}
 		onclick={() => setView('enrolled')}
 	>
-		<GraduationCap size={17} strokeWidth={1.75} aria-hidden="true" />
-		<span>Student</span>
+		<Archive size={16} strokeWidth={1.75} aria-hidden="true" />
+		<!-- Phones: the short label, so the toggle fits beside the logo. -->
+		<span class="long">Course archive</span><span class="short">Archive</span>
 	</button>
 </div>
 
@@ -76,6 +77,20 @@
 
 	button span {
 		display: block;
+	}
+
+	button span.short {
+		display: none;
+	}
+
+	@media (max-width: 26rem) {
+		button span.long {
+			display: none;
+		}
+
+		button span.short {
+			display: block;
+		}
 	}
 
 	button:hover {
