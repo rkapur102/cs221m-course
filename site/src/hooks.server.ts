@@ -1,5 +1,5 @@
-import { dev } from '$app/environment';
-import type { Handle } from '@sveltejs/kit';
+import { dev } from '$app/env';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 /** Dev server only: skip the hide-until-ready guard in app.html (see the note there). Prerendering is not dev, so the built site keeps it. */
 export const handle: Handle = ({ event, resolve }) =>
