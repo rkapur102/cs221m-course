@@ -213,9 +213,15 @@
 		const { subBelowBaseline, cueCapInset } = textInsets();
 
 		// Everything in the hero except the plots, their two gaps and the title (none of it depends on the
-		// plots); the title's height is taken from titleEnvelope() below, so the room never grows back.
+		// plots); the title's height is taken from titleEnvelope() below, so the room never grows back as
+		// the screen narrows, nor shrinks as it widens.
 		const titleNow = (subEl.parentElement!.querySelector('h1') as HTMLElement).getBoundingClientRect().height;
-		const head = subEl.getBoundingClientRect().bottom - hero.getBoundingClientRect().top - subBelowBaseline - titleNow;
+		// The subtitle likewise: budgeted at its full size (it is one line wherever it grows; a wrapped
+		// subtitle, on phones, is already taller).
+		const subNow = subEl.getBoundingClientRect().height;
+		const subRoom = Math.max(subNow, subEnvelope(rem));
+		const head =
+			subEl.getBoundingClientRect().bottom - hero.getBoundingClientRect().top - subBelowBaseline - titleNow - subNow + subRoom;
 		// From the top of the cue's capitals to the bottom of the hero.
 		const tail = foot.getBoundingClientRect().height - cueCapInset;
 		// The navigator floats over the bottom of the screen (1.25rem up, about 2.5rem tall). The first screen
@@ -242,7 +248,9 @@
 		// On phones the first screen ends just under the cue's arrow: the space below it (the foot's
 		// padding) can sit past the bottom edge, so the plot gets that height instead of empty space.
 		const phoneRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
-		const deskCap = (cap: number) => Math.min(cap, Math.max(room, 0.5 * cap));
+		// Both rules use the same room (the cues 1rem above the navigator), so the desktop rule is never the
+		// smaller one and easing from one to the other never shrinks the plots as the screen widens.
+		const deskCap = (cap: number) => Math.min(cap, Math.max(phoneRoom, 0.5 * cap));
 		const sized = (cap: number) => {
 			const d = deskCap(cap);
 			return d - (d - Math.min(cap, Math.max(phoneRoom, lower))) * (1 - desktop);
@@ -362,11 +370,25 @@
 		}
 		return lines * 1.15 * titleSize(w, rem) + extra;
 	}
-	/** The tallest the title gets at this width or any wider one (sampled every 8px). */
+	/** The tallest the title gets at this width or any wider one. Sampled at every whole pixel (a fixed
+	 * grid, so the samples do not shift as the window is dragged), to where the title stops growing. */
 	function titleEnvelope(w: number, rem: number): number {
 		let most = titleHeightAt(w, rem);
-		for (let x = w + 8; x <= Math.max(w, 2600); x += 8) most = Math.max(most, titleHeightAt(x, rem));
+		const end = Math.max(...titleStages(rem).wraps.map((x) => x + WRAP_AHEAD), (3.9 * rem) / 0.046);
+		for (let x = Math.floor(w) + 1; x <= end; x++) most = Math.max(most, titleHeightAt(x, rem));
 		return most;
+	}
+
+	/** The subtitle's height on one line at its widest-screen size (1.2rem): its line's half-leading and
+	 * ascent, as it is trimmed to the baseline. It grows with the screen up to that size, so the room
+	 * budgets for it at full size and never shrinks as the screen widens. */
+	function subEnvelope(rem: number): number {
+		const ctx = document.createElement('canvas').getContext('2d')!;
+		ctx.font = `300 100px ${getComputedStyle(subEl!).fontFamily}`;
+		const m = ctx.measureText('Stanford University');
+		const ascent = m.fontBoundingBoxAscent / 100;
+		const descent = m.fontBoundingBoxDescent / 100;
+		return ((1.4 - ascent - descent) / 2 + ascent) * 1.2 * rem;
 	}
 
 	/** Lay out again after a change that moves text (fonts in, the view switching the subtitle). */
