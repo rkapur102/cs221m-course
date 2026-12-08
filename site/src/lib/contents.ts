@@ -8,6 +8,8 @@ export interface ContentsItem {
 	tag?: string;
 	/** Parts of this section, each linking to its own spot (e.g. Logistics > Syllabus). */
 	children?: ContentsItem[];
+	/** Name in the contents' label column, when the section has parts and its full label is too long there. */
+	short?: string;
 }
 
 export interface ContentsGroup {
@@ -55,6 +57,7 @@ export function contentsFor(view: View): ContentsGroup[] {
 							{
 								href: '/#faq',
 								label: 'Frequently asked questions',
+								short: 'FAQ',
 								children: [
 									{ href: '/#faq-enrolling', label: 'Enrolling after applying' },
 									{ href: '/#faq-auditing', label: 'Auditing' },

@@ -40,6 +40,8 @@
 		const root = document.documentElement;
 		if (started && !done) root.dataset.intro = 'playing';
 		else delete root.dataset.intro;
+		// The bars, held back on arrival (app.html), come in with the page.
+		if (done) delete root.dataset.entering;
 	});
 	let dragYaw = $state(0);
 	let dragPitch = $state(0);

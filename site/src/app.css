@@ -148,7 +148,7 @@ html[data-view='enrolled']:not([data-ready]) body {
 	padding: 0.72rem 1.15rem; /* even: with the text box trimmed to the capitals, they sit exactly mid-pill at every size and screen */
 	font-family: var(--font-body);
 	font-weight: 400;
-	font-size: 0.94rem;
+	font-size: 0.875rem; /* the interface size: bar, contents, buttons */
 	line-height: 1;
 	text-box: trim-both cap alphabetic;
 	white-space: nowrap;
@@ -193,7 +193,7 @@ html[data-view='enrolled']:not([data-ready]) body {
 	padding: 0.66rem 1rem;
 	font-family: var(--font-body);
 	font-weight: 300;
-	font-size: 0.86rem;
+	font-size: 0.875rem; /* the interface size */
 	line-height: 1;
 	text-box: trim-both cap alphabetic;
 	white-space: nowrap;

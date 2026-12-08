@@ -207,7 +207,7 @@
 		{/if}
 
 		<button class="current" aria-expanded={open} aria-controls="contents" onclick={toggle}>
-			<List size="0.79rem" strokeWidth={1.75} aria-hidden="true" />
+			<List size="0.86rem" strokeWidth={1.75} aria-hidden="true" />
 			<span class="label">{current?.label ?? (path === '/' ? 'Home' : 'Contents')}</span>
 		</button>
 
@@ -259,6 +259,7 @@
 							class="heading"
 							href={href(g.href)}
 							aria-current={g.href === path ? 'page' : undefined}
+							class:here={g.href === path && activeId === null}
 							onclick={() => (open = false)}>{g.heading}</a
 						>
 					{:else}
@@ -266,29 +267,39 @@
 					{/if}
 					<ul>
 						{#each g.items as item (item.href + item.label)}
-							<li>
-								<a
-									class="item"
-									href={href(item.href)}
-									aria-current={inView(item.href) ? 'location' : undefined}
-									onclick={() => pick(item.href)}
-								>
-									<span class="tag">{item.tag ?? ''}</span>
-									<span class="text">{item.label}</span>
-								</a>
-								{#if item.children}
+							{#if item.children}
+								<!-- A section with parts: its name in the label column (like "Lecture 1"), its parts in the
+								     entry column, so every entry lines up on the same edge (no indent). -->
+								<li class="group">
+									<a
+										class="parent"
+										href={href(item.href)}
+										aria-current={inView(item.href) ? 'location' : undefined}
+										onclick={() => pick(item.href)}>{item.short ?? item.label}</a
+									>
 									<ul class="sub">
 										{#each item.children as sub (sub.href)}
 											<li>
 												<a class="item" href={href(sub.href)} aria-current={inView(sub.href) ? 'location' : undefined} onclick={() => pick(sub.href)}>
-													<span class="tag"></span>
 													<span class="text">{sub.label}</span>
 												</a>
 											</li>
 										{/each}
 									</ul>
-								{/if}
-							</li>
+								</li>
+							{:else}
+								<li>
+									<a
+										class="item"
+										href={href(item.href)}
+										aria-current={inView(item.href) ? 'location' : undefined}
+										onclick={() => pick(item.href)}
+									>
+										<span class="tag">{item.tag ?? ''}</span>
+										<span class="text">{item.label}</span>
+									</a>
+								</li>
+							{/if}
 						{/each}
 					</ul>
 				{/each}
@@ -298,14 +309,15 @@
 </div>
 
 <style>
-	/* Hidden while the homepage intro plays; fades in once with the page, the top bar and the hero buttons. */
-	:global(html[data-intro='playing']) .dock {
+	/* On arrival at the site, hidden until the homepage intro or a lead-in's drawing ends; then it fades in with the page. */
+	:global(html[data-entering]) .dock {
 		opacity: 0;
 		visibility: hidden;
 	}
 	.dock {
 		transition: opacity 700ms ease;
-		--nav-w: min(18.5rem, calc(100vw - 2 * var(--gutter)));
+		/* Room for the contents at the interface size (14px) without wrapping most entries. */
+		--nav-w: min(20rem, calc(100vw - 2 * var(--gutter)));
 		--nav-h: 2.75rem;
 		/* One outline and one soft shadow for the bar, the desktop menu and the phone sheet, on every screen size. */
 		--nav-outline: 0 0 0 1px rgba(26, 26, 26, 0.14);
@@ -365,8 +377,9 @@
 		background: none;
 		color: var(--ink);
 		font-family: var(--font-body);
-		font-weight: 300;
-		font-size: 0.86rem;
+		/* The interface size (bar, contents, buttons), at the buttons' weight. */
+		font-weight: 400;
+		font-size: 0.875rem;
 		line-height: 1;
 		cursor: pointer;
 	}
@@ -394,6 +407,8 @@
 
 	/* Desktop menu: sits over the bar at the bar's width, bottom edges aligned. */
 	.panel {
+		/* Wide enough for "Lecture 10" at the interface size. */
+		--label-col: 4.9rem;
 		position: absolute;
 		left: 0;
 		right: 0;
@@ -422,23 +437,28 @@
 	/* Two columns: the tag ("Lecture 3", "Guest") and the name; headings sit over the names. */
 	.item {
 		display: grid;
-		grid-template-columns: 4.1rem 1fr;
+		grid-template-columns: var(--label-col) 1fr;
 		column-gap: 0.4rem;
 	}
 	.heading {
 		display: block;
 		margin: 1rem 0 0.3rem;
-		padding-left: 4.5rem;
+		padding-left: calc(var(--label-col) + 0.4rem);
 		font-family: var(--font-body);
-		font-size: 0.82rem;
+		/* One size for all interface text (bar, contents, buttons), as on Notion's page. */
+		font-size: 0.875rem;
 		font-weight: 300;
-		/* The height it had as small capitals. */
-		line-height: 0.884rem;
+		line-height: 1.25rem;
 		color: var(--cardinal);
 		text-decoration: none;
 	}
 	.heading:first-child {
 		margin-top: 0;
+	}
+	/* Whatever you are looking at is bold: the page's heading at its top (or on a page with no sections), an
+	   entry once its section is in view. Same size as the entries, so the two read as one style. */
+	a.heading.here {
+		font-weight: 500;
 	}
 	a.heading:hover {
 		text-decoration: underline;
@@ -454,21 +474,39 @@
 		padding: 0.2rem 0;
 		color: var(--ink);
 		text-decoration: none;
-		/* Prompt runs about 7% wider than the font this menu was laid out in; this size keeps every entry
-		   wrapping exactly as before, and the line height keeps each line the same height. */
-		font-size: 0.8rem;
+		font-size: 0.875rem;
 		font-weight: 300;
-		line-height: 1.118rem;
+		line-height: 1.25rem;
 	}
-	/* A section's parts (Logistics > Syllabus): indented under its name, a size smaller. */
-	/* Sub-entries: indented and a step smaller, at the same spacing as the entries above them. */
-	.sub .text {
-		padding-left: 0.9rem;
-		font-size: 0.744rem;
+	/* A section with parts: the same two columns as a lecture row. */
+	.group {
+		display: grid;
+		grid-template-columns: var(--label-col) 1fr;
+		column-gap: 0.4rem;
+		align-items: baseline;
 	}
-	.tag {
+	.parent {
+		display: block;
+		padding: 0.2rem 0;
+		line-height: 1.25rem;
+		color: var(--ink);
+		text-decoration: none;
+	}
+	.parent:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+	.parent[aria-current='location'] {
+		color: var(--cardinal);
+		font-weight: 500;
+	}
+	.sub .item {
+		display: block;
+	}
+	.tag,
+	.parent {
 		font-family: var(--font-body);
-		font-size: 0.72rem;
+		font-size: 0.875rem;
 		font-weight: 300;
 		white-space: nowrap;
 	}

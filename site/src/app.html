@@ -27,10 +27,20 @@
 			try {
 				var home = new URL('%sveltekit.assets%/', location.href).pathname.replace(/\/$/, '');
 				var here = location.pathname.replace(/\/$/, '');
-				if (here === home && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				var still = !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (here === home && still) {
 					document.documentElement.dataset.intro = 'playing';
 					setTimeout(function () {
 						delete document.documentElement.dataset.intro;
+					}, 6000);
+				}
+				// Arriving on the site at the homepage: the top bar and the navigator wait for the intro to
+				// finish (cleared by the hero; the timer, in case the app never starts). Not later, within the
+				// site, so navigation never vanishes under the reader. Week pages keep both bars from the start.
+				if (still && here === home) {
+					document.documentElement.dataset.entering = '';
+					setTimeout(function () {
+						delete document.documentElement.dataset.entering;
 					}, 6000);
 				}
 			} catch (e) {}

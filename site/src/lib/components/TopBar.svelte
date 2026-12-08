@@ -11,8 +11,8 @@
 </nav>
 
 <style>
-	/* Hidden while the homepage intro plays; fades in once with the page, the navigator and the hero buttons. */
-	:global(html[data-intro='playing']) .topbar {
+	/* On arrival at the site, hidden until the homepage intro or a lead-in's drawing ends; then it fades in with the page. */
+	:global(html[data-entering]) .topbar {
 		opacity: 0;
 		visibility: hidden;
 	}

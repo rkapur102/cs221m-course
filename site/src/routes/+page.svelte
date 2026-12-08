@@ -130,6 +130,8 @@
 
 	:global(html[data-intro='playing']) main {
 		opacity: 0;
+		/* Hidden at once when an intro starts (arriving from another page); only the way back in fades. */
+		transition: none;
 	}
 
 	.section {
