@@ -461,13 +461,10 @@
 		line-height: 1.118rem;
 	}
 	/* A section's parts (Logistics > Syllabus): indented under its name, a size smaller. */
+	/* Sub-entries: indented and a step smaller, at the same spacing as the entries above them. */
 	.sub .text {
 		padding-left: 0.9rem;
 		font-size: 0.744rem;
-		line-height: 1.04rem;
-	}
-	.sub .item {
-		padding: 0.1rem 0;
 	}
 	.tag {
 		font-family: var(--font-body);
