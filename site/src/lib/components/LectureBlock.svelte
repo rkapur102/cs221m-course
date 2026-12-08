@@ -4,7 +4,7 @@
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Presentation from '@lucide/svelte/icons/presentation';
 	import { colabUrl, lectureLabel, slidesUrl, type Lecture } from '../course';
-	import { href } from '../paths';
+	import { href, linkHref } from '../paths';
 
 	let { lecture }: { lecture: Lecture } = $props();
 	const headText = $derived(`${lectureLabel(lecture)}: ${lecture.title}`);
@@ -43,7 +43,7 @@
 			<ul class="readings">
 				{#each lecture.readings as r}
 					<li>
-						<a href={r.url} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>.</a>
+						<a href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>.</a>
 					</li>
 				{/each}
 			</ul>
