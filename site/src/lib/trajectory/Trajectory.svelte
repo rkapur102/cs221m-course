@@ -51,6 +51,9 @@
 		/** Center the drawn path itself on the canvas, as projected at the current angle (the home logo, with no
 		 * cloud: centering the 3D path leaves its tilted drawing off-center, by a different amount per story). */
 		centerDrawn?: boolean;
+		/** With centerDrawn: the drawn path (at rest) is shrunk, if needed, to fit inside a circle of this
+		 * radius, as a fraction of the canvas's shorter side (the home logo's round hover state). */
+		fitCircle?: number;
 		/**
 		 * The canvas size in CSS px, when the parent has laid it out; the plot then draws at that size
 		 * right away instead of waiting to measure itself.
@@ -78,6 +81,7 @@
 		zoom = 1,
 		shiftY = 0,
 		centerDrawn = false,
+		fitCircle,
 		width,
 		height,
 		class: className = ''
@@ -129,6 +133,7 @@
 		const base = (p: Vec3) => project([p[0] - center[0], p[1] - center[1], p[2] - center[2]], angle, size, opts);
 		let dx = 0;
 		let dy = shiftY;
+		let fit = 1;
 		if (centerDrawn) {
 			let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
 			for (const pts of stories) {
@@ -144,11 +149,27 @@
 				dx = w / 2 - (x0 + x1) / 2;
 				dy = h / 2 - (y0 + y1) / 2;
 			}
+			if (fitCircle) {
+				// Measured at rest (no spin), so the size holds steady while the logo turns.
+				const rest = (p: Vec3) => project([p[0] - center[0], p[1] - center[1], p[2] - center[2]], BASE_YAW, size, opts);
+				let rx0 = Infinity, rx1 = -Infinity, ry0 = Infinity, ry1 = -Infinity;
+				const qs = stories.flatMap((pts) => pts.map(rest));
+				for (const q of qs) {
+					rx0 = Math.min(rx0, q.x);
+					rx1 = Math.max(rx1, q.x);
+					ry0 = Math.min(ry0, q.y);
+					ry1 = Math.max(ry1, q.y);
+				}
+				const cx = (rx0 + rx1) / 2;
+				const cy = (ry0 + ry1) / 2;
+				const reach = Math.max(0, ...qs.map((q) => Math.hypot(q.x - cx, q.y - cy)));
+				if (reach > 0) fit = Math.min(1, (fitCircle * Math.min(w, h)) / reach);
+			}
 		}
 		const proj = (p: Vec3) => {
 			const q = base(p);
-			q.x += dx;
-			q.y += dy;
+			q.x = w / 2 + (q.x + dx - w / 2) * fit;
+			q.y = h / 2 + (q.y + dy - h / 2) * fit;
 			return q;
 		};
 
@@ -319,7 +340,7 @@
 
 	// Redraw whenever an input changes.
 	$effect(() => {
-		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, cloudColors, colors, frame, size.w, size.h, zoom, shiftY, centerDrawn];
+		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, cloudColors, colors, frame, size.w, size.h, zoom, shiftY, centerDrawn, fitCircle];
 		render();
 	});
 

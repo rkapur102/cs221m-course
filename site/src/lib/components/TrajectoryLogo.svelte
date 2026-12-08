@@ -62,6 +62,7 @@
 		storyIds={[storyId]}
 		{draw}
 		centerDrawn
+		fitCircle={0.36}
 		{yaw}
 		simplify={3}
 		showCloud={false}
