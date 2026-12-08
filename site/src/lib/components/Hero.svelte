@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import PillLink from './PillLink.svelte';
 	import { href } from '../paths';
 	import Trajectory from '../trajectory/Trajectory.svelte';
 	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit } from '../trajectory/scene';
@@ -161,7 +161,7 @@
 	// - Three plots only if each can reach that minimum; otherwise one larger plot.
 	// - Where the plots cannot fill the screen, the hero is shorter and more of the page shows.
 	let subEl: HTMLElement;
-	let cueEl: HTMLElement;
+	let cueEl = $state<HTMLAnchorElement>();
 	let plotsEl: HTMLElement;
 	/** The plots' height, the columns' width, the space above and below them, zoom and offset. */
 	let plotH = $state(0);
@@ -180,7 +180,7 @@
 	 * between the gap and its letters.
 	 */
 	function textInsets(): { subBelowBaseline: number; cueCapInset: number } {
-		return { subBelowBaseline: 0, cueCapInset: parseFloat(getComputedStyle(cueEl).paddingTop) };
+		return { subBelowBaseline: 0, cueCapInset: parseFloat(getComputedStyle(cueEl!).paddingTop) };
 	}
 
 	const homeStories = homeStoryIds.map((id) => storyPoints(id));
@@ -417,6 +417,10 @@
 
 	// A tap that skips the intro can be followed by a click on the freshly shown cue; ignore it briefly.
 	let cueArmed = $state(false);
+	/** The hero buttons' intro state (styled below). */
+	const cueClass = $derived(
+		['cue', started && done && 'fade', started && !done && 'pending', (started || done) && !cueArmed && 'unarmed'].filter(Boolean).join(' ')
+	);
 	$effect(() => {
 		if (!done) {
 			cueArmed = false;
@@ -484,14 +488,8 @@
 	<div class="foot">
 		<!-- Always laid out so the plots do not shift when the cues appear after the intro. A pair (Chris's
 		     primary and secondary buttons): Begin starts the course, Details scrolls down this page. -->
-		<a class="cue btn-primary" class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href={href('/week/1')} tabindex={started && !done ? -1 : 0}>
-			Begin
-			<ArrowRight size="0.9em" strokeWidth={1.5} aria-hidden="true" />
-		</a>
-		<a class="cue btn-secondary" bind:this={cueEl} class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href="#about" tabindex={started && !done ? -1 : 0}>
-			Details
-			<ArrowDown size="0.9em" strokeWidth={1.5} aria-hidden="true" />
-		</a>
+		<PillLink class={cueClass} href={href('/week/1')} tabindex={started && !done ? -1 : 0}>Begin</PillLink>
+		<PillLink variant="secondary" icon={ArrowDown} bind:el={cueEl} class={cueClass} href="#about" tabindex={started && !done ? -1 : 0}>Details</PillLink>
 	</div>
 </section>
 
@@ -635,16 +633,16 @@
 	}
 
 	/* The look comes from .btn-primary / .btn-secondary (app.css); here only the intro's timing. */
-	.cue.unarmed {
+	.foot :global(.cue.unarmed) {
 		pointer-events: none;
 	}
 
-	.cue.pending,
-	:global(html[data-intro='playing']) .cue {
+	.foot :global(.cue.pending),
+	:global(html[data-intro='playing']) .foot :global(.cue) {
 		visibility: hidden;
 	}
 
-	.cue.fade {
+	.foot :global(.cue.fade) {
 		animation: fade-in 700ms ease both;
 	}
 
@@ -656,7 +654,7 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.cue.fade {
+		.foot :global(.cue.fade) {
 			animation: none;
 		}
 	}
