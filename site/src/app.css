@@ -136,6 +136,35 @@ html[data-view='enrolled']:not([data-ready]) body {
 	visibility: hidden;
 }
 
+/* Primary button: the one main action on a page. A pill, matching the rounded, soft type; red only on hover. */
+.btn-primary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55em;
+	padding: 0.7rem 1.35rem;
+	font-family: var(--font-body);
+	font-weight: 400;
+	font-size: 0.95rem;
+	line-height: 1;
+	white-space: nowrap;
+	color: #fff;
+	background: var(--ink);
+	border: 0;
+	border-radius: 999px;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 150ms ease;
+}
+
+.btn-primary:hover {
+	background: var(--cardinal);
+}
+
+.btn-primary:focus-visible {
+	outline: 2px solid var(--cardinal);
+	outline-offset: 3px;
+}
+
 /* Quiet outlined button, used for calls to action that should not shout. */
 .btn-quiet {
 	display: inline-flex;

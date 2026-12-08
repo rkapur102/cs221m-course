@@ -9,6 +9,8 @@
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import { viewState } from '../lib/view.svelte.ts';
 	import { page } from '$app/state';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import { href } from '../lib/paths';
 
 	/** Fade a section up the first time it scrolls into view (skipped under reduced motion). */
 	function reveal(node: HTMLElement) {
@@ -56,6 +58,11 @@
 				and industry.
 			{/if}
 		</p>
+		<!-- The familiar way in, beside the floating navigator (whose Next also starts Week 1). -->
+		<a class="btn-primary begin" href={href('/week/1')}>
+			Begin the course
+			<ArrowRight size="0.95em" strokeWidth={1.5} aria-hidden="true" />
+		</a>
 	</section>
 
 	<!-- Self-paced: Staff follows the Schedule, so the course itself comes first. The archive keeps the original order. -->
@@ -143,6 +150,10 @@
 		--wide: 2.4;
 		font-size: max(calc(var(--wide) * 0.75rem), calc(var(--heading-curve) * var(--wide) / 3.9));
 		margin-bottom: 1.25rem;
+	}
+
+	.begin {
+		margin-top: 1.5rem;
 	}
 
 	.contact {
