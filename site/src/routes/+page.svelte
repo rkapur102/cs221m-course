@@ -58,38 +58,30 @@
 		</p>
 	</section>
 
-	<!-- Self-paced: Staff follows the Schedule, so the course itself comes first. The archive keeps the original order. -->
-	{#snippet staff()}
-		<section id="staff" class="section" use:reveal>
-			<h2>Staff</h2>
-			{#if viewState.current === 'enrolled'}
-				<p class="contact">
-					Please reach the staff at
-					<a href="mailto:cs221m-spr2526-staff@lists.stanford.edu">cs221m-spr2526-staff@lists.stanford.edu</a>.
-				</p>
-			{/if}
-			<StaffGrid />
-		</section>
-	{/snippet}
-
-	{#if viewState.current === 'enrolled'}
-		{@render staff()}
-	{/if}
-
-	{#if viewState.current === 'enrolled'}
-		<section id="logistics" class="section" use:reveal>
-			<h2>Logistics</h2>
-			<Logistics />
-		</section>
-	{/if}
 
 	<section id="schedule" class="section" use:reveal>
 		<h2>Schedule</h2>
 		<Schedule />
 	</section>
 
-	{#if viewState.current !== 'enrolled'}
-		{@render staff()}
+	<!-- Both views share one order (description, schedule, staff); the archive adds Logistics and the FAQ
+	     after them, so switching views only adds or removes sections at the end. -->
+	<section id="staff" class="section" use:reveal>
+		<h2>Staff</h2>
+		{#if viewState.current === 'enrolled'}
+			<p class="contact">
+				Please reach the staff at
+				<a href="mailto:cs221m-spr2526-staff@lists.stanford.edu">cs221m-spr2526-staff@lists.stanford.edu</a>.
+			</p>
+		{/if}
+		<StaffGrid />
+	</section>
+
+	{#if viewState.current === 'enrolled'}
+		<section id="logistics" class="section" use:reveal>
+			<h2>Logistics</h2>
+			<Logistics />
+		</section>
 	{/if}
 
 	{#if viewState.current === 'enrolled'}
