@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import { href } from '../paths';
 	import Trajectory from '../trajectory/Trajectory.svelte';
 	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit } from '../trajectory/scene';
 	import { tick } from 'svelte';
@@ -226,7 +228,9 @@
 		const oneMost = tallestIn(one, [homeStories[0]]);
 		const threeMost = tallestIn(third, homeStories);
 		// A plot is as tall as its column allows, up to the site-wide ceiling (plotCeiling), the same rule as
-		// the week pages' plot. On desktop screens that is all: a short window scrolls instead of shrinking it.
+		// the week pages' plot. On desktop screens it also stops short of the floating navigator, so the Begin
+		// and Details buttons show above it on the first screen; a window too short for even half that height
+		// scrolls instead of shrinking further.
 		// On phone-width columns (two thirds of the full 36rem column or less) the plot also fits the room, so
 		// everything down to the cue shows on the first screen, but never below half of what the column
 		// allows. Between two thirds and the full column width it eases from one rule to the other.
@@ -236,7 +240,11 @@
 		// On phones the first screen ends just under the cue's arrow: the space below it (the foot's
 		// padding) can sit past the bottom edge, so the plot gets that height instead of empty space.
 		const phoneRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
-		const sized = (cap: number) => cap - (cap - Math.min(cap, Math.max(phoneRoom, lower))) * (1 - desktop);
+		const deskCap = (cap: number) => Math.min(cap, Math.max(room, 0.5 * cap));
+		const sized = (cap: number) => {
+			const d = deskCap(cap);
+			return d - (d - Math.min(cap, Math.max(phoneRoom, lower))) * (1 - desktop);
+		};
 		// The glide down to the details after the intro is for full-width layouts; on phones the first
 		// screen already ends at the cue.
 		phoneLayout = one < 36 * rem;
@@ -450,10 +458,15 @@
 	</div>
 
 	<div class="foot">
-		<!-- Always laid out so the plots do not shift when the cue appears after the intro. -->
-		<a class="cue" bind:this={cueEl} class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href="#about" tabindex={started && !done ? -1 : 0}>
-			<span class="cue-label">Details</span>
-			<ArrowDown size="0.78rem" strokeWidth={1.25} aria-hidden="true" />
+		<!-- Always laid out so the plots do not shift when the cues appear after the intro. A pair (Chris's
+		     primary and secondary buttons): Begin starts the course, Details scrolls down this page. -->
+		<a class="cue btn-primary" class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href={href('/week/1')} tabindex={started && !done ? -1 : 0}>
+			Begin
+			<ArrowRight size="0.9em" strokeWidth={1.5} aria-hidden="true" />
+		</a>
+		<a class="cue btn-secondary" bind:this={cueEl} class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href="#about" tabindex={started && !done ? -1 : 0}>
+			Details
+			<ArrowDown size="0.9em" strokeWidth={1.5} aria-hidden="true" />
 		</a>
 	</div>
 </section>
@@ -594,40 +607,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		gap: 0.75rem;
 	}
 
-	.cue {
-		font-family: var(--font-body);
-		font-size: 0.94rem;
-		font-weight: 300;
-		/* The height it had as capitals. */
-		line-height: 1.248rem;
-		color: var(--muted);
-		text-decoration: none;
-	}
-
-	.cue {
-		display: inline-flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.25rem;
-		padding: 0.4rem 0.8rem;
-	}
-
-	/* Trimmed to the top of the capitals, so the gap above is measured from the letters. */
-	.cue-label {
-		text-box: trim-start cap alphabetic;
-	}
-
-	.cue:hover,
-	.cue:focus-visible {
-		color: var(--cardinal);
-	}
-
-	.cue :global(svg) {
-		opacity: 0.75;
-	}
-
+	/* The look comes from .btn-primary / .btn-secondary (app.css); here only the intro's timing. */
 	.cue.unarmed {
 		pointer-events: none;
 	}
