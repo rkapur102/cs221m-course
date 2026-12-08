@@ -34,7 +34,8 @@ export function contentsFor(view: View): ContentsGroup[] {
 			href: '/',
 			items: [
 				{ href: '/#about', label: 'Course description' },
-				{ href: '/#staff', label: 'Staff' },
+				// Self-paced: Staff comes after the Schedule, so the course itself comes first. The archive keeps the original order.
+				...(enrolled ? [{ href: '/#staff', label: 'Staff' }] : []),
 				...(enrolled
 					? [
 							{
@@ -49,6 +50,7 @@ export function contentsFor(view: View): ContentsGroup[] {
 						]
 					: []),
 				{ href: '/#schedule', label: 'Schedule' },
+				...(enrolled ? [] : [{ href: '/#staff', label: 'Staff' }]),
 				...(enrolled
 					? [
 							{

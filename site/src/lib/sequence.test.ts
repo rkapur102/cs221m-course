@@ -13,7 +13,7 @@ describe('sequence', () => {
 			back: { href: '/', label: 'Home' },
 			next: expect.objectContaining({ href: '/week/1/materials' })
 		});
-		expect(neighbors('/extras').next).toBeNull();
+		expect(neighbors('/extras').next).toMatchObject({ href: '/', label: 'Home' });
 		expect(neighbors('/week/3/materials')).toMatchObject({ back: { href: '/week/3' }, next: { href: '/week/4' } });
 		expect(neighbors('/week/2').next?.label).toBe('Week 2: Materials');
 		expect(neighbors('/week/1').back?.label).toBe('Home');

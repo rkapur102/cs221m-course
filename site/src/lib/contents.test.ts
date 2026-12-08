@@ -3,7 +3,7 @@ import { contentsFor, pageOf } from './contents';
 
 describe('contentsFor', () => {
 	it('lists homepage sections by view', () => {
-		expect(contentsFor('self')[0].items.map((i) => i.label)).toEqual(['Course description', 'Staff', 'Schedule']);
+		expect(contentsFor('self')[0].items.map((i) => i.label)).toEqual(['Course description', 'Schedule', 'Staff']);
 		expect(contentsFor('enrolled')[0].items.map((i) => i.href)).toEqual([
 			'/#about', '/#staff', '/#logistics', '/#schedule', '/#faq'
 		]);

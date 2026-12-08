@@ -21,5 +21,6 @@ export function neighbors(href: string): { back: PageRef | null; next: PageRef |
 	const order = readingOrder();
 	const i = order.findIndex((p) => p.href === path);
 	if (i < 0) return { back: null, next: null };
-	return { back: i === 0 ? HOME : order[i - 1], next: order[i + 1] ?? null };
+	// The ends loop back home: Back from Week 1, Next from Extras.
+	return { back: i === 0 ? HOME : order[i - 1], next: order[i + 1] ?? HOME };
 }
