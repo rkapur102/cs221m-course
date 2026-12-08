@@ -42,7 +42,7 @@
 	.site-footer {
 		border-top: 1px solid rgba(26, 26, 26, 0.1);
 		padding: 2.5rem var(--gutter) 3rem;
-		font-size: 0.9rem;
+		font-size: 0.8rem;
 		color: var(--muted);
 	}
 
@@ -70,7 +70,7 @@
 	/* The same size and weight as the footer's text. */
 	.label {
 		font-family: var(--font-body);
-		font-size: 0.9rem;
+		font-size: 0.8rem;
 		font-weight: 300;
 		line-height: 1;
 		white-space: nowrap;
@@ -78,7 +78,7 @@
 
 	.sponsor-logo img {
 		display: block;
-		height: 1.6rem;
+		height: 1.4rem;
 		width: auto;
 	}
 

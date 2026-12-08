@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import { href } from '../paths';
 	import Trajectory from '../trajectory/Trajectory.svelte';
 	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit } from '../trajectory/scene';
 	import { tick } from 'svelte';
@@ -212,8 +214,8 @@
 		// plots); the title's height is taken from titleEnvelope() below, so the room never grows back.
 		const titleNow = (subEl.parentElement!.querySelector('h1') as HTMLElement).getBoundingClientRect().height;
 		const head = subEl.getBoundingClientRect().bottom - hero.getBoundingClientRect().top - subBelowBaseline - titleNow;
-		// From the top of the cue's capitals to the bottom of the hero.
-		const tail = foot.getBoundingClientRect().height - cueCapInset;
+		// From the top of the cue's capitals to the bottom of the hero, including the room kept for the navigator.
+		const tail = foot.getBoundingClientRect().height - cueCapInset + parseFloat(getComputedStyle(foot).marginBottom);
 		const room = vh - head - titleEnvelope(vw, rem) - tail - 2 * gap;
 
 		// Every size here changes in one direction with the screen: as it narrows the plots only shrink
@@ -447,7 +449,12 @@
 	</div>
 
 	<div class="foot">
-		<!-- Always laid out so the plots do not shift when the cue appears after the intro. -->
+		<!-- Always laid out so the plots do not shift when the cues appear after the intro. Begin starts the
+		     course, Details scrolls down this page; same style, so neither shouts over the other. -->
+		<a class="cue" class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href={href('/week/1')} tabindex={started && !done ? -1 : 0}>
+			<span class="cue-label">Begin</span>
+			<ArrowRight size="0.78rem" strokeWidth={1.25} aria-hidden="true" />
+		</a>
 		<a class="cue" bind:this={cueEl} class:fade={started && done} class:pending={started && !done} class:unarmed={(started || done) && !cueArmed} href="#about" tabindex={started && !done ? -1 : 0}>
 			<span class="cue-label">Details</span>
 			<ArrowDown size="0.78rem" strokeWidth={1.25} aria-hidden="true" />
@@ -588,9 +595,13 @@
 		/* The cue's arrow sits one --space above the bottom of the hero (the cue has 0.4rem padding of
 		   its own). */
 		padding-bottom: calc(var(--space) - 0.4rem);
+		/* Clear of the navigator floating over the bottom of the screen (1.25rem up, about 2.5rem tall), so it
+		   never covers the cues; layoutPlots() counts this room. */
+		margin-bottom: calc(3.75rem + env(safe-area-inset-bottom));
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		gap: 2rem;
 	}
 
 	.cue {

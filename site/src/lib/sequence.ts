@@ -19,6 +19,8 @@ export function readingOrder(): PageRef[] {
 export function neighbors(href: string): { back: PageRef | null; next: PageRef | null } {
 	const path = href.length > 1 ? href.replace(/\/+$/, '') : href;
 	const order = readingOrder();
+	// Home starts the course: Next is Week 1, so the navigator shows there too.
+	if (path === '/') return { back: null, next: order[0] };
 	const i = order.findIndex((p) => p.href === path);
 	if (i < 0) return { back: null, next: null };
 	// The ends loop back home: Back from Week 1, Next from Extras.

@@ -160,7 +160,7 @@
 
 		<button class="current" aria-expanded={open} aria-controls="contents" onclick={toggle}>
 			<List size="0.79rem" strokeWidth={1.75} aria-hidden="true" />
-			<span class="label">{current?.label ?? 'Contents'}</span>
+			<span class="label">{current?.label ?? (path === '/' ? 'Home' : 'Contents')}</span>
 		</button>
 
 		{#if nav.next}
