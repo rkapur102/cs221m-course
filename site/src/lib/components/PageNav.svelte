@@ -47,6 +47,54 @@
 	const current = $derived(readingOrder().find((p) => p.href === path));
 	const groups = $derived(contentsFor(viewState.current));
 
+	/* The section in view on this page (the ids its contents items link to), marked in the contents as you
+	   scroll or click: the lowest one whose top has passed a line near the top of the screen (at the very end, the
+	   lowest on screen). */
+	const sectionIds = $derived(
+		groups
+			.flatMap((g) => g.items.flatMap((i) => [i, ...(i.children ?? [])]))
+			.filter((i) => pageOf(i.href) === path && i.href.includes('#'))
+			.map((i) => decodeURIComponent(i.href.split('#')[1]))
+	);
+	let activeId: string | null = $state(null);
+	// A clicked item stays marked until the reader scrolls by hand (near the end of a page the jump can stop
+	// short, leaving a later section higher on screen).
+	let pinned = false;
+	function pick(h: string) {
+		open = false;
+		if (pageOf(h) !== path) return;
+		activeId = decodeURIComponent(h.split('#')[1] ?? '') || null;
+		pinned = true;
+	}
+	const unpin = () => (pinned = false);
+	let spyFrame = 0;
+	function spy() {
+		if (pinned || spyFrame) return;
+		spyFrame = requestAnimationFrame(() => {
+			spyFrame = 0;
+			const line = 5 * parseFloat(getComputedStyle(document.documentElement).fontSize); // near the top, where a jumped-to section lands
+			const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+			// By position on the page, not menu order (guest lectures, listed last, link into the schedule).
+			let found: string | null = null;
+			let best = -Infinity;
+			for (const id of sectionIds) {
+				const top = document.getElementById(id)?.getBoundingClientRect().top;
+				if (top === undefined) continue;
+				if ((top <= line || (atEnd && top < innerHeight)) && top > best) {
+					best = top;
+					found = id;
+				}
+			}
+			activeId = found;
+		});
+	}
+	$effect(() => {
+		void [sectionIds, path];
+		pinned = false;
+		spy();
+	});
+	const inView = (h: string) => pageOf(h) === path && decodeURIComponent(h.split('#')[1] ?? '') === activeId;
+
 	let open = $state(false);
 	let dock: HTMLDivElement | undefined = $state();
 	let card: HTMLDivElement | undefined = $state();
@@ -66,7 +114,7 @@
 		if (open) {
 			dragY = 0;
 			await tick();
-			card?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: 'center' });
+			(card?.querySelector<HTMLElement>('[aria-current="location"]') ?? card?.querySelector<HTMLElement>('[aria-current="page"]'))?.scrollIntoView({ block: 'center' });
 		}
 	}
 
@@ -139,7 +187,7 @@
 	}
 </script>
 
-<svelte:window {onkeydown} {onpointerdown} />
+<svelte:window {onkeydown} {onpointerdown} onscroll={spy} onresize={spy} onwheel={unpin} ontouchmove={unpin} onkeydowncapture={unpin} />
 
 <div class="dock" bind:this={dock}>
 	<nav class="pill" aria-label="Course pages" inert={open}>
@@ -222,8 +270,8 @@
 								<a
 									class="item"
 									href={href(item.href)}
-									aria-current={path !== '/' && pageOf(item.href) === path ? 'page' : undefined}
-									onclick={() => (open = false)}
+									aria-current={inView(item.href) ? 'location' : undefined}
+									onclick={() => pick(item.href)}
 								>
 									<span class="tag">{item.tag ?? ''}</span>
 									<span class="text">{item.label}</span>
@@ -232,7 +280,7 @@
 									<ul class="sub">
 										{#each item.children as sub (sub.href)}
 											<li>
-												<a class="item" href={href(sub.href)} onclick={() => (open = false)}>
+												<a class="item" href={href(sub.href)} aria-current={inView(sub.href) ? 'location' : undefined} onclick={() => pick(sub.href)}>
 													<span class="tag"></span>
 													<span class="text">{sub.label}</span>
 												</a>
@@ -383,8 +431,7 @@
 		padding-left: 4.5rem;
 		font-family: var(--font-body);
 		font-size: 0.82rem;
-		/* One weight for every heading (Chris's canvas lifted small text to 400); the current page gets the dot below, not a heavier weight. */
-		font-weight: 400;
+		font-weight: 300;
 		/* The height it had as small capitals. */
 		line-height: 0.884rem;
 		color: var(--cardinal);
@@ -397,24 +444,8 @@
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
-	/* The page you are on: the trajectory's "you are here" marker (solid dot, white ring, soft halo), in the
-	   label column just left of the heading. */
 	a.heading[aria-current='page'] {
-		position: relative;
-	}
-	a.heading[aria-current='page']::before {
-		content: '';
-		position: absolute;
-		left: calc(4.5rem - 0.95rem);
-		top: 50%;
-		width: 0.42rem;
-		height: 0.42rem;
-		margin-top: -0.21rem;
-		border-radius: 50%;
-		background: var(--cardinal);
-		box-shadow:
-			0 0 0 1.5px #fff,
-			0 0 0 0.34rem rgba(140, 21, 21, 0.2);
+		font-weight: 500;
 	}
 	ul {
 		list-style: none;
@@ -451,10 +482,10 @@
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
-	.item[aria-current='page'] {
+	.item[aria-current='location'] {
 		color: var(--cardinal);
 	}
-	.item[aria-current='page'] .text {
+	.item[aria-current='location'] .text {
 		font-weight: 500;
 	}
 
