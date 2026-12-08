@@ -2,6 +2,7 @@
 	import TopBar from '#lib/components/TopBar.svelte';
 	import LectureBlock from '#lib/components/LectureBlock.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
+	import NextStep from '#lib/components/NextStep.svelte';
 	import { courseStoryId, extras } from '../../lib/course';
 </script>
 
@@ -21,6 +22,8 @@
 			<LectureBlock {lecture} />
 		{/each}
 	</div>
+
+	<NextStep />
 </main>
 
 <SiteFooter />
@@ -41,8 +44,9 @@
 		font-size: clamp(2.6rem, 7vw, 4rem);
 	}
 
+	/* Reading content: the long-form column (Chris's 700px). */
 	.blocks {
-		width: min(var(--content), 100% - 2 * var(--gutter));
+		width: min(var(--measure), 100% - 2 * var(--gutter));
 		margin: 2.5rem auto 0;
 	}
 </style>

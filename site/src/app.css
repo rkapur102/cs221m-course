@@ -67,6 +67,12 @@
 	--muted: #1a1a1a;
 	--bg: #ffffff;
 	--content: 60rem;
+	/* Long-form text (the course description, lead-ins, materials), per Chris: a centered column about 700px
+	   wide, 17px. One line height for all body text, a little tighter than the old 1.6 to 1.8, within his
+	   1.4 to 1.7 range. In rem, so it follows the reader's own text size. */
+	--measure: 43.75rem;
+	--prose-size: 1.0625rem;
+	--prose-leading: 1.55;
 	/* Side gutter for every content column; roomier on phones. */
 	/* Side margin: 1.75rem on phones easing to 1.5rem by 640px, continuously (no jump at a breakpoint). */
 	--gutter: clamp(1.5rem, 2.1667rem - 1.6667vw, 1.75rem);
@@ -107,7 +113,7 @@ body {
 	color: var(--ink);
 	font-family: var(--font-body);
 	font-weight: 300;
-	line-height: 1.6;
+	line-height: var(--prose-leading);
 	-webkit-font-smoothing: antialiased;
 }
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import LeadIn from '#lib/components/LeadIn.svelte';
+	import NextStep from '#lib/components/NextStep.svelte';
 	import { bridgingHtml } from '../../lib/bridging';
 	import { base } from '../../lib/paths';
 	import { closing, courseStoryId, progressFor } from '../../lib/course';
@@ -23,6 +24,9 @@
 		<h1>Closing</h1>
 		<p class="done">You've reached the end of the course!</p>
 	{/snippet}
+	{#snippet footer()}
+		<NextStep />
+	{/snippet}
 </LeadIn>
 
 <style>
@@ -35,7 +39,7 @@
 		margin: 0.75rem 0 0;
 		font-family: var(--font-body);
 		font-size: 1.1rem;
-		line-height: 1.5;
+		line-height: var(--prose-leading);
 		color: var(--muted);
 	}
 </style>

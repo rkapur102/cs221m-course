@@ -26,7 +26,8 @@
 
 <style>
 	.logistics {
-		line-height: 1.65;
+		font-size: var(--prose-size);
+		line-height: var(--prose-leading);
 	}
 
 	/* Subsections use the same rhythm as the homepage sections around them. */
@@ -44,9 +45,9 @@
 	}
 
 	/* A jump lands each part's first line 1rem from the top, like the section headings: less the room its line
-	   height leaves above the capitals (about 0.4 of its own text size). */
+	   height leaves above the capitals (half the leading, plus Prompt's 0.075em between ascent and capitals). */
 	[id] {
-		scroll-margin-top: calc(1rem - 0.4em);
+		scroll-margin-top: calc(1rem - (var(--prose-leading) - 0.85) * 0.5em);
 	}
 
 	/* Headings are in Forum, which keeps less room above its capitals (0.18 of its size, as for the section headings). */

@@ -60,13 +60,13 @@
 
 <style>
 	.faq {
-		line-height: 1.65;
+		line-height: var(--prose-leading);
 	}
 
 	.faq details {
 		/* A jump lands the question 1rem from the top, like the section headings: less this row's top padding
-		   and the room its line height leaves above the capitals. */
-		scroll-margin-top: calc(1rem - 0.9rem - 0.45em);
+		   and the room its line height leaves above the capitals (half the leading, plus Prompt's own room). */
+		scroll-margin-top: calc(1rem - 0.9rem - (var(--prose-leading) - 0.75) * 0.5em);
 		border-top: 1px solid rgba(26, 26, 26, 0.1);
 		padding: 0.9rem 0;
 	}
@@ -114,7 +114,10 @@
 		outline-offset: 3px;
 	}
 
+	/* Answers are long-form text. */
 	details p {
 		margin: 0.75rem 0 0;
+		font-size: var(--prose-size);
+		line-height: var(--prose-leading);
 	}
 </style>

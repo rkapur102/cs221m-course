@@ -83,7 +83,7 @@
 								{#if row.readings && openReadings[row.date]}
 									<ul class="readings">
 										{#each row.readings as r (r.url)}
-											<li><a href={r.url} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>. <ExternalLink class="ext" size="0.95em" strokeWidth={1.75} aria-hidden="true" /></a></li>
+											<li><a href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>. <ExternalLink class="ext" size="0.95em" strokeWidth={1.75} aria-hidden="true" /></a></li>
 										{/each}
 									</ul>
 								{/if}
@@ -240,7 +240,7 @@
 		/* Same as the readings on the materials pages. */
 		font-family: var(--font-body);
 		font-size: 0.95rem;
-		line-height: 1.6;
+		line-height: var(--prose-leading);
 	}
 
 	.items .readings li {

@@ -154,6 +154,11 @@
 		scroll-margin-top: 1rem;
 	}
 
+	/* Centered, heading and text, as on Chris's canvas. */
+	#about {
+		text-align: center;
+	}
+
 	/* Its heading's box starts at the top of its capitals, so that gap is measured to the letters. */
 	#about h2 {
 		text-box: trim-start cap alphabetic;
@@ -188,8 +193,10 @@
 	}
 
 	.lede {
-		margin: 0;
-		font-size: 1.08rem;
-		line-height: 1.75;
+		max-width: var(--measure);
+		/* Centered in the column, as on Chris's canvas. */
+		margin: 0 auto;
+		font-size: var(--prose-size);
+		line-height: var(--prose-leading);
 	}
 </style>
