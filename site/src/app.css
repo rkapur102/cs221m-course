@@ -145,7 +145,7 @@ html[data-view='enrolled']:not([data-ready]) body {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45em;
-	padding: 0.765rem 1.15rem 0.675rem; /* a hair more on top: optically centers the capitals */
+	padding: 0.6875rem 1.15rem; /* 11px: measured to put the words (ink, not just capitals) mid-pill at 1x and 2x */
 	font-family: var(--font-body);
 	font-weight: 400;
 	font-size: 0.94rem;
