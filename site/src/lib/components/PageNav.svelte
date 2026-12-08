@@ -444,9 +444,6 @@
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
-	a.heading[aria-current='page'] {
-		font-weight: 500;
-	}
 	ul {
 		list-style: none;
 		margin: 0;

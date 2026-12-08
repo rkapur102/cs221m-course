@@ -64,8 +64,9 @@
 	}
 
 	.faq details {
-		/* Room above a question when the navigator's contents jump to it. */
-		scroll-margin-top: 1.5rem;
+		/* A jump lands the question 1rem from the top, like the section headings: less this row's top padding
+		   and the room its line height leaves above the capitals. */
+		scroll-margin-top: calc(1rem - 0.9rem - 0.45em);
 		border-top: 1px solid rgba(26, 26, 26, 0.1);
 		padding: 0.9rem 0;
 	}

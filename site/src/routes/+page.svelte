@@ -9,6 +9,34 @@
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import { viewState } from '../lib/view.svelte.ts';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+
+	/* A jump to a section (contents, cues, links) shows every section still waiting to fade in at once, before
+	   the browser scrolls: a waiting section sits 14px low, so the jump would otherwise land off by that much
+	   (unlike a reload at /#section, which skips the fade). */
+	onMount(() => {
+		const showAll = () => {
+			const waiting = [...document.querySelectorAll<HTMLElement>('main > .section.pending')];
+			if (!waiting.length) return;
+			// In place at once, without the slide, so the jump aims at where the section really is.
+			for (const s of waiting) {
+				s.style.transition = 'none';
+				s.classList.remove('pending');
+			}
+			void document.body.offsetHeight;
+			for (const s of waiting) s.style.transition = '';
+		};
+		const onclick = (e: MouseEvent) => {
+			const a = (e.target as Element | null)?.closest?.('a[href*="#"]') as HTMLAnchorElement | null;
+			if (a && a.pathname === location.pathname) showAll();
+		};
+		document.addEventListener('click', onclick, true);
+		window.addEventListener('hashchange', showAll);
+		return () => {
+			document.removeEventListener('click', onclick, true);
+			window.removeEventListener('hashchange', showAll);
+		};
+	});
 
 	/** Fade a section up the first time it scrolls into view (skipped under reduced motion). */
 	function reveal(node: HTMLElement) {
@@ -108,7 +136,11 @@
 		width: min(var(--content), 100% - 2 * var(--gutter));
 		margin: 0 auto;
 		padding-top: var(--section-gap);
-		scroll-margin-top: 1rem;
+		/* A jump lands every heading's capitals 1rem from the top, as on Course description (whose heading is
+		   trimmed to its capitals): cancel the gap above the heading and the room Forum keeps above its capitals
+		   (0.18 of the heading's size). */
+		--h2-size: max(calc(2.4 * 0.75rem), calc(var(--heading-curve) * 2.4 / 3.9));
+		scroll-margin-top: calc(1rem - var(--section-gap) - 0.18 * var(--h2-size));
 		transition:
 			opacity 700ms ease,
 			transform 700ms ease;
@@ -117,6 +149,7 @@
 	/* The hero already ends one gap below its "Details" cue; the first section starts right there. */
 	#about {
 		padding-top: 0;
+		scroll-margin-top: 1rem;
 	}
 
 	/* Its heading's box starts at the top of its capitals, so that gap is measured to the letters. */

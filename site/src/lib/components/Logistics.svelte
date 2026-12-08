@@ -43,9 +43,15 @@
 		padding-left: 1.25rem;
 	}
 
-	/* Room above each part when the navigator's contents jump to it. */
+	/* A jump lands each part's first line 1rem from the top, like the section headings: less the room its line
+	   height leaves above the capitals (about 0.4 of its own text size). */
 	[id] {
-		scroll-margin-top: 1.5rem;
+		scroll-margin-top: calc(1rem - 0.4em);
+	}
+
+	/* Headings are in Forum, which keeps less room above its capitals (0.18 of its size, as for the section headings). */
+	h3[id] {
+		scroll-margin-top: calc(1rem - 0.18em);
 	}
 
 	.facts {
