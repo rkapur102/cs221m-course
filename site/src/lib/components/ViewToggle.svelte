@@ -33,7 +33,7 @@
 </div>
 
 <style>
-	/* Same rounded rectangle as .btn-quiet, split in two by a thin divider. */
+	/* A squared two-part switch, so it never reads as one of the (pill) buttons. */
 	.toggle {
 		display: inline-flex;
 		align-items: stretch;
@@ -57,13 +57,14 @@
 		padding: 0 0.85rem;
 		font-family: var(--font-body);
 		font-size: 0.86rem;
-		font-weight: 300;
+		font-weight: 400;
 		white-space: nowrap;
 		line-height: 1;
 		border: 0;
 		border-radius: 0;
 		background: transparent;
-		color: var(--muted);
+		/* Chris: the side that is not chosen is greyed out; the chosen side is red text on white. */
+		color: rgba(26, 26, 26, 0.45);
 		cursor: pointer;
 		transition:
 			color 150ms ease,
@@ -99,8 +100,6 @@
 
 	button.active {
 		color: var(--cardinal);
-		background: rgba(196, 101, 45, 0.12);
-		box-shadow: inset 0 0 0 1px rgba(196, 101, 45, 0.45);
 	}
 
 	button:focus-visible {

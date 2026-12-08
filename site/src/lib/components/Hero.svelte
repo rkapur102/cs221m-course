@@ -218,7 +218,7 @@
 		const tail = foot.getBoundingClientRect().height - cueCapInset;
 		// The navigator floats over the bottom of the screen (1.25rem up, about 2.5rem tall). The first screen
 		// keeps that much room below the hero, so the cues sit above it; the page below simply starts there.
-		const navRoom = 3.75 * rem;
+		const navRoom = (3.75 + 1) * rem; // the navigator plus a 1rem gap above it
 		const room = vh - head - titleEnvelope(vw, rem) - tail - 2 * gap - navRoom;
 
 		// Every size here changes in one direction with the screen: as it narrows the plots only shrink

@@ -136,19 +136,23 @@ html[data-view='enrolled']:not([data-ready]) body {
 	visibility: hidden;
 }
 
-/* Button pair (Chris's notes): pills, matching the rounded, soft type. Primary is the main action: a soft
-   orange tint with red text, never a solid fill. Secondary is outlined and darkens on hover. Same size. */
+/* Buttons (Chris's notes): pills, matching the rounded, soft type. Primary is the main action, outlined in
+   red; secondary is outlined in grey. Neither is filled at rest, so nothing looks already selected: the soft
+   peach fill and red appear only on hover, as on the navigator's arrows. The text box is trimmed to the
+   letters, so words and arrows sit in the true vertical center. */
 .btn-primary,
 .btn-secondary {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45em;
-	padding: 0.55rem 1.15rem;
+	padding: 0.765rem 1.15rem 0.675rem; /* a hair more on top: optically centers the capitals */
 	font-family: var(--font-body);
 	font-weight: 400;
 	font-size: 0.94rem;
 	line-height: 1;
+	text-box: trim-both cap alphabetic;
 	white-space: nowrap;
+	background: transparent;
 	border-radius: 999px;
 	text-decoration: none;
 	cursor: pointer;
@@ -160,24 +164,19 @@ html[data-view='enrolled']:not([data-ready]) body {
 
 .btn-primary {
 	color: var(--cardinal);
-	background: #fdf4ee;
-	border: 1px solid rgba(196, 101, 45, 0.35);
-}
-
-.btn-primary:hover {
-	background: rgba(196, 101, 45, 0.16);
-	border-color: rgba(196, 101, 45, 0.65);
+	border: 1px solid rgba(140, 21, 21, 0.5);
 }
 
 .btn-secondary {
-	color: rgba(26, 26, 26, 0.75);
-	background: transparent;
-	border: 1px solid rgba(26, 26, 26, 0.2);
+	color: rgba(26, 26, 26, 0.8);
+	border: 1px solid rgba(26, 26, 26, 0.25);
 }
 
+.btn-primary:hover,
 .btn-secondary:hover {
-	color: var(--ink);
-	border-color: rgba(26, 26, 26, 0.55);
+	color: var(--cardinal);
+	background: #fdf4ee;
+	border-color: var(--cardinal);
 }
 
 .btn-primary:focus-visible,
@@ -186,24 +185,26 @@ html[data-view='enrolled']:not([data-ready]) body {
 	outline-offset: 3px;
 }
 
-/* Quiet outlined button, used for calls to action that should not shout. */
+/* Quiet outlined button (notebook and slides links): a smaller secondary pill, same hover as the others. */
 .btn-quiet {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.6em;
-	padding: 0.55rem 0.85rem;
+	padding: 0.66rem 1rem;
 	font-family: var(--font-body);
 	font-weight: 300;
 	font-size: 0.86rem;
 	line-height: 1;
+	text-box: trim-both cap alphabetic;
 	white-space: nowrap;
 	color: var(--ink);
 	background: rgba(255, 255, 255, 0.85);
 	border: 1px solid rgba(26, 26, 26, 0.25);
-	border-radius: 0.5rem;
+	border-radius: 999px;
 	text-decoration: none;
 	cursor: pointer;
 	transition:
+		background-color 150ms ease,
 		border-color 150ms ease,
 		color 150ms ease;
 }
@@ -218,6 +219,7 @@ html[data-view='enrolled']:not([data-ready]) body {
 
 .btn-quiet:hover {
 	color: var(--cardinal);
+	background: #fdf4ee;
 	border-color: var(--cardinal);
 }
 

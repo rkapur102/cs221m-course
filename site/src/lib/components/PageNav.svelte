@@ -254,7 +254,7 @@
 		--nav-w: min(18.5rem, calc(100vw - 2 * var(--gutter)));
 		--nav-h: 2.75rem;
 		/* One outline and one soft shadow for the bar, the desktop menu and the phone sheet, on every screen size. */
-		--nav-outline: 0 0 0 1px rgba(26, 26, 26, 0.06);
+		--nav-outline: 0 0 0 1px rgba(26, 26, 26, 0.14);
 		--nav-shadow: var(--nav-outline), 0 6px 22px rgba(26, 26, 26, 0.09);
 		position: fixed;
 		left: 0;
