@@ -11,7 +11,14 @@
 </nav>
 
 <style>
+	/* Hidden while the homepage intro plays; fades in once with the page, the navigator and the hero buttons. */
+	:global(html[data-intro='playing']) .topbar {
+		opacity: 0;
+		visibility: hidden;
+	}
+
 	.topbar {
+		transition: opacity 700ms ease;
 		position: absolute;
 		top: 0;
 		left: 0;

@@ -250,7 +250,13 @@
 </div>
 
 <style>
+	/* Hidden while the homepage intro plays; fades in once with the page, the top bar and the hero buttons. */
+	:global(html[data-intro='playing']) .dock {
+		opacity: 0;
+		visibility: hidden;
+	}
 	.dock {
+		transition: opacity 700ms ease;
 		--nav-w: min(18.5rem, calc(100vw - 2 * var(--gutter)));
 		--nav-h: 2.75rem;
 		/* One outline and one soft shadow for the bar, the desktop menu and the phone sheet, on every screen size. */
@@ -377,7 +383,8 @@
 		padding-left: 4.5rem;
 		font-family: var(--font-body);
 		font-size: 0.82rem;
-		font-weight: 300;
+		/* One weight for every heading (Chris's canvas lifted small text to 400); the current page gets the dot below, not a heavier weight. */
+		font-weight: 400;
 		/* The height it had as small capitals. */
 		line-height: 0.884rem;
 		color: var(--cardinal);
@@ -390,8 +397,24 @@
 		text-decoration: underline;
 		text-underline-offset: 0.2em;
 	}
+	/* The page you are on: the trajectory's "you are here" marker (solid dot, white ring, soft halo), in the
+	   label column just left of the heading. */
 	a.heading[aria-current='page'] {
-		font-weight: 500;
+		position: relative;
+	}
+	a.heading[aria-current='page']::before {
+		content: '';
+		position: absolute;
+		left: calc(4.5rem - 0.95rem);
+		top: 50%;
+		width: 0.42rem;
+		height: 0.42rem;
+		margin-top: -0.21rem;
+		border-radius: 50%;
+		background: var(--cardinal);
+		box-shadow:
+			0 0 0 1.5px #fff,
+			0 0 0 0.34rem rgba(140, 21, 21, 0.2);
 	}
 	ul {
 		list-style: none;
