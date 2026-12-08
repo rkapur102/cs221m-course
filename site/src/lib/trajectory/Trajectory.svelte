@@ -48,6 +48,9 @@
 		zoom?: number;
 		/** Moves the drawing down by this many CSS px (a parent uses it to center the drawing). */
 		shiftY?: number;
+		/** Center the drawn path itself on the canvas, as projected at the current angle (the home logo, with no
+		 * cloud: centering the 3D path leaves its tilted drawing off-center, by a different amount per story). */
+		centerDrawn?: boolean;
 		/**
 		 * The canvas size in CSS px, when the parent has laid it out; the plot then draws at that size
 		 * right away instead of waiting to measure itself.
@@ -74,6 +77,7 @@
 		cloudColors = defaultCloudColors,
 		zoom = 1,
 		shiftY = 0,
+		centerDrawn = false,
 		width,
 		height,
 		class: className = ''
@@ -122,10 +126,29 @@
 			persp: PERSP,
 			scale: scaleFor(showCloud, zoom, radius)
 		};
-		const shift = shiftY;
+		const base = (p: Vec3) => project([p[0] - center[0], p[1] - center[1], p[2] - center[2]], angle, size, opts);
+		let dx = 0;
+		let dy = shiftY;
+		if (centerDrawn) {
+			let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+			for (const pts of stories) {
+				for (const p of pts) {
+					const q = base(p);
+					x0 = Math.min(x0, q.x);
+					x1 = Math.max(x1, q.x);
+					y0 = Math.min(y0, q.y);
+					y1 = Math.max(y1, q.y);
+				}
+			}
+			if (x0 <= x1) {
+				dx = w / 2 - (x0 + x1) / 2;
+				dy = h / 2 - (y0 + y1) / 2;
+			}
+		}
 		const proj = (p: Vec3) => {
-			const q = project([p[0] - center[0], p[1] - center[1], p[2] - center[2]], angle, size, opts);
-			q.y += shift;
+			const q = base(p);
+			q.x += dx;
+			q.y += dy;
 			return q;
 		};
 
@@ -296,7 +319,7 @@
 
 	// Redraw whenever an input changes.
 	$effect(() => {
-		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, cloudColors, colors, frame, size.w, size.h, zoom, shiftY];
+		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, cloudColors, colors, frame, size.w, size.h, zoom, shiftY, centerDrawn];
 		render();
 	});
 

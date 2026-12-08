@@ -87,8 +87,11 @@
 <style>
 	.staff {
 		list-style: none;
+		/* Text under a heading carries room above its letters (its line height); photos carry none. This
+		   matches the space under "Staff" to the space under the other section headings. */
 		margin: 0;
-		padding: 0;
+		/* Padding, not margin: a margin would collapse into the heading's. */
+		padding: 0.5rem 0 0;
 		display: grid;
 		/* At least two columns on the narrowest phones; the gaps, photos and role text scale smoothly. */
 		grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, calc(50% - 0.75rem)), 1fr));

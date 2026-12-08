@@ -61,6 +61,7 @@
 	<Trajectory
 		storyIds={[storyId]}
 		{draw}
+		centerDrawn
 		{yaw}
 		simplify={3}
 		showCloud={false}

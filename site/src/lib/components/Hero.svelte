@@ -232,9 +232,9 @@
 		// and Details buttons show above it on the first screen; a window too short for even half that height
 		// scrolls instead of shrinking further.
 		// On phone-width columns (two thirds of the full 36rem column or less) the plot also fits the room, so
-		// everything down to the cue shows on the first screen, but never below half of what the column
+		// everything down to the cue shows on the first screen, but never below 38% of what the column
 		// allows. Between two thirds and the full column width it eases from one rule to the other.
-		const lower = 0.5 * oneMost;
+		const lower = 0.38 * oneMost; // low enough that short phones (iPhone SE) keep the buttons above the navigator
 		const t = Math.min(1, Math.max(0, (one - 24 * rem) / (12 * rem)));
 		const desktop = t * t * (3 - 2 * t);
 		// On phones the first screen ends just under the cue's arrow: the space below it (the foot's
