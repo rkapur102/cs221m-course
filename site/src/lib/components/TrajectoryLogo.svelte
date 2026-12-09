@@ -57,7 +57,7 @@
 	}
 </script>
 
-<a class="logo" href={href('/')} aria-label="CS 221M home" title="Home" {onclick} onmouseenter={trace} onfocus={trace}>
+<a class="logo" href={href('/')} aria-label="CS 221M home" {onclick} onmouseenter={trace} onfocus={trace}>
 	<Trajectory
 		storyIds={[storyId]}
 		{draw}
@@ -80,14 +80,28 @@
 		flex: none;
 	}
 
-	/* The same soft circle the Back and Next arrows get on hover, so it reads as a button. */
+	/* The same soft highlight the Back and Next arrows get on hover (app.css --soft-fill), so it reads as
+	   a button. */
 	.logo {
+		position: relative;
+		isolation: isolate;
 		border-radius: 999px;
-		transition: background-color 150ms ease;
 	}
 
-	.logo:hover {
-		background: #fdf4ee;
+	.logo::before {
+		content: '';
+		position: absolute;
+		/* A little wider than the control, so the soft edge has room to fade. */
+		inset: -0.3rem;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--soft-fill);
+		opacity: 0;
+		transition: opacity 150ms ease;
+	}
+
+	.logo:hover::before {
+		opacity: 1;
 	}
 
 	.logo:focus-visible {

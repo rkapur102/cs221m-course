@@ -84,7 +84,7 @@
 								{#if row.readings && openReadings[row.date]}
 									<ul class="readings">
 										{#each row.readings as r (r.url)}
-											<li><a href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>. <ExternalLink class="ext" size="0.95em" strokeWidth={1.75} aria-hidden="true" /></a></li>
+											<li><a href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>.</a></li>
 										{/each}
 									</ul>
 								{/if}
@@ -192,6 +192,7 @@
 
 	.week {
 		font-family: var(--font-title);
+		letter-spacing: -0.01em;
 		/* 1.35rem on wide screens, along the shared sub-heading scale (app.css). */
 		/* One size on every screen: the lecture titles beside it do not shrink, so it never drops below them. */
 		font-size: 1.35rem;
@@ -276,11 +277,6 @@
 
 	.readings a:hover {
 		text-decoration-color: currentColor;
-	}
-
-	.readings :global(.ext) {
-		vertical-align: -0.1em;
-		opacity: 0.7;
 	}
 
 	.arrow {

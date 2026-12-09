@@ -11,18 +11,23 @@
 	let {
 		variant = 'primary',
 		icon: Icon = ArrowRight,
+		iconStart: IconStart,
 		el = $bindable(),
 		class: cls = '',
 		children,
 		...rest
 	}: HTMLAnchorAttributes & {
 		variant?: 'primary' | 'secondary';
-		icon?: Component<{ size?: string; strokeWidth?: number; 'aria-hidden'?: 'true' }>;
+		/** The icon after the label; null for none. */
+		icon?: Component<{ size?: string; strokeWidth?: number; 'aria-hidden'?: 'true' }> | null;
+		/** An icon before the label instead (a way back: the arrow points where it goes). */
+		iconStart?: Component<{ size?: string; strokeWidth?: number; 'aria-hidden'?: 'true' }>;
 		el?: HTMLAnchorElement;
 	} = $props();
 </script>
 
 <a bind:this={el} class="btn-{variant} {cls}" {...rest}>
+	{#if IconStart}<IconStart size="0.9em" strokeWidth={2} aria-hidden="true" />{/if}
 	{@render children?.()}
-	<Icon size="0.9em" strokeWidth={2} aria-hidden="true" />
+	{#if Icon}<Icon size="0.9em" strokeWidth={2} aria-hidden="true" />{/if}
 </a>

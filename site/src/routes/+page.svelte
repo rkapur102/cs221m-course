@@ -152,6 +152,8 @@
 	   0.7s, most of it in the first 0.3s), the next step down, as on the Anthropic page. */
 	main {
 		transition: opacity 600ms ease-out 300ms;
+		/* The staff grid runs out into the margins; it never widens the page. */
+		overflow-x: clip;
 	}
 
 	:global(html[data-intro='playing']) main {
@@ -191,22 +193,22 @@
 	}
 
 	/* The staff section sits narrower than the full-width schedule (Chris's canvas drew it inset): exactly
-	   as wide as the columns in use, centered on the page. Four columns (the photos span 830px, edge to
-	   edge: halfway between the 700px reading column and the 960px schedule), then three, then two as the window
-	   narrows (StaffGrid). The breakpoints are where each row, plus the page's side margins (2 x 1.5rem),
-	   stops fitting: four 57.4rem, three 42.4rem (9.5rem columns, 5.46rem gaps). */
+	   as wide as the columns in use, centered on the page. Four columns (the photos span 784px edge to edge,
+	   between the 700px reading column and the 960px schedule), then three, then two as the window narrows
+	   (StaffGrid). The breakpoints are where each row, plus the page's side margins (2 x 1.5rem), stops
+	   fitting: four 54.5rem, three 40.5rem (9.5rem columns, 4.5rem gaps). */
 	#staff {
 		--col: var(--staff-col);
 		width: calc(4 * var(--staff-col) + 3 * var(--staff-gap));
 	}
 
-	@media (max-width: 57.4rem) {
+	@media (max-width: 54.5rem) {
 		#staff {
 			width: calc(3 * var(--staff-col) + 2 * var(--staff-gap));
 		}
 	}
 
-	@media (max-width: 42.4rem) {
+	@media (max-width: 40.5rem) {
 		#staff {
 			width: calc(2 * var(--staff-col) + var(--staff-gap));
 		}

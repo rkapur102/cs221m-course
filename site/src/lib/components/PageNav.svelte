@@ -197,7 +197,6 @@
 				class="arrow"
 				href={href(nav.back.href)}
 				aria-label={`Back: ${nav.back.label}`}
-				title={`Back: ${nav.back.label}`}
 				onmouseenter={() => trace('back')}
 				onfocus={() => trace('back')}
 			>
@@ -217,7 +216,6 @@
 				class="arrow"
 				href={href(nav.next.href)}
 				aria-label={`Next: ${nav.next.label}`}
-				title={`Next: ${nav.next.label}`}
 				onmouseenter={() => trace('next')}
 				onfocus={() => trace('next')}
 			>
@@ -364,12 +362,26 @@
 		flex: none;
 		width: var(--arrow-cell);
 		border-radius: 999px;
+		position: relative;
+		isolation: isolate;
+	}
+	/* The soft partial highlight on hover (app.css --soft-fill), as behind the home logo. */
+	.arrow::before {
+		content: '';
+		position: absolute;
+		/* A little wider than the arrow's cell, so the soft edge has room to fade. */
+		inset: -0.3rem;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--soft-fill);
+		opacity: 0;
+		transition: opacity 150ms ease;
 	}
 	.arrow :global(.arrow-glyph) {
 		width: calc(var(--arrow-cell) * 0.583);
 	}
-	.arrow:hover {
-		background: #fdf4ee;
+	.arrow:hover::before {
+		opacity: 1;
 	}
 	.arrow.off {
 		opacity: 0.2;

@@ -76,10 +76,17 @@
 	--muted: #1a1a1a;
 	/* Quiet text in the third font ("Sponsored by" in the footer): ink at 80%. */
 	--ink-soft: rgba(26, 26, 26, 0.8);
+	/* The outbound-link icon (Lucide's external-link, as on the buttons), for links in text (below). */
+	--outbound-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
+	/* The hover highlight behind round controls (home logo, navigator arrows): a soft, partial fill, not a
+	   full disc (Chris: a full circle looks wrong around a shape that isn't round; a partial fill with a
+	   soft boundary reads more naturally). Peach at the center, fading out well before the edge. */
+	--soft-fill: radial-gradient(closest-side, #fbe8dc 0%, rgba(251, 232, 220, 0.85) 45%, rgba(251, 232, 220, 0) 100%);
 	/* The floating navigator's surface (bar, desktop menu, phone sheet): white, a faint outline and a soft
 	   shadow. */
 	--chrome-outline: 0 0 0 1px rgba(26, 26, 26, 0.14);
-	--chrome-shadow: var(--chrome-outline), 0 6px 22px rgba(26, 26, 26, 0.09);
+	/* The shadow from Notion's floating contents bar (25% black, 14px down, 28px blur, pulled in 6px). */
+	--chrome-shadow: var(--chrome-outline), 0 14px 28px -6px rgba(0, 0, 0, 0.25);
 	--bg: #ffffff;
 	--content: 60rem;
 	/* Long-form text (the course description, lead-ins, materials), per Chris: a centered column about 700px
@@ -94,9 +101,9 @@
 	   hero plots step), never stretching. The staff section is exactly four columns wide. */
 	--staff-col: 9.5rem;
 	--staff-photo: 7rem;
-	/* Gaps set so that four photos, edge to edge, span halfway between the reading column (700px) and the
-	   schedule (960px): 830px. (Each photo sits centered in its column.) */
-	--staff-gap: calc(((var(--measure) + var(--content)) / 2 - 3 * var(--staff-col) - var(--staff-photo)) / 3);
+	/* With the columns, each cell of the grid behind the people (StaffGrid) is 14rem wide; four photos span
+	   784px edge to edge, between the reading column (700px) and the schedule (960px). */
+	--staff-gap: 4.5rem;
 	/* The site's vertical spacing is fixed: it never follows the window's height or width (as on Notion,
 	   Anthropic and Thinking Machines, where only type steps with the screen). When there is less room, the
 	   trajectory plots give way and the page scrolls; the space between things stays put. */
@@ -165,6 +172,8 @@ h3 {
 	font-family: var(--font-title);
 	font-weight: 400;
 	line-height: 1.15;
+	/* Display type sits a little tighter (Chris: "display types tend to be closer"). */
+	letter-spacing: -0.01em;
 	margin: 0;
 }
 
@@ -177,6 +186,23 @@ textarea {
 
 a {
 	color: var(--cardinal);
+}
+
+/* Links in running text that leave the site (Chris: a specific outbound icon, to tell leaving the page
+   from staying on it) carry a small arrow-out-of-box after them, in the link's own color. Links to the
+   site's own pages and hosted PDFs (relative addresses) carry none; buttons, pills and staff names draw
+   their own. */
+:where(.prose, .lede, .logistics, .faq, .readings, .supplemental, .contact, .site-footer .text) a[href^='http']::after {
+	content: '';
+	display: inline-block;
+	width: 0.72em;
+	height: 0.72em;
+	margin-left: 0.22em;
+	vertical-align: -0.02em;
+	background: currentColor;
+	-webkit-mask: var(--outbound-icon) center / contain no-repeat;
+	mask: var(--outbound-icon) center / contain no-repeat;
+	opacity: 0.75;
 }
 
 /* Returning enrolled visitors: hold the prerendered self-paced page back until the view has switched. */
@@ -200,7 +226,8 @@ html[data-view='enrolled']:not([data-ready]) body {
 }
 
 .btn-primary,
-.btn-secondary {
+.btn-secondary,
+.btn-quiet {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.6em;
@@ -227,63 +254,32 @@ html[data-view='enrolled']:not([data-ready]) body {
 /* Red marks only what is active, selected or under the pointer: at rest every pill is ink text (as
    "CS 221M" is set) in a light grey outline, and each turns red with a peach fill on hover. */
 .btn-primary,
-.btn-secondary {
+.btn-secondary,
+.btn-quiet {
 	color: var(--ink);
 	border: 1px solid rgba(26, 26, 26, 0.25);
 }
 
 .btn-primary:hover,
-.btn-secondary:hover {
-	color: var(--cardinal);
-	background: #fdf4ee;
-	border-color: var(--cardinal);
-}
-
-.btn-primary:focus-visible,
-.btn-secondary:focus-visible {
-	outline: 2px solid var(--cardinal);
-	outline-offset: 3px;
-}
-
-/* Quiet outlined button (notebook and slides links): a smaller secondary pill, same hover as the others. */
-.btn-quiet {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.6em;
-	padding: 0.66rem 1rem;
-	font-family: var(--font-body);
-	font-weight: 300;
-	font-size: 0.875rem; /* the interface size */
-	line-height: 1;
-	text-box: trim-both cap alphabetic;
-	white-space: nowrap;
-	color: var(--ink);
-	background: rgba(255, 255, 255, 0.85);
-	border: 1px solid rgba(26, 26, 26, 0.25);
-	border-radius: 999px;
-	text-decoration: none;
-	cursor: pointer;
-	transition:
-		background-color 150ms ease,
-		border-color 150ms ease,
-		color 150ms ease;
-}
-
-.btn-quiet svg {
-	flex: none;
-}
-
-.btn-quiet .label {
-	display: block;
-}
-
+.btn-secondary:hover,
 .btn-quiet:hover {
 	color: var(--cardinal);
 	background: #fdf4ee;
 	border-color: var(--cardinal);
 }
 
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
 .btn-quiet:focus-visible {
 	outline: 2px solid var(--cardinal);
-	outline-offset: 2px;
+	outline-offset: 3px;
+}
+
+/* Notebook and slides links: the same pill (above), with icons. */
+.btn-quiet svg {
+	flex: none;
+}
+
+.btn-quiet .label {
+	display: block;
 }

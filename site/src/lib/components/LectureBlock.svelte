@@ -20,16 +20,17 @@
 	<div class="buttons">
 		{#each lecture.notebooks as nb}
 			<a class="btn-quiet" href={colabUrl(nb.file)} target="_blank" rel="noopener">
-				<NotebookPen size="0.97rem" strokeWidth={1.75} aria-hidden="true" />
+				<NotebookPen size="0.9em" strokeWidth={2} aria-hidden="true" />
 				<span class="label">Open notebook{nb.label ? ` (${nb.label})` : ''} in Colab</span>
-				<ExternalLink size="0.83rem" strokeWidth={1.75} aria-hidden="true" />
+				<!-- Colab is another site: the outbound icon. -->
+				<ExternalLink size="0.9em" strokeWidth={2} aria-hidden="true" />
 			</a>
 		{/each}
 		{#if lecture.slides}
+			<!-- Hosted on the site (it opens in a new tab), so no outbound icon. -->
 			<a class="btn-quiet" href={href(slidesUrl(lecture.num))} target="_blank" rel="noopener">
-				<Presentation size="0.97rem" strokeWidth={1.75} aria-hidden="true" />
+				<Presentation size="0.9em" strokeWidth={2} aria-hidden="true" />
 				<span class="label">Slides (PDF)</span>
-				<ExternalLink size="0.83rem" strokeWidth={1.75} aria-hidden="true" />
 			</a>
 		{/if}
 	</div>

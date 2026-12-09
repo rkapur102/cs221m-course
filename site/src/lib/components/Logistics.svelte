@@ -21,7 +21,7 @@
 	</ul>
 
 	<h3 id="logistics-syllabus">Syllabus</h3>
-	<p>Please download the syllabus <a href={href('/materials/syllabus.pdf')} target="_blank" rel="noopener"><b>here</b></a>.</p>
+	<p>Please download the syllabus <a href={href('/materials/syllabus.pdf')} target="_blank" rel="noopener">here</a>.</p>
 </div>
 
 <style>

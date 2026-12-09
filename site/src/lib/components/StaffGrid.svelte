@@ -1,5 +1,6 @@
 <script lang="ts">
-	import stanfordBadge from '../../../../images/stanford_s_transparent.png';
+	// The Stanford S with a white tree, as in the tab icon.
+	import stanfordBadge from '../../../../images/stanford_s_white_tree.png';
 	import goodfireBadge from '../../../../images/goodfire_logo.PNG';
 	import icard from '../../../../images/thomas_icard.png';
 	import geiger from '../../../../images/atticus_geiger.jpg';
@@ -17,6 +18,7 @@
 		role: string;
 		org: Org;
 		photo: string;
+		/** Where the circle crops a portrait photo (square photos fill it as they are). */
 		position?: string;
 		/** Personal website; the name links to it when set. */
 		url?: string;
@@ -24,18 +26,17 @@
 
 	const staff: Member[] = [
 		{ name: 'Thomas Icard', role: 'Instructor', org: 'Stanford', photo: icard, url: 'https://web.stanford.edu/~icard/' },
-		{ name: 'Atticus Geiger', role: 'Instructor', org: 'Goodfire', photo: geiger, url: 'https://atticusg.github.io/' },
+		{ name: 'Atticus Geiger', role: 'Instructor', org: 'Goodfire', photo: geiger, position: 'center 25%', url: 'https://atticusg.github.io/' },
 		{ name: 'Amir Zur', role: 'Instructor', org: 'Stanford', photo: zur, url: 'https://amirzur.github.io/' },
 		{ name: 'Jing Huang', role: 'Instructor', org: 'Stanford', photo: huang, url: 'https://explanare.github.io/' },
-		{ name: 'Junyi Tao', role: 'Teaching Assistant', org: 'Stanford', photo: tao, url: 'https://www.junyitao.com/' },
-		{ name: 'Taka Yamakoshi', role: 'Teaching Assistant', org: 'Stanford', photo: yamakoshi, url: 'https://taka-yamakoshi.github.io/' },
+		{ name: 'Junyi Tao', role: 'Teaching Assistant', org: 'Stanford', photo: tao, position: 'center 25%', url: 'https://www.junyitao.com/' },
+		{ name: 'Taka Yamakoshi', role: 'Teaching Assistant', org: 'Stanford', photo: yamakoshi, position: 'center 25%', url: 'https://taka-yamakoshi.github.io/' },
 		{
 			name: 'Rhea Kapur',
 			// The newline puts "Assistant" on its own line at every width.
 			role: 'Designer & Teaching\nAssistant',
 			org: 'Stanford',
 			photo: kapur,
-			position: 'center 25%',
 			url: 'https://www.rheakapur.info/'
 		},
 		{
@@ -96,25 +97,72 @@
 		/* Fixed columns and gaps (app.css --staff-col, --staff-gap): as many as fit, at most four (the section
 		   is four wide), so it steps 4, 3, 2 as the window narrows; nothing stretches. Only on phones do the two
 		   columns share the width (below). */
-		grid-template-columns: repeat(auto-fill, var(--staff-col));
+		--col: var(--staff-col);
+		--gap: var(--staff-gap);
+		/* Every row the same height, so the grid behind (below) falls evenly between the rows. */
+		/* Photo, name and a two-line role (12.4rem), with the same space above and below. */
+		--cell-pad: 0.85rem;
+		--row: calc(12.4rem + 2 * var(--cell-pad));
+		--row-gap: 0.85rem;
+		grid-template-columns: repeat(auto-fill, var(--col));
+		grid-auto-rows: var(--row);
 		justify-content: start;
-		gap: 2rem var(--staff-gap);
+		gap: var(--row-gap) var(--gap);
+		position: relative;
+		isolation: isolate;
+	}
+
+	/* The trajectory plots' floor grid behind the people (Chris: bring the grid motif to the staff): faint
+	   1px lines (10% ink at the center, as on the plots) between the columns and between the rows, so each
+	   person sits in a cell. It runs a cell past the outer people and fades out into the margins, so it never
+	   reads as a box. Built from the same column, gap and row sizes, it follows the 4, 3, 2 steps. */
+	.staff::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		--px: calc(var(--col) + var(--gap));
+		--py: calc(var(--row) + var(--row-gap));
+		/* Lines half a gap outside the people, running a cell further out to the sides and half a cell up
+		   and down, where they fade. */
+		--ext-y: calc(0.5 * var(--py));
+		left: calc(-0.5 * var(--gap) - var(--px));
+		right: calc(-0.5 * var(--gap) - var(--px) - 1px);
+		top: calc(0.5rem - 0.5 * var(--row-gap) - var(--ext-y));
+		bottom: calc(-0.5 * var(--row-gap) - var(--ext-y) - 1px);
+		background-position: 0 var(--ext-y);
+		background-image:
+			linear-gradient(to right, rgba(26, 26, 26, 0.1) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(26, 26, 26, 0.1) 1px, transparent 1px);
+		background-size: var(--px) var(--py);
+		/* Full strength over the people; across the extra cell on each side it fades to nothing, sideways
+		   into the margins, and over half a cell up and down past the first and last rows. */
+		mask-image:
+			linear-gradient(to right, transparent, #000 var(--px), #000 calc(100% - var(--px)), transparent),
+			linear-gradient(to bottom, transparent, #000 var(--ext-y), #000 calc(100% - var(--ext-y)), transparent);
+		-webkit-mask-composite: source-in;
+		mask-composite: intersect;
+		pointer-events: none;
 	}
 
 	/* Phones: two fixed, slightly narrower columns with a narrower gap, so two people fit side by side (on
 	   the very narrowest screens, under about 350px, they share what width there is). */
 	@media (max-width: 30rem) {
 		.staff {
-			grid-template-columns: repeat(2, min(8.5rem, (100% - 2rem) / 2));
-			column-gap: 2rem;
+			--col: 8.5rem;
+			--gap: 2rem;
+			grid-template-columns: repeat(2, min(var(--col), (100% - var(--gap)) / 2));
 		}
 	}
 
 
+	/* Every photo at the same height in its row, a fixed space below the cell's top line; the rows are tall
+	   enough that the longest entry (a two-line role) ends the same space above the line below. */
 	li {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
+		justify-content: flex-start;
+		padding-top: var(--cell-pad);
 		text-align: center;
 	}
 
@@ -125,6 +173,20 @@
 		object-fit: cover;
 		background: #f3efec;
 		box-shadow: 0 0 0 1px rgba(26, 26, 26, 0.06);
+		/* Greyscale at rest, color on hover, switching at once with the ring (Chris: a lightweight effect).
+		   Screens without hover (phones) always show color. */
+		filter: grayscale(1);
+	}
+
+	li:has(a:hover) .headshot,
+	li:has(a:focus-visible) .headshot {
+		filter: none;
+	}
+
+	@media (hover: none) {
+		.headshot {
+			filter: none;
+		}
 	}
 
 	.name {
@@ -187,6 +249,13 @@
 		font-family: var(--font-body);
 		font-size: 0.8125rem;
 		color: var(--muted);
+	}
+
+	/* Phones: one step smaller, so "Designer & Teaching" still fits beside its badge in the narrower columns. */
+	@media (max-width: 30rem) {
+		.role {
+			font-size: 0.75rem;
+		}
 	}
 
 	/* Each written line of a role stays whole; only the newline in the data breaks it. */
