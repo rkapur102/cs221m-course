@@ -270,6 +270,19 @@ export function tallestIn(width: number, stories: Vec3[][]): number {
 export const PLOT_SWITCH_REM = 75;
 
 /**
+ * On a short screen a plot shrinks to fit the first screen, but never below this share of the size its
+ * width allows (homepage and week pages alike); past that, the page scrolls instead. Relative to the
+ * plot's own full size, so it follows the screen's width; the fit follows its height.
+ */
+export const PLOT_FLOOR = 0.75;
+
+/** A plot's height: its full size (`cap`, from its width), shrunk to `room` on a short screen, but never
+ *  below PLOT_FLOOR of that full size. */
+export function fitPlot(cap: number, room: number): number {
+	return Math.min(cap, Math.max(room, PLOT_FLOOR * cap));
+}
+
+/**
  * The tallest two plots or one are drawn, on the homepage or a week page: the height each of the
  * homepage's three plots has at the switch to two. So fewer plots never jump up in size when they replace
  * more as the screen narrows, and every single plot on the site shares the same ceiling.

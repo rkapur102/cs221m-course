@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import Trajectory from '#lib/trajectory/Trajectory.svelte';
 	import { animate } from '../trajectory/animate';
 	import { pathGradients } from '../trajectory/palette';
-	import { courseStoryId } from '../course';
-	import { fitTurn, plotCeiling, storyPoints, tallestIn } from '../trajectory/scene';
+	import { courseStoryId, weeks } from '../course';
+	import { href } from '../paths';
+	import { fitPlot, fitTurn, plotCeiling, storyPoints, tallestIn } from '../trajectory/scene';
+	import { screenHeight } from '../screen';
 	import TopBar from './TopBar.svelte';
 	import Prose from './Prose.svelte';
 	import SiteFooter from './SiteFooter.svelte';
@@ -41,22 +43,93 @@
 	const courseStory = [storyPoints(courseStoryId)];
 	let stageW = $state(0);
 	let fontsIn = $state(0);
+	/** The room from the plot's top to the bottom of the first screen, less the space below the plot. */
+	let room = $state(Infinity);
+	let stageEl: HTMLDivElement | undefined = $state();
+	function measureRoom() {
+		if (!stageEl) return;
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		const top = stageEl.getBoundingClientRect().top + window.scrollY;
+		room = screenHeight() - top - 2 * rem; // --space-plot below it
+	}
 	/**
-	 * The plot's height: the same rule as a single plot on the homepage, as tall as its width allows, up to
-	 * the site-wide ceiling (plotCeiling). Short screens scroll; it does not shrink with the height.
+	 * The plot's height: the same rule as the homepage's plots (fitPlot): as tall as its width allows, up
+	 * to the site-wide ceiling (plotCeiling), shrunk to fit the first screen on a short one, but never
+	 * below three quarters of that full size; shorter screens scroll.
 	 */
 	const stageH = $derived.by(() => {
 		void fontsIn;
 		if (!stageW) return 0;
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		return Math.min(tallestIn(stageW, courseStory), plotCeiling(rem));
+		return fitPlot(Math.min(tallestIn(stageW, courseStory), plotCeiling(rem)), room);
 	});
+	// Week markers on the course path: a small dot at each other week's point along it (progressFor: week
+	// n at n/6), drawn by the plot in its own frame so they move with it; hovering one turns it red, with a halo, and shows
+	// "Week n", clicking goes there. The current week is the path's own marker.
+	const currentWeek = $derived(Math.round(progress * (weeks.length + 1)));
+	// The closing page sits at the path's end.
+	const weekStops = $derived(
+		[
+			...weeks.map((_, k) => ({ week: k + 1, at: (k + 1) / (weeks.length + 1), label: `Week ${k + 1}`, to: `/week/${k + 1}` })),
+			{ week: weeks.length + 1, at: 1, label: 'Closing', to: '/closing' }
+		].filter((s) => s.week !== currentWeek)
+	);
+	/** The dots appear when the plot has drawn, with the essay, and then breathe (Trajectory pulseAt). */
+	let pulseAt = $state<number | undefined>(undefined);
+	$effect(() => {
+		if (done) pulseAt = performance.now();
+		else {
+			pulseAt = undefined;
+			// Not drawn yet: nothing to hover or click.
+			stopPoints = [];
+			hoverStop = -1;
+		}
+	});
+	let hoverStop = $state(-1);
+	/** Where the dots sit on screen, as of the last frame (for hit-testing; not reactive). */
+	let stopPoints: { x: number; y: number; r: number }[] = [];
+	let downAt: { x: number; y: number } | null = null;
+	function stopAt(e: PointerEvent) {
+		const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		const x = e.clientX - box.left;
+		const y = e.clientY - box.top;
+		return stopPoints.findIndex((p) => (p.x - x) ** 2 + (p.y - y) ** 2 <= p.r * p.r);
+	}
+	function onStageMove(e: PointerEvent) {
+		if (e.pointerType !== 'touch' && !dragStart) hoverStop = stopAt(e);
+		onDragMove(e);
+	}
+	function onStageDown(e: PointerEvent) {
+		downAt = { x: e.clientX, y: e.clientY };
+		onDragDown(e);
+	}
+	function onStageUp(e: PointerEvent) {
+		const k = stopAt(e);
+		const still = downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 5;
+		onDragEnd(e);
+		downAt = null;
+		if (still && k >= 0) goto(href(weekStops[k].to));
+	}
+
 	const fitted = $derived.by(() => {
 		void fontsIn;
 		return stageW && stageH ? fitTurn(stageW, stageH, courseStory) : { zoom: 1, shift: 0 };
 	});
 	onMount(() => {
-		document.fonts?.ready.then(() => fontsIn++);
+		document.fonts?.ready.then(() => {
+			fontsIn++;
+			measureRoom();
+		});
+		// The header above the plot changes height with the window, the fonts and the week shown.
+		const header = stageEl?.parentElement?.previousElementSibling;
+		const ro = new ResizeObserver(() => measureRoom());
+		if (header) ro.observe(header);
+		window.addEventListener('resize', measureRoom);
+		measureRoom();
+		return () => {
+			ro.disconnect();
+			window.removeEventListener('resize', measureRoom);
+		};
 	});
 
 	const DRAW_MS = 2000;
@@ -160,30 +233,43 @@
 		{@render header()}
 	</header>
 
-	<div
-		class="stage"
-		class:dragging
-		bind:clientWidth={stageW}
-		style:height={stageH ? `${stageH}px` : undefined}
-		aria-hidden="true"
-		onpointerdown={onDragDown}
-		onpointermove={onDragMove}
-		onpointerup={onDragEnd}
-		onpointercancel={onDragEnd}
-		onlostpointercapture={onDragEnd}
-	>
-		<Trajectory
-			storyIds={[courseStoryId]}
-			draw={draw * progress}
-			yaw={dragYaw}
-			pitch={dragPitch}
-			gradients={[pathGradients[0]]}
-			idle={!dragging}
-			ghost
-			marker={{ label: markerLabel, color: markerColor, ring: markerRing }}
-			zoom={fitted.zoom}
-			shiftY={fitted.shift}
-		/>
+	<div class="stage-wrap">
+		<div
+			class="stage"
+			class:dragging
+			bind:this={stageEl}
+			bind:clientWidth={stageW}
+			style:height={stageH ? `${stageH}px` : undefined}
+			aria-hidden="true"
+			onpointerdown={onStageDown}
+			onpointermove={onStageMove}
+			onpointerup={onStageUp}
+			onpointerleave={() => (hoverStop = -1)}
+			style:cursor={hoverStop >= 0 ? 'pointer' : undefined}
+			onpointercancel={onDragEnd}
+			onlostpointercapture={onDragEnd}
+		>
+			<Trajectory
+				storyIds={[courseStoryId]}
+				draw={draw * progress}
+				yaw={dragYaw}
+				pitch={dragPitch}
+				gradients={[pathGradients[0]]}
+				idle={!dragging}
+				ghost
+				marker={{ label: markerLabel, color: markerColor, ring: markerRing }}
+				stops={weekStops}
+				{hoverStop}
+				{pulseAt}
+				onstops={(pts: { x: number; y: number; r: number }[]) => (stopPoints = pts)}
+				zoom={fitted.zoom}
+				shiftY={fitted.shift}
+			/>
+		</div>
+		<!-- The week markers as links for keyboards and screen readers (the plot draws them for the eye). -->
+		<nav class="visually-hidden" aria-label="Weeks">
+			{#each weekStops as st (st.week)}<a href={href(st.to)}>{st.label}</a>{/each}
+		</nav>
 	</div>
 
 	<div class="essay" class:shown={done} class:instant>
@@ -213,12 +299,17 @@
 
 	/* The plot's height is set in the script (the same rule as a single homepage plot); this is the
 	   stand-in until it runs: about the site-wide ceiling (plotCeiling), or square on phones. */
-	.stage {
+	.stage-wrap {
 		--stage-w: min(var(--content), 100cqw - 2 * var(--gutter));
+		position: relative;
 		width: var(--stage-w);
-		height: min(23rem, var(--stage-w));
 		/* The same spacing as around the homepage plots (--space-plot, app.css). */
 		margin: var(--space-plot) auto;
+	}
+
+	.stage {
+		width: 100%;
+		height: min(23rem, var(--stage-w));
 		cursor: grab;
 		touch-action: pan-y;
 		user-select: none;
@@ -227,6 +318,31 @@
 
 	.stage.dragging {
 		cursor: grabbing;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.visually-hidden a:focus {
+		/* Seen while tabbing through them. */
+		position: fixed;
+		top: 1rem;
+		left: 50%;
+		transform: translateX(-50%);
+		clip: auto;
+		width: auto;
+		height: auto;
+		padding: 0.4rem 0.8rem;
+		background: var(--bg);
+		border-radius: 999px;
+		box-shadow: var(--chrome-shadow);
 	}
 
 	.essay {

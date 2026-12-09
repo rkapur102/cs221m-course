@@ -5,7 +5,7 @@
 	import PillLink from './PillLink.svelte';
 	import { href } from '../paths';
 	import Trajectory from '../trajectory/Trajectory.svelte';
-	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit } from '../trajectory/scene';
+	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit, fitPlot } from '../trajectory/scene';
 	import { tick } from 'svelte';
 	import { animate, easeInOutCubic, prefersReducedMotion } from '../trajectory/animate';
 	import { pathGradients } from '../trajectory/palette';
@@ -172,14 +172,13 @@
 	// there is no feedback loop: no lag, no deadlock, no jump. The hero takes its content's height.
 	//
 	// The rules:
-	// - One gap (--space in the CSS, a share of the screen height) sits above the plots (from the
-	//   subtitle's baseline), below them (to the top of the cue's capitals), and under the cue.
-	// - The plots' height fills what is left of one screen, but never more than their column's width
-	//   allows, and never less than a minimum: the larger of 36% of the screen's height and half of what
-	//   one plot's column allows, so the plots always read at a proper size (short screens scroll). On
-	//   phone-shaped screens (at least 1.5x as tall as wide) it never exceeds what fits, so everything
-	//   down to the cue is on the first screen there.
-	// - Three plots only if each can reach that minimum; otherwise one larger plot.
+	// - A fixed gap (--space-plot) above the plots (from the subtitle's baseline) and below them (to the
+	//   buttons), and a section gap under the buttons.
+	// - How many plots (three, two, one) depends on the width alone.
+	// - Their height fills what is left of one screen down to the buttons, never more than their columns'
+	//   width allows (and the site-wide ceiling), and never less than three quarters of that (PLOT_FLOOR,
+	//   scene.ts), so they always read at a proper size; shorter screens scroll. The week pages' plot
+	//   follows the same rule (LeadIn).
 	// - Where the plots cannot fill the screen, the hero is shorter and more of the page shows.
 	let subEl: HTMLElement;
 	let cueEl = $state<HTMLAnchorElement>();
@@ -247,10 +246,11 @@
 			subEl.getBoundingClientRect().bottom - subLift - hero.getBoundingClientRect().top - subBelowBaseline - titleNow - subNow + subRoom;
 		// From the top of the cue's capitals to the bottom of the hero.
 		const tail = foot.getBoundingClientRect().height - cueCapInset;
-		// The navigator floats over the bottom of the screen (1.25rem up, about 2.5rem tall). The first screen
-		// keeps that much room below the hero, so the cues sit above it; the page below simply starts there.
-		const navRoom = (3.75 + 1) * rem; // the navigator plus a 1rem gap above it
-		const room = vh - head - titleEnvelope(vw, rem) - tail - 2 * gap - navRoom;
+		// No room is kept for the floating navigator, on any screen: the plots fill the first screen down to
+		// the buttons, which may sit under the navigator until the glide down (desktop) or a short scroll
+		// (phones); its Next goes to Week 1, as Begin does. One room for every width, so the plots never
+		// shrink as the window widens.
+		const room = vh - head - titleEnvelope(vw, rem) - tail - 2 * gap;
 
 		// Every size here changes in one direction with the screen: as it narrows the plots only shrink
 		// (or hold), as it widens they only grow, and likewise with its height; and continuously.
@@ -259,44 +259,29 @@
 		const oneMost = tallestIn(one, [homeStories[0]]);
 		const threeMost = tallestIn(third, homeStories);
 		// A plot is as tall as its column allows, up to the site-wide ceiling (plotCeiling), the same rule as
-		// the week pages' plot. On desktop screens it also stops short of the floating navigator, so the Begin
-		// and Details buttons show above it on the first screen; a window too short for even half that height
-		// scrolls instead of shrinking further.
-		// On phone-width columns (two thirds of the full 36rem column or less) the plot also fits the room, so
-		// everything down to the cue shows on the first screen, but never below half of what the column
-		// allows (as on desktop): a screen too short for that scrolls instead of shrinking the plot further.
-		// Between two thirds and the full column width it eases from one rule to the other.
-		const lower = 0.5 * oneMost;
-		const t = Math.min(1, Math.max(0, (one - 24 * rem) / (12 * rem)));
-		const desktop = t * t * (3 - 2 * t);
-		// On phones the first screen ends just under the cue's arrow: the space below it (the foot's
-		// padding) can sit past the bottom edge, so the plot gets that height instead of empty space.
-		const deskRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
-		// Phones keep no room for the navigator: the plot fills the screen down to the cues, and Begin and
-		// Details sit under the navigator until a short scroll (its Next goes to Week 1, as Begin does).
-		const phoneRoom = deskRoom + navRoom;
-		// Desktop keeps the cues 1rem above the navigator.
-		const deskCap = (cap: number) => Math.min(cap, Math.max(deskRoom, 0.5 * cap));
-		const sized = (cap: number) => {
-			const d = deskCap(cap);
-			return d - (d - Math.min(cap, Math.max(phoneRoom, lower))) * (1 - desktop);
-		};
+		// the week pages' plot, and it also fits the first screen, on every width; a window too short for
+		// three quarters of that height (PLOT_FLOOR) scrolls instead of shrinking the plot further.
+		// The first screen ends at the buttons: the space below them (the foot's padding) may sit past the
+		// bottom edge, so the plot gets that height instead of empty space. One rule for every width.
+		const fitRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
+		const sized = (cap: number) => fitPlot(cap, fitRoom);
 		// The glide down to the details after the intro is for full-width layouts; on phones the first
 		// screen already ends at the cue.
 		phoneLayout = one < 36 * rem;
-		// Three plots, then two, then one. Fewer plots are never drawn taller than the site-wide ceiling
-		// (plotCeiling: the height of three plots at the switch to two). Each layout stays while its plots
-		// are as tall as the next one's would be; once they would be shorter, the next takes over. At each
+		// Three plots, then two, then one, chosen by the width alone (the height only sizes them, so a short
+		// window never flips between three and one). Fewer plots are never drawn taller than the site-wide
+		// ceiling (plotCeiling: the height of three plots at the switch to two). Each layout stays while its
+		// plots would be as tall as the next one's; once they would be shorter, the next takes over. At each
 		// switch the heights are equal and they never grow as the screen narrows, so the size passes
 		// through without a jump or a reversal.
 		const ceiling = plotCeiling(rem);
 		const two = (Math.min(content, (2 / 3) * 84 * rem) - colGap) / 2;
 		const twoMost = tallestIn(two, homeStories.slice(0, 2));
-		const threeH = sized(threeMost);
-		const twoH = sized(Math.min(twoMost, ceiling));
-		const oneH = sized(Math.min(oneMost, ceiling));
-		count = threeH >= twoH - 0.5 ? 3 : twoH >= oneH - 0.5 ? 2 : 1;
-		const h = Math.max(1, count === 3 ? threeH : count === 2 ? twoH : oneH);
+		const threeCap = threeMost;
+		const twoCap = Math.min(twoMost, ceiling);
+		const oneCap = Math.min(oneMost, ceiling);
+		count = threeCap >= twoCap - 0.5 ? 3 : twoCap >= oneCap - 0.5 ? 2 : 1;
+		const h = Math.max(1, sized(count === 3 ? threeCap : count === 2 ? twoCap : oneCap));
 		colW = count === 3 ? third : count === 2 ? two : one;
 		gapAbove = gap - subBelowBaseline;
 		gapBelow = gap - cueCapInset;
@@ -362,10 +347,11 @@
 	const WRAP_AHEAD = 140;
 	let titleModel: { ems: number[]; wraps: number[] } | null = null;
 	// The title on one line spans at most the reading column (--measure, 43.75rem = 700px): its size stops
-	// where that line reaches 700px (it is 11.22em long in Forum; 11.25 leaves a hair of room).
+	// where that line would reach 700px (it is 10.80em long in Forum at its tracking; 10.83 leaves a hair of
+	// room). At the 3.9rem ceiling it is about 674px.
 	const TITLE_LINE = 'Mechanistic Interpretability';
 	const MEASURE = 43.75;
-	const TITLE_EMS = 11.25;
+	const TITLE_EMS = 10.83;
 	function titleSize(w: number, rem: number) {
 		return Math.min(Math.max(0.046 * w, 2.2 * rem + 0.015 * w), 3.9 * rem, (MEASURE / TITLE_EMS) * rem);
 	}
@@ -373,7 +359,7 @@
 		if (titleModel) return titleModel;
 		const ctx = document.createElement('canvas').getContext('2d')!;
 		ctx.font = '400 100px Forum';
-		ctx.letterSpacing = '0.5px';
+		ctx.letterSpacing = '-1px'; // the title's -0.01em, at 100px
 		const em = (t: string) => ctx.measureText(t).width / 100;
 		const ems = [em(TITLE_LINE), em('Interpretability')];
 		// The width at which each stage's longest line stops fitting (found by halving).
@@ -592,14 +578,14 @@
 
 	/* The title has one continuous size, so it never jumps in size; as the screen narrows its words move
 	   to the next line instead (breaks only between its words):
-	   - wide screens: 4.6% of the width, one line, never wider than the 700px reading column (its size
-	     stops there, about 3.89rem; the line is 11.22em);
+	   - wide screens: 4.6% of the width up to 3.9rem, one line (10.80em, about 674px at most), never wider
+	     than the 700px reading column;
 	   - it never gets smaller than 2.2rem + 1.5vw (41px on a phone) and never spans more than 71% of the
-	     width, so instead of shrinking further it wraps: "Mechanistic" / "Interpretability" (6.05em),
-	     below about 730px. */
+	     width, so instead of shrinking further it wraps: "Mechanistic" / "Interpretability" (5.81em),
+	     below about 695px. */
 	h1 {
-		font-size: min(var(--heading-curve), calc(var(--measure) / 11.25));
-		letter-spacing: 0.005em;
+		font-size: min(var(--heading-curve), calc(var(--measure) / 10.83));
+		letter-spacing: -0.01em;
 		max-width: min(71vw, var(--measure));
 		margin-inline: auto;
 		text-wrap: balance;

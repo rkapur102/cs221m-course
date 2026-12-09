@@ -36,6 +36,20 @@
 		ghost?: boolean;
 		/** Marks the tip of the drawn path with a halo dot and a label, instead of the End marker. */
 		marker?: { label: string; color?: string; ring?: string };
+		/**
+		 * Stops along the first path (fractions of its length), drawn as small dots in the frame itself so
+		 * they move exactly with the path: drawn ones in the path's color, ones still ahead as faint rings on
+		 * its remainder. The one at `hoverStop` turns red with the progress marker's halo and shows its
+		 * label, like Start. Their positions on
+		 * screen are reported to `onstops` after every frame, for hit-testing (no re-render).
+		 */
+		stops?: { at: number; label: string }[];
+		hoverStop?: number;
+		onstops?: (points: { x: number; y: number; r: number }[]) => void;
+		/** When set (a performance.now() time), the stops appear from then (fading in over 0.7s, with the
+		 *  page's text), and their faint halos breathe slowly for as long as the page is open. Until then
+		 *  they are not drawn. */
+		pulseAt?: number;
 		showCloud?: boolean;
 		showLabels?: boolean;
 		gradients?: string[][];
@@ -72,6 +86,10 @@
 		pitch = 0,
 		ghost = false,
 		marker,
+		stops,
+		hoverStop = -1,
+		onstops,
+		pulseAt,
 		showCloud = true,
 		showLabels = true,
 		gradients = pathGradients,
@@ -108,12 +126,53 @@
 		})
 	);
 
+	/**
+	 * A label rendered once into a small canvas (white halo, then the text), cached by its text and style,
+	 * and drawn as an image so it can sit between pixels (see render()).
+	 */
+	const labelCache = new Map<string, { canvas: HTMLCanvasElement; w: number; h: number; pad: number }>();
+	function labelImage(text: string, font: string, fill: string, halo: number, haloColor: string, dpr: number) {
+		const key = [text, font, fill, halo, haloColor, dpr].join('|');
+		const hit = labelCache.get(key);
+		if (hit) return hit;
+		const probe = document.createElement('canvas').getContext('2d')!;
+		probe.font = font;
+		const size = parseFloat(font.match(/(\d+(?:\.\d+)?)px/)?.[1] ?? '12');
+		const pad = halo + 2;
+		const w = probe.measureText(text).width + 2 * pad;
+		const h = size * 1.6 + 2 * pad;
+		const c = document.createElement('canvas');
+		c.width = Math.ceil(w * dpr);
+		c.height = Math.ceil(h * dpr);
+		const x = c.getContext('2d')!;
+		x.scale(dpr, dpr);
+		x.font = font;
+		x.textBaseline = 'middle';
+		x.lineJoin = 'round';
+		x.lineWidth = halo;
+		x.strokeStyle = haloColor;
+		x.strokeText(text, pad, h / 2);
+		x.fillStyle = fill;
+		x.fillText(text, pad, h / 2);
+		const im = { canvas: c, w: c.width / dpr, h: c.height / dpr, pad };
+		if (labelCache.size > 64) labelCache.clear();
+		labelCache.set(key, im);
+		return im;
+	}
+
 	function render() {
 		if (!canvas || size.w === 0 || size.h === 0) return;
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
 		const { w, h } = size;
 		const dpr = window.devicePixelRatio || 1;
+		// Labels (Start, End, the progress marker, week stops) are drawn as small images (labelImage), which
+		// move smoothly between pixels with their dots; text drawn directly snaps to whole pixels and would
+		// hop against the dot as the plot turns.
+		const label = (text: string, x: number, y: number, fill: string, halo: number, haloColor: string) => {
+			const im = labelImage(text, ctx.font, fill, halo, haloColor, dpr);
+			ctx.drawImage(im.canvas, x - im.pad, y - im.h / 2, im.w, im.h);
+		};
 		const pw = Math.round(w * dpr);
 		const ph = Math.round(h * dpr);
 		if (canvas.width !== pw || canvas.height !== ph) {
@@ -276,13 +335,92 @@
 			}
 		});
 
+		// 4b. Stops along the first path (week markers), in this same frame so they move with it.
+		if (stops?.length && pulseAt !== undefined && projected[0]?.length > 1) {
+			const q = projected[0];
+			const at = (f: number) => {
+				const x = Math.min(1, Math.max(0, f)) * (q.length - 1);
+				const j = Math.min(q.length - 2, Math.floor(x));
+				const u = x - j;
+				return { x: q[j].x + (q[j + 1].x - q[j].x) * u, y: q[j].y + (q[j + 1].y - q[j].y) * u, j };
+			};
+			// The same size as the Start and End dots.
+			const base = endRadius(line);
+			// The ambient pulse: once the plot has drawn (pulseAt), each stop's faint halo breathes slowly,
+			// for as long as the page is open (frames keep coming from the idle turn).
+			const since = Math.max(0, performance.now() - pulseAt);
+			const pulse = 0.5 - 0.5 * Math.cos((2 * Math.PI * since) / 3600);
+			// Fading in with the page's text.
+			const fadeIn = Math.min(1, since / 700);
+			ctx.save();
+			ctx.globalAlpha = fadeIn;
+			const pts = stops.map((st, k) => {
+				const p = at(st.at);
+				const reached = st.at <= ts[0] + 1e-6;
+				const hovered = k === hoverStop;
+				const r = base;
+				// A faint halo around every stop, so it reads as something to click (the path's own dots have
+				// none), breathing slowly (pulse, above).
+				if (!hovered) {
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, r * (2.1 + 0.5 * pulse), 0, Math.PI * 2);
+					ctx.fillStyle = reached ? colors[0][Math.min(colors[0].length - 1, p.j)] : '#1a1a1a';
+					ctx.globalAlpha = fadeIn * ((reached ? 0.1 : 0.05) + 0.07 * pulse);
+					ctx.fill();
+					ctx.globalAlpha = fadeIn;
+				}
+				// Hovered: red, with the progress marker's soft halo around it (same size).
+				if (hovered) {
+					ctx.beginPath();
+					ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
+					ctx.fillStyle = '#8c1515';
+					ctx.globalAlpha = fadeIn * 0.2;
+					ctx.fill();
+					ctx.globalAlpha = fadeIn;
+				}
+				ctx.beginPath();
+				ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+				if (hovered) {
+					ctx.fillStyle = '#8c1515';
+					ctx.fill();
+					ctx.strokeStyle = '#ffffff';
+					ctx.lineWidth = 1.5;
+					ctx.stroke();
+				} else if (reached) {
+					ctx.fillStyle = colors[0][Math.min(colors[0].length - 1, p.j)];
+					ctx.fill();
+					ctx.strokeStyle = '#ffffff';
+					ctx.lineWidth = 1.5;
+					ctx.stroke();
+				} else {
+					ctx.fillStyle = '#ffffff';
+					ctx.fill();
+					ctx.strokeStyle = 'rgba(26, 26, 26, 0.3)';
+					ctx.lineWidth = 1.25;
+					ctx.stroke();
+				}
+				return { x: p.x, y: p.y, r: base * 2.6 + 3 };
+			});
+			if (hoverStop >= 0 && hoverStop < stops.length && m >= 60) {
+				const p = pts[hoverStop];
+				ctx.font = labelFont(labelSize(m));
+				const text = stops[hoverStop].label;
+				const tw = ctx.measureText(text).width;
+				let tx = p.x + base * 2.6 + 4;
+				if (tx + tw > w - 4) tx = p.x - base * 2.6 - 4 - tw;
+				label(text, tx, p.y, '#1a1a1a', 3.5, 'rgba(255, 255, 255, 0.9)');
+			}
+			ctx.restore();
+			onstops?.(pts);
+		}
+
 		// 5. Start and End markers with labels.
 		if (m < 60) return;
 		const endR = endRadius(line);
 		const font = labelSize(m);
 		ctx.font = labelFont(font);
 		ctx.textBaseline = 'middle';
-		const mark = (p: { x: number; y: number }, fill: string, label: string) => {
+		const mark = (p: { x: number; y: number }, fill: string, text: string) => {
 			ctx.beginPath();
 			ctx.arc(p.x, p.y, endR, 0, Math.PI * 2);
 			ctx.fillStyle = fill;
@@ -291,12 +429,7 @@
 			ctx.lineWidth = 1.5;
 			ctx.stroke();
 			if (showLabels) {
-				const tx = p.x + endR + 4;
-				ctx.lineWidth = 3;
-				ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-				ctx.strokeText(label, tx, p.y);
-				ctx.fillStyle = fill;
-				ctx.fillText(label, tx, p.y);
+				label(text, p.x + endR + 4, p.y, fill, 3, 'rgba(255, 255, 255, 0.85)');
 			}
 		};
 		// Progress marker: soft halo, solid dot, and a label that flips or slides to stay inside the canvas.
@@ -324,11 +457,7 @@
 			let tx = p.x + gap;
 			if (tx + tw > w - edge) tx = p.x - gap - tw;
 			tx = Math.min(w - edge - tw, Math.max(edge, tx));
-			ctx.lineWidth = 3.5;
-			ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-			ctx.strokeText(mk.label, tx, p.y);
-			ctx.fillStyle = '#1a1a1a';
-			ctx.fillText(mk.label, tx, p.y);
+			label(mk.label, tx, p.y, '#1a1a1a', 3.5, 'rgba(255, 255, 255, 0.9)');
 		};
 		visible.forEach((q, s) => {
 			if (q.length === 0) return;
@@ -340,7 +469,7 @@
 
 	// Redraw whenever an input changes.
 	$effect(() => {
-		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, cloudColors, colors, frame, size.w, size.h, zoom, shiftY, centerDrawn, fitCircle];
+		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, stops, hoverStop, pulseAt, cloudColors, colors, frame, size.w, size.h, zoom, shiftY, centerDrawn, fitCircle];
 		render();
 	});
 
@@ -350,7 +479,12 @@
 		document.fonts
 			?.load(labelFont(12))
 			.catch(() => undefined)
-			.then(() => live && render());
+			.then(() => {
+				if (!live) return;
+				// Labels cached before the font arrived were drawn in a stand-in font.
+				labelCache.clear();
+				render();
+			});
 		return () => (live = false);
 	});
 
