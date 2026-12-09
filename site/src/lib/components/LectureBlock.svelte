@@ -8,7 +8,6 @@
 
 	let { lecture }: { lecture: Lecture } = $props();
 	const headText = $derived(`${lectureLabel(lecture)}: ${lecture.title}`);
-	const hasNotebook = $derived(lecture.notebooks.length > 0);
 </script>
 
 <!-- Anchor for the navigator's contents menu (extras notebooks have no lecture number). -->
@@ -34,9 +33,6 @@
 			</a>
 		{/if}
 	</div>
-	{#if !hasNotebook}
-		<p class="none">No notebook for this lecture.</p>
-	{/if}
 
 	{#if lecture.readings.length > 0}
 		<div class="supplemental">
@@ -80,12 +76,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.7rem;
-	}
-
-	.none {
-		margin: 1.05rem 0 0;
-		font-family: var(--font-body);
-		color: var(--muted);
 	}
 
 	.supplemental {
