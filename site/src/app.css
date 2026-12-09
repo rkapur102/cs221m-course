@@ -17,52 +17,18 @@
 	font-display: block;
 }
 
+/* The body and interface font: Geologica (SIL OFL), one variable file with every weight and its slant
+   axis, so emphasis and reading titles get a true slanted form rather than a sheared upright (capped
+   below). Chris
+   found the previous body font's letters "a little too even"; Geologica keeps a geometric feel with
+   sharper corners and more varied widths. */
 @font-face {
-	font-family: 'Prompt';
-	src: url('/fonts/Prompt-Light.woff2') format('woff2');
-	font-weight: 300;
-	font-style: normal;
-	font-display: block;
-}
-
-@font-face {
-	font-family: 'Prompt';
-	src: url('/fonts/Prompt-Regular.woff2') format('woff2');
-	font-weight: 400;
-	font-style: normal;
-	font-display: block;
-}
-
-@font-face {
-	font-family: 'Prompt';
-	src: url('/fonts/Prompt-Medium.woff2') format('woff2');
-	font-weight: 500;
-	font-style: normal;
-	font-display: block;
-}
-
-/* Real italics (Google Fonts, SIL OFL), so emphasis and reading titles are not slanted uprights. */
-@font-face {
-	font-family: 'Prompt';
-	src: url('/fonts/Prompt-LightItalic.woff2') format('woff2');
-	font-weight: 300;
-	font-style: italic;
-	font-display: block;
-}
-
-@font-face {
-	font-family: 'Prompt';
-	src: url('/fonts/Prompt-Italic.woff2') format('woff2');
-	font-weight: 400;
-	font-style: italic;
-	font-display: block;
-}
-
-@font-face {
-	font-family: 'Prompt';
-	src: url('/fonts/Prompt-MediumItalic.woff2') format('woff2');
-	font-weight: 500;
-	font-style: italic;
+	font-family: 'Geologica';
+	src: url('/fonts/Geologica-Variable.woff2') format('woff2');
+	font-weight: 100 900;
+	/* Its slant axis goes to 12 degrees, which reads as a mechanical lean; capped at 5, every italic on the
+	   site (emphasis, reading titles, dates) comes out at 5 degrees, a gentle, natural italic. */
+	font-style: oblique 0deg 5deg;
 	font-display: block;
 }
 
@@ -125,13 +91,19 @@
 	   screens (3.9rem at most), easing to 2.2rem + 1.5vw as it narrows. A heading's size is this curve
 	   times its wide-screen size / 3.9rem. */
 	--heading-curve: min(max(4.6vw, 2.2rem + 1.5vw), 3.9rem);
-	--font-body: 'Prompt', system-ui, sans-serif;
+	--font-body: 'Geologica', system-ui, sans-serif;
+	/* Geologica is variable, so each role takes the weight that reads right (stroke measured against the
+	   site's earlier font, Prompt): running text 280, a touch under light; interface text (toggle,
+	   navigator and contents, schedule and week lecture titles, staff names, the subtitle, plot labels)
+	   370, the same stroke as Prompt's regular (measured); bold 500, the same as Prompt's medium. */
+	--body-weight: 280;
+	--ui-weight: 370;
 	/* Third font, for small capitals only (.caps). */
 	--font-label: 'Geist Mono', ui-monospace, monospace;
-	/* Its weights, matched by stroke thickness to Prompt's (stem / cap height, measured): 630 has Prompt
-	   Medium's stroke (the site's bold, 500), 510 has Prompt Regular's (400). A weight number alone does not
-	   match across fonts. */
-	--label-bold: 630;
+	/* Its weights, matched by stroke thickness to Geologica's (stem / cap height, measured): 640 has
+	   Geologica 500's stroke (the site's bold), 510 has Geologica 370's (interface text). A weight number
+	   alone does not match across fonts. */
+	--label-bold: 640;
 	--label-regular: 510;
 	/* Small capitals need more space between letters the smaller they are: a share of the size plus a
 	   little fixed room (about 0.07em at 18px, 0.08em at 12px). */
@@ -153,13 +125,13 @@ body {
 	background: var(--bg);
 	color: var(--ink);
 	font-family: var(--font-body);
-	font-weight: 300;
+	font-weight: var(--body-weight);
 	line-height: var(--prose-leading);
 	-webkit-font-smoothing: antialiased;
 }
 
 /* One emphasis weight everywhere bold text appears in running text (Logistics labels, FAQ questions,
-   reading authors, lead-ins): Prompt Medium. The browser's default ("bolder" than the 300 body) gave 400
+   reading authors, lead-ins): Geologica 500. The browser's default ("bolder" than the light body) gave 400
    in some places while the FAQ used 500. */
 b,
 strong {

@@ -98,7 +98,7 @@
 		font-family: var(--font-body);
 		/* The same size as the readings below it. */
 		font-size: inherit;
-		font-weight: 300;
+		font-weight: var(--body-weight);
 		line-height: 1.4;
 		color: var(--muted);
 	}

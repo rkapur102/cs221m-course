@@ -52,7 +52,7 @@
 		padding: 0 0.95rem;
 		font-family: var(--font-body);
 		font-size: 0.875rem; /* the interface size, as the navigator */
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 		white-space: nowrap;
 		line-height: 1;
 		border: 0;

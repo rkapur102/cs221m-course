@@ -65,8 +65,9 @@
 
 	.faq details {
 		/* A jump lands the question 1rem from the top, like the section headings: less this row's top padding
-		   and the room its line height leaves above the capitals (half the leading, plus Prompt's own room). */
-		scroll-margin-top: calc(1rem - 0.9rem - (var(--prose-leading) - 0.75) * 0.5em);
+		   and the room its line height leaves above the capitals (half the leading, plus Geologica's 0.28em
+		   between ascent and capitals: (line height - 0.69em) / 2). */
+		scroll-margin-top: calc(1rem - 0.9rem - (var(--prose-leading) - 0.69) * 0.5em);
 		padding: 0.9rem 0;
 	}
 
@@ -77,7 +78,7 @@
 
 	.faq details:first-child {
 		padding-top: 0;
-		scroll-margin-top: calc(1rem - (var(--prose-leading) - 0.75) * 0.5em);
+		scroll-margin-top: calc(1rem - (var(--prose-leading) - 0.69) * 0.5em);
 	}
 
 	.faq details:last-child {
@@ -104,8 +105,9 @@
 		position: absolute;
 		left: 0.1rem;
 		/* Centered on the first line's capitals (the questions start with one): the line's half-leading,
-		   then Prompt's ascent (1.09em) less half its cap height (0.35em), less half the triangle (0.32em). */
-		top: calc((1lh - 1.51em) / 2 + 0.42em);
+		   then Geologica's ascent (0.98em) less half its cap height (0.35em), less half the triangle (0.32em);
+		   its ascent and descent together are 1.25em. */
+		top: calc((1lh - 1.25em) / 2 + 0.31em);
 		border-style: solid;
 		border-width: 0.32em 0 0.32em 0.5em;
 		border-color: transparent transparent transparent var(--gf-orange);

@@ -14,7 +14,8 @@ export const PERSP = 0.12;
 export const MAX_PITCH_OFFSET = 0.6;
 
 /** Labels drawn on the plots ("Start", "End", markers) use the site's body font. */
-export const labelFont = (px: number) => `400 ${px}px Prompt, system-ui, sans-serif`;
+/** Plot labels: interface text (Geologica at 370, app.css --ui-weight). */
+export const labelFont = (px: number) => `370 ${px}px Geologica, system-ui, sans-serif`;
 
 // Stretch each axis to the cloud's full range, like Plotly's default cube aspect.
 const axisScale = [0, 1, 2].map((k) => 1 / Math.max(1e-6, ...cloud.points.map((p) => Math.abs(p[k])))) as Vec3;

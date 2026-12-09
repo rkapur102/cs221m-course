@@ -210,14 +210,14 @@
 		gap: 0 1rem;
 		align-items: baseline;
 		/* Lecture titles a step heavier than body text (Chris: "the lectures are a little light"). */
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 	}
 
 	.dated .items li {
 		grid-template-columns: 7.5rem 1fr;
 	}
 
-	/* Dates and the cardinal labels: the same light Prompt as the rest of the row, a step smaller than the
+	/* Dates and the cardinal labels: the same light Geologica as the rest of the row, a step smaller than the
 	   titles (0.9rem, the size of the footer text). */
 	.date {
 		font-family: var(--font-body);

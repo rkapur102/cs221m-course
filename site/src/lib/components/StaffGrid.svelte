@@ -192,7 +192,7 @@
 	.name {
 		margin-top: 0.85rem;
 		font-family: var(--font-body);
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 		font-size: 0.98rem;
 		line-height: 1.3;
 	}

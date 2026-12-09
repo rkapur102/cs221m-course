@@ -561,7 +561,7 @@
 
 	.times {
 		font-family: var(--font-body);
-		font-weight: 300;
+		font-weight: var(--body-weight);
 		font-size: 1.1rem;
 		color: var(--muted);
 	}
@@ -600,7 +600,7 @@
 		margin: 0.75rem 0 0;
 		font-family: var(--font-body);
 		/* A step heavier than body text, as on Chris's canvas: small text reads too light at 300. */
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 		/* Along the shared heading curve from 1.2rem on wide screens, down to 1.03rem. */
 		font-size: max(1.03rem, calc(var(--heading-curve) * 1.2 / 3.9));
 		line-height: 1.4;

@@ -45,9 +45,10 @@
 	}
 
 	/* A jump lands each part's first line 1rem from the top, like the section headings: less the room its line
-	   height leaves above the capitals (half the leading, plus Prompt's 0.075em between ascent and capitals). */
+	   height leaves above the capitals (half the leading, plus Geologica's 0.28em between ascent and capitals:
+	   ascent 0.98em, descent 0.27em, capitals 0.70em, so (line height - 0.69em) / 2 in all). */
 	[id] {
-		scroll-margin-top: calc(1rem - (var(--prose-leading) - 0.85) * 0.5em);
+		scroll-margin-top: calc(1rem - (var(--prose-leading) - 0.69) * 0.5em);
 	}
 
 	/* Headings are in Forum, which keeps less room above its capitals (0.18 of its size, as for the section headings). */
