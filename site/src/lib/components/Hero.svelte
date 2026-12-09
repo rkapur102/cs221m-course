@@ -543,10 +543,19 @@
 		/* The logos stay at their full size on every screen; the Goodfire mark in proportion to the seal. */
 		--seal: 2.6rem;
 		--gf: calc(var(--seal) * 0.85);
-		display: inline-flex;
+		/* Three columns, the outer two equal, so the × sits exactly on the page's center line whatever the
+		   two logos' widths (inline-flex centered the group, which put the × off center). */
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
 		gap: 0.7rem;
 		margin-bottom: 1.25rem;
+	}
+	.mark .su {
+		justify-self: end;
+	}
+	.mark .gf {
+		justify-self: start;
 	}
 
 	.mark img {
@@ -565,9 +574,10 @@
 		height: var(--gf);
 	}
 
+	/* In the label font, like "CS 221M" just below it. */
 	.times {
-		font-family: var(--font-body);
-		font-weight: var(--body-weight);
+		font-family: var(--font-label);
+		font-weight: var(--label-regular);
 		font-size: 1.1rem;
 		color: var(--muted);
 	}

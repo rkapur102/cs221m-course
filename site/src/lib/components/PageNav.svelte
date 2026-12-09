@@ -112,6 +112,20 @@
 		return () => mq.removeEventListener('change', sync);
 	});
 
+	/* On the homepage on a phone, the bar waits until the reader scrolls a little (as Notion's does), so
+	   the first screen is the hero alone; back at the top it steps away again. */
+	const HOLD_UNTIL_REM = 3;
+	let nearTop = $state(true);
+	const held = $derived(phone && path === '/' && nearTop && !open);
+	function trackTop() {
+		nearTop = window.scrollY < HOLD_UNTIL_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
+	}
+	onMount(() => {
+		trackTop();
+		window.addEventListener('scroll', trackTop, { passive: true });
+		return () => window.removeEventListener('scroll', trackTop);
+	});
+
 	async function toggle() {
 		open = !open;
 		if (open) {
@@ -192,7 +206,7 @@
 
 <svelte:window {onkeydown} {onpointerdown} onscroll={spy} onresize={spy} onwheel={unpin} ontouchmove={unpin} onkeydowncapture={unpin} />
 
-<div class="dock" bind:this={dock}>
+<div class="dock" class:held bind:this={dock}>
 	<nav class="pill" aria-label="Course pages" inert={open}>
 		{#if nav.back}
 			<a
@@ -318,7 +332,8 @@
 	:global(html[data-landed]) .dock {
 		transition: none;
 	}
-	:global(html[data-entering]) .dock {
+	:global(html[data-entering]) .dock,
+	.dock.held {
 		opacity: 0;
 		visibility: hidden;
 		transform: translateY(calc(100% + 1.25rem));

@@ -37,4 +37,10 @@
 		justify-content: space-between;
 		padding: 1.25rem var(--gutter);
 	}
+	/* Phones: less above the logo and toggle (the status bar already sits above them). */
+	@media (max-width: 640px) {
+		.topbar {
+			padding-top: 0.75rem;
+		}
+	}
 </style>
