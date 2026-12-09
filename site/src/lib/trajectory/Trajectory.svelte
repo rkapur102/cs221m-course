@@ -396,14 +396,14 @@
 				if (st.quiet) {
 					// Start is clickable like the week dots, so it breathes with the same faint grey glow (its dot
 					// and label are drawn later, over it); this week's marker has its own red glow.
-					if (st.at === 0 && !hovered) glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.14 * pulse);
+					if (st.at === 0 && !hovered) glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.1 * pulse);
 					return { x: p.x, y: p.y, r: base * 2.6 + 3 };
 				}
 				// One look for every clickable dot: a faint grey glow (the logo hover's soft, edgeless fill),
 				// breathing slowly (pulse, above). Weeks passed are solid black like Start, weeks ahead light grey;
 				// hovered, any of them turns red with a red glow, as the current week's marker is.
 				if (!hovered) {
-					glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.14 * pulse);
+					glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.1 * pulse);
 				}
 				// Hovered: red, with the progress marker's soft halo around it (same size).
 				if (hovered) {
