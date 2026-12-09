@@ -394,6 +394,9 @@
 				// A quiet stop sits on a point that draws its own marker (Start, and this week's marker); Start
 				// takes the hover look in its own drawing (below).
 				if (st.quiet) {
+					// Start is clickable like the week dots, so it breathes with the same faint grey glow (its dot
+					// and label are drawn later, over it); this week's marker has its own red glow.
+					if (st.at === 0 && !hovered) glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.14 * pulse);
 					return { x: p.x, y: p.y, r: base * 2.6 + 3 };
 				}
 				// One look for every clickable dot: a faint grey glow (the logo hover's soft, edgeless fill),
