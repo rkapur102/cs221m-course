@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/cs221m-course/favicon-32.png" />
+		<link rel="apple-touch-icon" href="/cs221m-course/apple-touch-icon.png" />
+		<script>
+			// Prerendered HTML is the self-paced view. An enrolled view chosen earlier in this tab keeps the page
+			// hidden until the app has switched views, so the wrong content never paints. Off on the dev server
+			// (hooks.server.ts), whose first compile of a page outlasts the wait and leaves it blank.
+			var hideUntilReady = true;
+			try {
+				if (hideUntilReady && sessionStorage.getItem('cs221m-view') === 'enrolled') {
+					document.documentElement.dataset.view = 'enrolled';
+					setTimeout(function () {
+						document.documentElement.dataset.ready = '';
+					}, 3000);
+				}
+			} catch (e) {}
+		</script>
+		<script>
+			// A fresh load of the homepage plays its intro: keep the page below the hero hidden until it
+			// ends (the hero clears this; a timer does too, in case the app never starts). Not when
+			// arriving at a section (#...) or with reduced motion, where there is no intro.
+			try {
+				var home = new URL('/cs221m-course/', location.href).pathname.replace(/\/$/, '');
+				var here = location.pathname.replace(/\/$/, '');
+				var still = !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (here === home && still) {
+					document.documentElement.dataset.intro = 'playing';
+					setTimeout(function () {
+						delete document.documentElement.dataset.intro;
+					}, 6000);
+				}
+				// Arriving on the site at the homepage: the top bar and the navigator wait for the intro to
+				// finish (cleared by the hero; the timer, in case the app never starts). Not later, within the
+				// site, so navigation never vanishes under the reader. Week pages keep both bars from the start.
+				if (still && here === home) {
+					document.documentElement.dataset.entering = '';
+					setTimeout(function () {
+						delete document.documentElement.dataset.entering;
+					}, 6000);
+				}
+			} catch (e) {}
+		</script>
+		<link href="/cs221m-course/_app/immutable/entry/start.DepV204G.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/DclECHGd.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/CojBix12.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/BI5WuUSP.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/entry/app.6QVijaxs.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/nodes/0.B414NYwn.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/ukvQ4d6C.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/CGlZwSBQ.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/BlvmqJKw.js" rel="modulepreload">
+		
+		<link href="/cs221m-course/_app/immutable/assets/0.DDvtEevl.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">
+			<script>
+				{
+					__sveltekit_7rd5ss = {
+						base: "/cs221m-course",
+						version: "1796807497207",
+						assets: "/cs221m-course"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("/cs221m-course/_app/immutable/entry/start.DepV204G.js").then(async (kit) => {
+						kit.init(__sveltekit_7rd5ss);
+						const app = await import("/cs221m-course/_app/immutable/entry/app.6QVijaxs.js");
+						kit.start(app, element);
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
