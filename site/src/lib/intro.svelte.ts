@@ -1,4 +1,8 @@
-import { animate, easeInOutCubic } from './trajectory/animate';
+import { animate, cubicBezier } from './trajectory/animate';
+
+/** The opening spin: a quick start and a long, gentle slow-down to nothing. The plots' slow turn runs
+ *  underneath it the whole time, so as the spin fades out only the slow turn is left, with no hand-off. */
+const spinEase = cubicBezier(0.45, 0, 0.1, 1);
 
 export type IntroPhase = 'drawing' | 'spinning' | 'done';
 
@@ -57,7 +61,7 @@ export class IntroController {
 		const { signal } = this.#ctrl;
 		if (this.phase === 'done' || signal.aborted) return;
 		const spinning = animate(this.#spinMs, (t) => (this.spin = t), {
-			ease: easeInOutCubic,
+			ease: spinEase,
 			signal
 		});
 		await animate(this.#drawMs, (t) => (this.progress = t), { ease: (t) => t, signal });

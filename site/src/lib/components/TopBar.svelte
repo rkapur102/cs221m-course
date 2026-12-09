@@ -11,14 +11,18 @@
 </nav>
 
 <style>
-	/* On arrival at the site, hidden until the homepage intro or a lead-in's drawing ends; then it fades in with the page. */
+	/* On arrival at the homepage, hidden until its intro ends; then it drops in from above the screen. */
 	:global(html[data-entering]) .topbar {
 		opacity: 0;
 		visibility: hidden;
+		transform: translateY(-100%);
 	}
 
 	.topbar {
-		transition: opacity 700ms ease;
+		/* Quick, as the reference's header (about a third of a second, most of it at the start). */
+		transition:
+			opacity 350ms ease-out,
+			transform 350ms cubic-bezier(0.33, 1, 0.68, 1);
 		position: absolute;
 		top: 0;
 		left: 0;

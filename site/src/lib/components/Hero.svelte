@@ -50,6 +50,27 @@
 	const pitch = $derived(dragPitch);
 	const draw = $derived(1 - Math.pow(1 - intro.progress, 2));
 
+	// The opening, after the Anthropic system-card page (traced frame by frame), one step about every third
+	// of a second: the plots draw on their own first; then the title rises into place; then the lines around
+	// it (the logos, "CS 221M", "Stanford University") together, all the same short distance; and as the
+	// drawing ends, the top bar drops in, the navigator rises, and the buttons fade up together
+	// (CSS, on data-intro / data-entering). Each eases to a soft stop. Timed on the drawing's own clock, so
+	// the text keeps pace with the plots, and every step is finished by the time the drawing is.
+	const DRAW_MS = 2200; // IntroController's default draw time
+	const TITLE_AT = 1350;
+	const TITLE_MS = 650;
+	const DETAILS_AT = TITLE_AT + 330;
+	const DETAILS_MS = DRAW_MS - DETAILS_AT;
+	function rise(at: number, ms: number, dist: string): string | undefined {
+		if (!started || done) return undefined;
+		const t = Math.min(1, Math.max(0, (intro.progress * DRAW_MS - at) / ms));
+		const e = 1 - Math.pow(1 - t, 3);
+		return `opacity: ${e}; transform: translateY(calc(${1 - e} * ${dist}))`;
+	}
+	// The title rises a third of its size (as Anthropic's: 24px on a 75px title); the lines around it 10px.
+	const titleRise = $derived(rise(TITLE_AT, TITLE_MS, '0.3em'));
+	const detailsRise = $derived(rise(DETAILS_AT, DETAILS_MS, '0.625rem'));
+
 	let cancelAutoScroll: (() => void) | undefined;
 	/** Set by layoutPlots(): the column is narrower than its full width (phones), so no auto-scroll. */
 	let phoneLayout = false;
@@ -175,12 +196,11 @@
 	let plotShift = $state(0);
 
 	/**
-	 * The gaps are measured from the letters: the subtitle is trimmed to the baseline of its last line and
-	 * the cue's label to the top of its capitals (text-box, in the CSS), so only the cue's own padding sits
-	 * between the gap and its letters.
+	 * Where the gaps are measured: above the plots from the subtitle's baseline (it is trimmed there,
+	 * text-box in the CSS), below them to the buttons' outline, their visible edge.
 	 */
 	function textInsets(): { subBelowBaseline: number; cueCapInset: number } {
-		return { subBelowBaseline: 0, cueCapInset: parseFloat(getComputedStyle(cueEl!).paddingTop) };
+		return { subBelowBaseline: 0, cueCapInset: 0 };
 	}
 
 	const homeStories = homeStoryIds.map((id) => storyPoints(id));
@@ -208,8 +228,9 @@
 		const colGap = parseFloat(getComputedStyle(plotsEl).getPropertyValue('--gap')) || 0;
 		contentW = content;
 		const foot = cueEl.parentElement!;
-		// The gap (--space), as laid out under the cue's arrow (the foot's padding plus the cue's own).
-		const gap = parseFloat(getComputedStyle(foot).paddingBottom) + parseFloat(getComputedStyle(cueEl).paddingBottom);
+		// The space above and below the plots (--space-plot, app.css: a fixed length).
+		const plotGapCss = getComputedStyle(hero).getPropertyValue('--space-plot').trim();
+		const gap = parseFloat(plotGapCss) * (plotGapCss.endsWith('rem') ? rem : 1);
 		const { subBelowBaseline, cueCapInset } = textInsets();
 
 		// Everything in the hero except the plots, their two gaps and the title (none of it depends on the
@@ -220,8 +241,10 @@
 		// subtitle, on phones, is already taller).
 		const subNow = subEl.getBoundingClientRect().height;
 		const subRoom = Math.max(subNow, subEnvelope(rem));
+		// Where the subtitle rests (it may be partway through rising in, during the intro).
+		const subLift = new DOMMatrix(getComputedStyle(subEl).transform === 'none' ? undefined : getComputedStyle(subEl).transform).m42;
 		const head =
-			subEl.getBoundingClientRect().bottom - hero.getBoundingClientRect().top - subBelowBaseline - titleNow - subNow + subRoom;
+			subEl.getBoundingClientRect().bottom - subLift - hero.getBoundingClientRect().top - subBelowBaseline - titleNow - subNow + subRoom;
 		// From the top of the cue's capitals to the bottom of the hero.
 		const tail = foot.getBoundingClientRect().height - cueCapInset;
 		// The navigator floats over the bottom of the screen (1.25rem up, about 2.5rem tall). The first screen
@@ -240,17 +263,20 @@
 		// and Details buttons show above it on the first screen; a window too short for even half that height
 		// scrolls instead of shrinking further.
 		// On phone-width columns (two thirds of the full 36rem column or less) the plot also fits the room, so
-		// everything down to the cue shows on the first screen, but never below 38% of what the column
-		// allows. Between two thirds and the full column width it eases from one rule to the other.
-		const lower = 0.38 * oneMost; // low enough that short phones (iPhone SE) keep the buttons above the navigator
+		// everything down to the cue shows on the first screen, but never below half of what the column
+		// allows (as on desktop): a screen too short for that scrolls instead of shrinking the plot further.
+		// Between two thirds and the full column width it eases from one rule to the other.
+		const lower = 0.5 * oneMost;
 		const t = Math.min(1, Math.max(0, (one - 24 * rem) / (12 * rem)));
 		const desktop = t * t * (3 - 2 * t);
 		// On phones the first screen ends just under the cue's arrow: the space below it (the foot's
 		// padding) can sit past the bottom edge, so the plot gets that height instead of empty space.
-		const phoneRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
-		// Both rules use the same room (the cues 1rem above the navigator), so the desktop rule is never the
-		// smaller one and easing from one to the other never shrinks the plots as the screen widens.
-		const deskCap = (cap: number) => Math.min(cap, Math.max(phoneRoom, 0.5 * cap));
+		const deskRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
+		// Phones keep no room for the navigator: the plot fills the screen down to the cues, and Begin and
+		// Details sit under the navigator until a short scroll (its Next goes to Week 1, as Begin does).
+		const phoneRoom = deskRoom + navRoom;
+		// Desktop keeps the cues 1rem above the navigator.
+		const deskCap = (cap: number) => Math.min(cap, Math.max(deskRoom, 0.5 * cap));
 		const sized = (cap: number) => {
 			const d = deskCap(cap);
 			return d - (d - Math.min(cap, Math.max(phoneRoom, lower))) * (1 - desktop);
@@ -285,11 +311,11 @@
 	let easing: { from: number; to: number; start: number; raf: number } | null = null;
 
 	/**
-	 * The space between the drawings, as a share of their height, so it scales with the plots: as they
-	 * shrink the space shrinks with them, and while their size holds (two plots between the switches) it
-	 * holds too. Only if the screen is too narrow for that much does it take what is left.
+	 * The space between the drawings: fixed (4rem, as between the staff columns), like all the site's
+	 * spacing; the plots themselves are what grow and shrink. Only if the screen is too narrow for that much
+	 * does it take what is left.
 	 */
-	const PLOT_GAP = 0.25;
+	const PLOT_GAP_REM = 4;
 
 	function showHeight(h: number) {
 		plotH = h;
@@ -301,7 +327,8 @@
 		// so each one is placed to leave exactly the chosen space between neighbouring drawings.
 		const e = turnExtent({ stories, size: { w: colW, h }, zoom: fitted.zoom });
 		const drawn = e.right - e.left;
-		const gap = count > 1 ? Math.min(PLOT_GAP * h, (contentW - count * drawn) / (count - 1)) : 0;
+		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+		const gap = count > 1 ? Math.min(PLOT_GAP_REM * rem, (contentW - count * drawn) / (count - 1)) : 0;
 		plotStep = gap - (colW - drawn);
 	}
 
@@ -329,12 +356,18 @@
 	// room it counts as its tallest at this width or any wider one, so its shrinking never hands room back
 	// to the plots (they would grow as the screen narrows), and over the last stretch of width before
 	// each wrap that height already rises toward the new line's, so the line never takes it all at once.
-	// The title's CSS: size f(w) = min(max(4.6vw, 2.2rem + 1.5vw), 3.9rem), line height 1.15, at most 71%
-	// of the width per line; its longest line at each stage (one, two, three lines) is measured.
+	// The title's CSS: size f(w) = min(max(4.6vw, 2.2rem + 1.5vw), 3.9rem, 43.75rem / 11.25), line height
+	// 1.15, at most 71% of the width (and 700px) per line; its longest line at each stage (one line, two)
+	// is measured.
 	const WRAP_AHEAD = 140;
 	let titleModel: { ems: number[]; wraps: number[] } | null = null;
+	// The title on one line spans at most the reading column (--measure, 43.75rem = 700px): its size stops
+	// where that line reaches 700px (it is 11.22em long in Forum; 11.25 leaves a hair of room).
+	const TITLE_LINE = 'Mechanistic Interpretability';
+	const MEASURE = 43.75;
+	const TITLE_EMS = 11.25;
 	function titleSize(w: number, rem: number) {
-		return Math.min(Math.max(0.046 * w, 2.2 * rem + 0.015 * w), 3.9 * rem);
+		return Math.min(Math.max(0.046 * w, 2.2 * rem + 0.015 * w), 3.9 * rem, (MEASURE / TITLE_EMS) * rem);
 	}
 	function titleStages(rem: number): { ems: number[]; wraps: number[] } {
 		if (titleModel) return titleModel;
@@ -342,14 +375,14 @@
 		ctx.font = '400 100px Forum';
 		ctx.letterSpacing = '0.5px';
 		const em = (t: string) => ctx.measureText(t).width / 100;
-		const ems = [em('CS 221M: Mechanistic Interpretability'), em('CS 221M: Mechanistic'), em('Interpretability')];
+		const ems = [em(TITLE_LINE), em('Interpretability')];
 		// The width at which each stage's longest line stops fitting (found by halving).
 		const wraps = ems.slice(0, -1).map((e) => {
 			let lo = 100;
 			let hi = 6000;
 			for (let i = 0; i < 30; i++) {
 				const mid = (lo + hi) / 2;
-				if (e * titleSize(mid, rem) <= 0.71 * mid) hi = mid;
+				if (e * titleSize(mid, rem) <= Math.min(0.71 * mid, MEASURE * rem)) hi = mid;
 				else lo = mid;
 			}
 			return hi;
@@ -384,7 +417,7 @@
 	 * budgets for it at full size and never shrinks as the screen widens. */
 	function subEnvelope(rem: number): number {
 		const ctx = document.createElement('canvas').getContext('2d')!;
-		ctx.font = `300 100px ${getComputedStyle(subEl!).fontFamily}`;
+		ctx.font = `400 100px ${getComputedStyle(subEl!).fontFamily}`;
 		const m = ctx.measureText('Stanford University');
 		const ascent = m.fontBoundingBoxAscent / 100;
 		const descent = m.fontBoundingBoxDescent / 100;
@@ -448,17 +481,18 @@
 
 <section class="hero" bind:this={hero} aria-labelledby="course-title">
 	<header class="head">
-		<div class="mark">
+		<div class="mark" style={detailsRise}>
 			<img src={stanfordLogo} alt="Stanford" width="44" height="44" class="su" />
 			<span class="times" aria-hidden="true">&times;</span>
 			<img src={goodfireLogo} alt="Goodfire" width="31" height="40" class="gf" />
 		</div>
-		<h1 id="course-title">
-			<span class="line">CS 221M:</span>
+		<p class="code caps" style={detailsRise} aria-hidden="true">CS 221M</p>
+		<h1 id="course-title" style={titleRise}>
+			<span class="visually-hidden">CS 221M: </span>
 			<span class="line">Mechanistic</span>
 			<span class="line">Interpretability</span>
 		</h1>
-		<p class="sub" bind:this={subEl}>Stanford University{viewState.current === 'enrolled' ? ', Spring 2026' : ''}</p>
+		<p class="sub" bind:this={subEl} style={detailsRise}>Stanford University{viewState.current === 'enrolled' ? ', Spring 2026' : ''}</p>
 	</header>
 
 	<div
@@ -479,7 +513,7 @@
 	>
 		{#each homeStoryIds.slice(0, count) as id, i (id)}
 			<div class="cell" style:flex={colW ? 'none' : undefined} style:width={colW ? `${colW}px` : undefined} style:margin-left={i && colW ? `${plotStep}px` : undefined}>
-				<Trajectory storyIds={[id]} {draw} {yaw} {pitch} gradients={[gradients[i]]} idle={done && !dragging}
+				<Trajectory storyIds={[id]} {draw} {yaw} {pitch} gradients={[gradients[i]]} idle={!dragging}
 				zoom={plotZoom} shiftY={plotShift} width={colW || undefined} height={plotH || undefined} />
 			</div>
 		{/each}
@@ -495,7 +529,7 @@
 
 <style>
 	.hero {
-		/* Spacing: --space (app.css) above the plots, below them, and below the cue. */
+		/* Spacing: --space-plot (app.css) above and below the plots, --section-gap below the buttons. */
 		/* As tall as its content: layoutPlots() sizes the plots so that is one screen where it can be,
 		   less where they cannot fill it (more of the page shows), more on very short screens (it
 		   scrolls). Nothing in it can overflow. */
@@ -520,7 +554,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.7rem;
-		margin-bottom: clamp(0.5rem, 2.5vh, 1.5rem);
+		margin-bottom: 1.25rem;
 	}
 
 	.mark img {
@@ -546,31 +580,41 @@
 		color: var(--muted);
 	}
 
+	/* The course code: a small capitals label in the label font above the title (Chris's canvas), moving
+	   with it. */
+	.code {
+		margin: 0 0 0.5rem;
+		/* Chris's canvas: 18px. */
+		font-size: 1.125rem;
+		line-height: 1.2;
+		color: var(--ink);
+	}
+
 	/* The title has one continuous size, so it never jumps in size; as the screen narrows its words move
-	   to the next line instead (breaks only between its word groups):
-	   - wide screens: 4.6% of the width (at most 3.9rem), one line spanning 69% of it (15.06em);
-	   - it never gets smaller than 2.2rem + 1.5vw (about 52px at 1135px wide, 41px on a phone), so the
-	     wrapped title stays close to the one-line size, and it never spans more than 71% of the width,
-	     so instead of shrinking further it wraps: two lines, "CS 221M: Mechanistic" / "Interpretability"
-	     (8.75em), below about 1135px; three lines (6.05em) below about 530px. */
+	   to the next line instead (breaks only between its words):
+	   - wide screens: 4.6% of the width, one line, never wider than the 700px reading column (its size
+	     stops there, about 3.89rem; the line is 11.22em);
+	   - it never gets smaller than 2.2rem + 1.5vw (41px on a phone) and never spans more than 71% of the
+	     width, so instead of shrinking further it wraps: "Mechanistic" / "Interpretability" (6.05em),
+	     below about 730px. */
 	h1 {
-		font-size: var(--heading-curve);
+		font-size: min(var(--heading-curve), calc(var(--measure) / 11.25));
 		letter-spacing: 0.005em;
-		max-width: 71vw;
+		max-width: min(71vw, var(--measure));
 		margin-inline: auto;
 		text-wrap: balance;
 	}
 
-	/* Each word group stays whole: lines break only between "CS 221M:", "Mechanistic" and
-	   "Interpretability". */
+	/* Lines break only between "Mechanistic" and "Interpretability". */
 	h1 .line {
 		white-space: nowrap;
 	}
 
 	.sub {
-		margin: clamp(0.35rem, 1.4vh, 0.7rem) 0 0;
+		margin: 0.75rem 0 0;
 		font-family: var(--font-body);
-		font-weight: 300;
+		/* A step heavier than body text, as on Chris's canvas: small text reads too light at 300. */
+		font-weight: 400;
 		/* Along the shared heading curve from 1.2rem on wide screens, down to 1.03rem. */
 		font-size: max(1.03rem, calc(var(--heading-curve) * 1.2 / 3.9));
 		line-height: 1.4;
@@ -580,8 +624,19 @@
 		text-box: trim-end cap alphabetic;
 	}
 
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
 	.plots {
-		--gap: clamp(0.5rem, 2vw, 2rem);
+		/* The columns the plots are sized for are this far apart (fixed, as the space between them). */
+		--gap: 4rem;
 		flex: none;
 		width: 100%;
 		max-width: 84rem;
@@ -591,7 +646,7 @@
 		justify-content: center;
 		/* Height and the space above and below are set by layoutPlots(); these hold until it runs. */
 		height: clamp(12rem, 40vh, 30rem);
-		margin-block: var(--space);
+		margin-block: var(--space-plot);
 	}
 
 	.plots {
@@ -623,13 +678,12 @@
 
 	.foot {
 		flex: 0 0 auto;
-		/* The cue's arrow sits one --space above the bottom of the hero (the cue has 0.4rem padding of
-		   its own). */
-		padding-bottom: calc(var(--space) - 0.4rem);
+		/* The page's first section starts one section gap below the buttons. */
+		padding-bottom: var(--section-gap);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.75rem;
+		gap: 1.25rem;
 	}
 
 	/* The look comes from .btn-primary / .btn-secondary (app.css); here only the intro's timing. */
@@ -637,19 +691,26 @@
 		pointer-events: none;
 	}
 
+	/* Before the app starts on a fresh load, the text waits for the plots (rise(), above). */
+	:global(html[data-intro='playing']) .head > * {
+		opacity: 0;
+	}
+
 	.foot :global(.cue.pending),
 	:global(html[data-intro='playing']) .foot :global(.cue) {
 		visibility: hidden;
 	}
 
+	/* The pair fades up together, as one row (the reference staggers only a list that runs downward):
+	   8px, with a long soft finish. */
 	.foot :global(.cue.fade) {
-		animation: fade-in 700ms ease both;
+		animation: fade-in 700ms cubic-bezier(0.33, 1, 0.68, 1) both;
 	}
 
 	@keyframes fade-in {
 		from {
 			opacity: 0;
-			transform: translateY(-4px);
+			transform: translateY(0.5rem);
 		}
 	}
 

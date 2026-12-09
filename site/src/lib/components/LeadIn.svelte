@@ -178,7 +178,7 @@
 			yaw={dragYaw}
 			pitch={dragPitch}
 			gradients={[pathGradients[0]]}
-			idle={done && !dragging}
+			idle={!dragging}
 			ghost
 			marker={{ label: markerLabel, color: markerColor, ring: markerRing }}
 			zoom={fitted.zoom}
@@ -217,8 +217,8 @@
 		--stage-w: min(var(--content), 100cqw - 2 * var(--gutter));
 		width: var(--stage-w);
 		height: min(23rem, var(--stage-w));
-		/* The same spacing as around the homepage plots (--space, app.css). */
-		margin: var(--space) auto;
+		/* The same spacing as around the homepage plots (--space-plot, app.css). */
+		margin: var(--space-plot) auto;
 		cursor: grab;
 		touch-action: pan-y;
 		user-select: none;

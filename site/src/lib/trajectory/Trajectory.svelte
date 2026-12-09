@@ -2,7 +2,7 @@
 	import { cloud, type Emotion, type Vec3 } from './data';
 	import { project } from './projection';
 	import { cloudColors as defaultCloudColors, gradientAt, pathGradients } from './palette';
-	import { prefersReducedMotion } from './animate';
+	import { IDLE_TURNS_PER_SECOND, prefersReducedMotion } from './animate';
 	import { splitPath } from './splitPath';
 	import {
 		BASE_YAW,
@@ -87,7 +87,7 @@
 		class: className = ''
 	}: Props = $props();
 
-	const IDLE_SPEED = (2 * Math.PI) / 150; // radians per second
+	const IDLE_SPEED = 2 * Math.PI * IDLE_TURNS_PER_SECOND; // radians per second
 	const EMOTIONS: Emotion[] = ['anger', 'disgust', 'fear', 'happiness', 'sadness', 'surprise'];
 
 	let wrap: HTMLDivElement;
