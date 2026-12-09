@@ -11,7 +11,9 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter({
-				fallback: undefined,
+				// Unknown addresses: GitHub Pages serves 404.html, which loads the app and shows the site's own
+				// error page (src/routes/+error.svelte) instead of GitHub's.
+				fallback: '404.html',
 				// The preview build goes to its own folder so it never replaces the local build.
 				pages: process.env.BUILD_DIR ?? 'build',
 				assets: process.env.BUILD_DIR ?? 'build'
