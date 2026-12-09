@@ -6,8 +6,8 @@
 	import { pathGradients } from '../trajectory/palette';
 	import { courseStoryId, weeks } from '../course';
 	import { href } from '../paths';
-	import { fitPlot, fitTurn, plotCeiling, storyPoints, tallestIn, PHONE_PLOT_REM } from '../trajectory/scene';
-	import { screenHeight } from '../screen';
+	import { fitPlot, fitTurn, plotCeiling, storyPoints, tallestIn, PITCH } from '../trajectory/scene';
+	import { screenHeight, touchScreen } from '../screen';
 	import weekClusters from '../trajectory/week-clusters.json';
 	import TopBar from './TopBar.svelte';
 	import Prose from './Prose.svelte';
@@ -62,7 +62,7 @@
 		void fontsIn;
 		if (!stageW) return 0;
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-		return fitPlot(Math.min(tallestIn(stageW, courseStory), plotCeiling(rem)), room, stageW < PHONE_PLOT_REM * rem);
+		return fitPlot(Math.min(tallestIn(stageW, courseStory, true), plotCeiling(rem)), room, touchScreen());
 	});
 	// Week markers on the course path: a small dot at each other week's point along it (progressFor: week
 	// n at n/6), drawn by the plot in its own frame so they move with it; hovering one turns it red, with a halo, and shows
@@ -129,7 +129,8 @@
 
 	const fitted = $derived.by(() => {
 		void fontsIn;
-		return stageW && stageH ? fitTurn(stageW, stageH, courseStory) : { zoom: 1, shift: 0 };
+		// Refitted at the current tilt (dragging tilts the plot), so the drawing always stays inside its box.
+		return stageW && stageH ? fitTurn(stageW, stageH, courseStory, PITCH + Math.min(MAX_PITCH, Math.max(-MAX_PITCH, dragPitch)), true) : { zoom: 1, shift: 0 };
 	});
 	onMount(() => {
 		document.fonts?.ready.then(() => {

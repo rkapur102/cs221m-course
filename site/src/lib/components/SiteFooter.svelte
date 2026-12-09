@@ -2,6 +2,7 @@
 	import goodfire from '../../../../images/goodfire_name.svg';
 
 	import { setView, viewState } from '../view.svelte.ts';
+	import { href } from '../paths';
 
 	const email = 'cs221m-spr2526-staff@lists.stanford.edu';
 </script>
@@ -16,7 +17,8 @@
 			{:else}
 				<p>
 					Based on the
-					<button type="button" class="linklike" onclick={() => setView('enrolled')}>Spring 2026 course offering</button>.
+					<!-- Switches to the archive view and lands at the top of its schedule (from any page). -->
+					<a href={href('/#schedule')} onclick={() => setView('enrolled')}>Spring 2026 course offering</a>.
 					You can access the <a href="https://github.com/rkapur102/cs221m-course" target="_blank" rel="noopener">course materials on GitHub</a>.
 				</p>
 				<p>Questions? Email the course staff at <a href="mailto:{email}">{email}</a>.</p>
@@ -97,27 +99,6 @@
 		text-decoration-color: var(--link-underline);
 		text-underline-offset: var(--link-offset);
 		overflow-wrap: anywhere;
-	}
-
-	.linklike {
-		padding: 0;
-		border: 0;
-		background: none;
-		font: inherit;
-		color: var(--cardinal);
-		text-decoration: underline;
-		text-decoration-color: var(--link-underline);
-		text-underline-offset: var(--link-offset);
-		cursor: pointer;
-	}
-
-	.linklike:hover {
-		text-decoration-color: currentColor;
-	}
-
-	.linklike:focus-visible {
-		outline: 2px solid var(--cardinal);
-		outline-offset: 2px;
 	}
 
 	a:hover {

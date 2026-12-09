@@ -17,7 +17,10 @@
 		labelSize,
 		lineWidth,
 		scaleFor,
-		storyPoints
+		storyPoints,
+		markerRadius,
+		HALO_REST,
+		HALO_BREATH
 	} from './scene';
 
 	interface Props {
@@ -376,7 +379,7 @@
 				return { x: q[j].x + (q[j + 1].x - q[j].x) * u, y: q[j].y + (q[j + 1].y - q[j].y) * u, j };
 			};
 			// One size for every marker on these plots: the current week's, Start, and each stop.
-			const base = Math.max(3.5, line * 1.5);
+			const base = markerRadius(line);
 			// The ambient pulse: once the plot has drawn (pulseAt), each stop's faint halo breathes slowly,
 			// for as long as the page is open (frames keep coming from the idle turn).
 			const still = prefersReducedMotion();
@@ -396,18 +399,18 @@
 				if (st.quiet) {
 					// Start is clickable like the week dots, so it breathes with the same faint grey glow (its dot
 					// and label are drawn later, over it); this week's marker has its own red glow.
-					if (st.at === 0 && !hovered) glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.1 * pulse);
+					if (st.at === 0 && !hovered) glow(p.x, p.y, r * (HALO_REST + HALO_BREATH * pulse), '#1a1a1a', 0.1 + 0.1 * pulse);
 					return { x: p.x, y: p.y, r: base * 2.6 + 3 };
 				}
 				// One look for every clickable dot: a faint grey glow (the logo hover's soft, edgeless fill),
 				// breathing slowly (pulse, above). Weeks passed are solid black like Start, weeks ahead light grey;
 				// hovered, any of them turns red with a red glow, as the current week's marker is.
 				if (!hovered) {
-					glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.1 * pulse);
+					glow(p.x, p.y, r * (HALO_REST + HALO_BREATH * pulse), '#1a1a1a', 0.1 + 0.1 * pulse);
 				}
 				// Hovered: red, with the progress marker's soft halo around it (same size).
 				if (hovered) {
-					glow(p.x, p.y, r * 3, '#8c1515', 0.3);
+					glow(p.x, p.y, r * HALO_REST, '#8c1515', 0.3);
 				}
 				ctx.beginPath();
 				ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
@@ -451,11 +454,11 @@
 		ctx.textBaseline = 'middle';
 		// With week stops (the week pages) every marker shares one size; Start, hovered, takes the stops' hover
 		// look (red with a red glow), its label staying ink.
-		const markR = stops?.length ? Math.max(3.5, line * 1.5) : endR;
+		const markR = stops?.length ? markerRadius(line) : endR;
 		const startStop = stops?.findIndex((st) => st.quiet && st.at === 0) ?? -1;
 		const startHovered = pulseAt !== undefined && startStop >= 0 && hoverStop === startStop;
 		const mark = (p: { x: number; y: number }, fill: string, text: string, labelFill = fill) => {
-			if (fill === '#8c1515' && labelFill !== fill) glow(p.x, p.y, markR * 3, fill, 0.3);
+			if (fill === '#8c1515' && labelFill !== fill) glow(p.x, p.y, markR * HALO_REST, fill, 0.3);
 			ctx.beginPath();
 			ctx.arc(p.x, p.y, markR, 0, Math.PI * 2);
 			ctx.fillStyle = fill;
@@ -470,8 +473,8 @@
 		// Progress marker: soft halo, solid dot, and a label that flips or slides to stay inside the canvas.
 		const tip = (p: { x: number; y: number }, mk: { label: string; color?: string; ring?: string }) => {
 			const fill = mk.color ?? '#8c1515';
-			const r = Math.max(3.5, line * 1.5);
-			glow(p.x, p.y, r * 3, fill, mk.ring ? 0.45 : 0.3);
+			const r = markerRadius(line);
+			glow(p.x, p.y, r * HALO_REST, fill, mk.ring ? 0.45 : 0.3);
 			ctx.beginPath();
 			ctx.fillStyle = fill;
 			ctx.arc(p.x, p.y, r, 0, Math.PI * 2);

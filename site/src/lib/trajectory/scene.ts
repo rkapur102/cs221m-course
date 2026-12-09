@@ -46,6 +46,11 @@ export const scaleFor = (showCloud: boolean, zoom: number, radius: number) => ((
 export const lineWidth = (m: number, lineScale = 1) => Math.min(3.4, Math.max(1.3, m * 0.0085)) * lineScale;
 /** Radius of the Start and End dots. */
 export const endRadius = (line: number) => Math.max(2.5, line * 1.35);
+/** Radius of the week markers on a week page's path (the current week's, Start's, and each stop's). */
+export const markerRadius = (line: number) => Math.max(3.5, line * 1.5);
+/** How far a marker's soft halo reaches, in marker radii: 3 at rest, 4.4 at the top of the stops' breath. */
+export const HALO_REST = 3;
+export const HALO_BREATH = 1.4;
 /** Size of every label on a plot (Start, End, and the week marker): one fixed size on every plot. */
 export const LABEL_PX = 13;
 export const labelSize = (_m: number) => LABEL_PX;
@@ -144,13 +149,13 @@ interface Reach {
 	side: number;
 	depthSide: number;
 }
-function reachOf(p: Vec3, center: Vec3): Reach {
+function reachOf(p: Vec3, center: Vec3, pitch = PITCH): Reach {
 	const x = p[0] - center[0];
 	const y = p[1] - center[1];
 	const z = p[2] - center[2];
 	const r = Math.hypot(x, y);
-	const cos = Math.cos(PITCH);
-	const sin = Math.sin(PITCH);
+	const cos = Math.cos(pitch);
+	const sin = Math.sin(pitch);
 	const persp = (depth: number) => 1 / Math.max(0.2, 1 - PERSP * depth);
 	// project() puts the camera on the -y side: depth = z sin - y cos, up = y sin + z cos.
 	const depthFar = z * sin - r * cos;
@@ -175,13 +180,27 @@ function reachOf(p: Vec3, center: Vec3): Reach {
 	};
 }
 
-/** The cloud and visible grid ends, worked out once (the cloud is always framed on its own center). */
-const sceneReach = (() => {
-	const center: Vec3 = [0, 0, 0];
-	const grid: Reach[] = [];
-	for (const piece of gridPieces) if (piece.fall >= VISIBLE_FALL) for (const [a, b] of piece.ends) grid.push(reachOf(a, center), reachOf(b, center));
-	return { grid, cloud: cloudPoints.map((p) => reachOf(p, center)) };
-})();
+/**
+ * The cloud and visible grid ends at a tilt (the cloud is always framed on its own center). Worked out
+ * once per tilt: the resting tilt is kept for good, and the few most recent others (a plot being dragged
+ * to a new tilt) are kept too.
+ */
+const reachCache = new Map<number, { grid: Reach[]; cloud: Reach[] }>();
+function sceneReachAt(pitch: number) {
+	const key = Math.round(pitch * 1000) / 1000;
+	let hit = reachCache.get(key);
+	if (!hit) {
+		const center: Vec3 = [0, 0, 0];
+		const grid: Reach[] = [];
+		for (const piece of gridPieces)
+			if (piece.fall >= VISIBLE_FALL) for (const [a, b] of piece.ends) grid.push(reachOf(a, center, key), reachOf(b, center, key));
+		hit = { grid, cloud: cloudPoints.map((p) => reachOf(p, center, key)) };
+		reachCache.set(key, hit);
+		const rest = Math.round(PITCH * 1000) / 1000;
+		for (const k of reachCache.keys()) if (reachCache.size > 9 && k !== rest && k !== key) reachCache.delete(k);
+	}
+	return hit;
+}
 
 /**
  * What a plot visibly covers over a whole turn (every yaw), at the base tilt and fully drawn, in canvas
@@ -196,8 +215,13 @@ export function turnExtent(opts: {
 	showCloud?: boolean;
 	showLabels?: boolean;
 	lineScale?: number;
+	/** The tilt (the resting tilt unless a plot has been dragged to another). */
+	pitch?: number;
+	/** The path carries week markers (week pages): any point of it may hold one, with its halo. */
+	markerHalo?: boolean;
 }): Extent {
-	const { stories, size, zoom, showCloud = true, showLabels = true, lineScale = 1 } = opts;
+	const { stories, size, zoom, showCloud = true, showLabels = true, lineScale = 1, pitch = PITCH, markerHalo = false } = opts;
+	const sceneReach = sceneReachAt(pitch);
 	const { w, h } = size;
 	const { center, radius } = frameFor(showCloud, stories);
 	const m = Math.min(w, h);
@@ -233,32 +257,54 @@ export function turnExtent(opts: {
 	for (const pts of stories) {
 		pts.forEach((p, j) => {
 			const end = j === 0 || j === pts.length - 1;
-			const pad = end ? Math.max(pathPad, endPad) : pathPad;
-			add(reachOf(p, center), () => pad, end ? labelRun : 0);
+			const halo = markerHalo ? markerRadius(line) * (HALO_REST + HALO_BREATH) : 0;
+			const pad = Math.max(end ? Math.max(pathPad, endPad) : pathPad, halo);
+			add(reachOf(p, center, pitch), () => pad, end ? labelRun : 0);
 		});
 	}
 	return { top, bottom, left, right };
 }
 
 /**
- * For a canvas of a given size, every edge of what a plot covers moves in exact proportion to the zoom
- * (perspective depends on depth, not zoom; dots and labels keep their size). So two evaluations give each
- * edge as a straight line in the zoom, and the zoom for any target can be solved directly.
+ * For a canvas of a given size, each element's edge moves in a straight line with the zoom, but which
+ * element sets an edge changes with it (at small zooms the fixed-size Start label can be the highest
+ * thing; at larger ones the cloud), so the plot's edges bend. Each is solved exactly: from a guess, the
+ * real extent is measured, the line through it followed to the target, and repeated (a few steps, since
+ * the edges are straight between bends).
  */
-export function edgesIn(size: { w: number; h: number }, stories: Vec3[][]) {
-	const a = turnExtent({ stories, size, zoom: 1 });
-	const b = turnExtent({ stories, size, zoom: 2 });
-	const at = (k: keyof Extent) => (z: number) => a[k] + (b[k] - a[k]) * (z - 1);
+export function edgesIn(size: { w: number; h: number }, stories: Vec3[][], pitch = PITCH, markerHalo = false) {
+	const cache = new Map<number, Extent>();
+	const ext = (z: number) => {
+		let e = cache.get(z);
+		if (!e) {
+			e = turnExtent({ stories, size, zoom: z, pitch, markerHalo });
+			cache.set(z, e);
+		}
+		return e;
+	};
+	const solve = (f: (e: Extent) => number, target: number) => {
+		let z = 1;
+		for (let i = 0; i < 12; i++) {
+			const a = f(ext(z));
+			if (Math.abs(a - target) < 0.01) break;
+			const b = f(ext(z * 1.01));
+			const slope = (b - a) / (z * 0.01);
+			if (!slope) break;
+			z = Math.max(1e-3, z + (target - a) / slope);
+		}
+		return z;
+	};
+	const at = (k: keyof Extent) => (z: number) => ext(z)[k];
 	/** The zoom at which edge k reaches `value`. */
-	const when = (k: keyof Extent, value: number) => 1 + (value - a[k]) / (b[k] - a[k]);
+	const when = (k: keyof Extent, value: number) => solve((e) => e[k], value);
 	/** The zoom at which the height reaches `value`. */
-	const tallAt = (value: number) => 1 + (value - (a.bottom - a.top)) / (b.bottom - b.top - (a.bottom - a.top));
+	const tallAt = (value: number) => solve((e) => e.bottom - e.top, value);
 	return { top: at('top'), bottom: at('bottom'), when, tallAt };
 }
 
 /** The tallest a plot can be drawn in a column `width` wide (the width is the only limit). */
-export function tallestIn(width: number, stories: Vec3[][]): number {
-	const e = edgesIn({ w: width, h: 4 * width }, stories);
+export function tallestIn(width: number, stories: Vec3[][], markerHalo = false): number {
+	const e = edgesIn({ w: width, h: 4 * width }, stories, PITCH, markerHalo);
 	const z = Math.min(e.when('right', width), e.when('left', 0));
 	return e.bottom(z) - e.top(z);
 }
@@ -277,14 +323,10 @@ export const PLOT_SWITCH_REM = 75;
  */
 export const PLOT_FLOOR = 0.75;
 
-/** Below this column width (in rem) a plot is on a phone, alone in the column (the homepage's switch to
- *  one plot, and every week page's plot at that width). */
-export const PHONE_PLOT_REM = 36;
-
 /** A plot's height: its full size (`cap`, from its width), shrunk to `room` on a short screen, but never
- *  below PLOT_FLOOR of that full size. On phones (`phone`) it is always its full size and the page
- *  scrolls, so the homepage's plot and the week pages' match there (the homepage's title would otherwise
- *  leave it less room and a smaller plot). */
+ *  below PLOT_FLOOR of that full size. On a touch screen (`phone`, screen.ts touchScreen) it is always
+ *  its full size and the page scrolls, so the homepage's plot and the week pages' match there (the
+ *  homepage's title would otherwise leave it less room and a smaller plot). */
 export function fitPlot(cap: number, room: number, phone = false): number {
 	if (phone) return cap;
 	return Math.min(cap, Math.max(room, PLOT_FLOOR * cap));
@@ -312,8 +354,8 @@ export function plotCeiling(rem: number): number {
  * wide if the width is the limit), and the vertical shift that centers it: no empty band above or below,
  * so the space around a plot is set by the page's own spacing.
  */
-export function fitTurn(w: number, h: number, stories: Vec3[][]): { zoom: number; shift: number } {
-	const e = edgesIn({ w, h }, stories);
+export function fitTurn(w: number, h: number, stories: Vec3[][], pitch = PITCH, markerHalo = false): { zoom: number; shift: number } {
+	const e = edgesIn({ w, h }, stories, pitch, markerHalo);
 	const zoom = Math.min(e.tallAt(h), e.when('right', w), e.when('left', 0));
 	return { zoom, shift: (h - e.top(zoom) - e.bottom(zoom)) / 2 };
 }

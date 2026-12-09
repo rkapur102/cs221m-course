@@ -5,8 +5,9 @@
 	import PillLink from './PillLink.svelte';
 	import { href } from '../paths';
 	import Trajectory from '../trajectory/Trajectory.svelte';
-	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit, fitPlot, PHONE_PLOT_REM } from '../trajectory/scene';
-	import { tick } from 'svelte';
+	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit, fitPlot, PITCH } from '../trajectory/scene';
+	import { touchScreen } from '../screen';
+	import { tick, untrack } from 'svelte';
 	import { animate, easeInOutCubic, prefersReducedMotion } from '../trajectory/animate';
 	import { pathGradients } from '../trajectory/palette';
 	import { homeStoryIds } from '../course';
@@ -272,8 +273,8 @@
 		const fitRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
 		// The glide down to the details after the intro is for full-width layouts; on phones the first
 		// screen already ends at the cue.
-		phoneLayout = one < PHONE_PLOT_REM * rem;
-		const sized = (cap: number) => fitPlot(cap, fitRoom, phoneLayout);
+		phoneLayout = one < 36 * rem;
+		const sized = (cap: number) => fitPlot(cap, fitRoom, touchScreen());
 		// Three plots, then two, then one, chosen by the width alone (the height only sizes them, so a short
 		// window never flips between three and one). Fewer plots are never drawn taller than the site-wide
 		// ceiling (plotCeiling: the height of three plots at the switch to two). Each layout stays while its
@@ -308,14 +309,28 @@
 	 */
 	const PLOT_GAP_REM = 4;
 
+	/** Fit the drawings to their boxes at the current tilt: dragging a plot tilts it, and at another tilt the
+	 *  drawing reaches higher or lower over its turn, so its zoom and shift are refitted (it stays inside its
+	 *  box, and the space around it stays the page's own). */
+	function fitTilt(h: number) {
+		const fitted = fit(colW, h, homeStories.slice(0, count), PITCH + Math.min(MAX_PITCH, Math.max(-MAX_PITCH, dragPitch)));
+		plotZoom = fitted.zoom;
+		plotShift = fitted.shift;
+	}
+	$effect(() => {
+		void dragPitch;
+		untrack(() => {
+			if (plotH && colW) fitTilt(plotH);
+		});
+	});
+
 	function showHeight(h: number) {
 		plotH = h;
 		const stories = homeStories.slice(0, count);
 		const fitted = fit(colW, h, stories);
-		plotZoom = fitted.zoom;
-		plotShift = fitted.shift;
-		// What the drawings cover across their canvases; the canvases may overlap (they are transparent),
-		// so each one is placed to leave exactly the chosen space between neighbouring drawings.
+		fitTilt(h);
+		// What the drawings cover across their canvases at rest; the canvases may overlap (they are
+		// transparent), so each one is placed to leave exactly the chosen space between neighbouring drawings.
 		const e = turnExtent({ stories, size: { w: colW, h }, zoom: fitted.zoom });
 		const drawn = e.right - e.left;
 		const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);

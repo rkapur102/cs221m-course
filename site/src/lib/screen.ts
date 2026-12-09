@@ -13,3 +13,12 @@ export function screenHeight(): number {
 	}
 	return probe.getBoundingClientRect().height || window.innerHeight;
 }
+
+/**
+ * A phone or tablet: a touch screen with no hover. Plots there are always their full size and the page
+ * scrolls; a desktop window of any width shrinks them to fit its height instead. Decided by the device,
+ * not the width, so narrowing a desktop window never makes a plot jump up in size.
+ */
+export function touchScreen(): boolean {
+	return typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+}
