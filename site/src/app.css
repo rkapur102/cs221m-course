@@ -8,6 +8,15 @@
 	font-display: block;
 }
 
+/* The label font: small capitals only (see .caps). Geist Mono, OFL, one variable file (any weight). */
+@font-face {
+	font-family: 'Geist Mono';
+	src: url('/fonts/GeistMono-Variable.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: block;
+}
+
 @font-face {
 	font-family: 'Prompt';
 	src: url('/fonts/Prompt-Light.woff2') format('woff2');
@@ -65,6 +74,12 @@
 	--ink: #1a1a1a;
 	/* Secondary text uses the same black as body text (no gray). */
 	--muted: #1a1a1a;
+	/* Quiet text in the third font ("Sponsored by" in the footer): ink at 80%. */
+	--ink-soft: rgba(26, 26, 26, 0.8);
+	/* The floating navigator's surface (bar, desktop menu, phone sheet): white, a faint outline and a soft
+	   shadow. */
+	--chrome-outline: 0 0 0 1px rgba(26, 26, 26, 0.14);
+	--chrome-shadow: var(--chrome-outline), 0 6px 22px rgba(26, 26, 26, 0.09);
 	--bg: #ffffff;
 	--content: 60rem;
 	/* Long-form text (the course description, lead-ins, materials), per Chris: a centered column about 700px
@@ -73,14 +88,23 @@
 	--measure: 43.75rem;
 	--prose-size: 1.0625rem;
 	--prose-leading: 1.55;
-	/* Side gutter for every content column; roomier on phones. */
-	/* Side margin: 1.75rem on phones easing to 1.5rem by 640px, continuously (no jump at a breakpoint). */
-	--gutter: clamp(1.5rem, 2.1667rem - 1.6667vw, 1.75rem);
-	/* Vertical space before every homepage section and subsection heading. */
-	/* One spacing value for the homepage's vertical rhythm: around the plots, under the "Details" cue and
-	   between every section, so all of it scales together (5% of the screen's height, 1rem to 3.25rem). */
-	--space: clamp(1rem, 5vh, 3.25rem);
-	--section-gap: var(--space);
+	/* Side margin for every content column: fixed, like all the site's spacing. */
+	--gutter: 1.5rem;
+	/* The staff grid: fixed columns and gaps, four to a row where they fit, then three, then two (as the
+	   hero plots step), never stretching. The staff section is exactly four columns wide. */
+	--staff-col: 9.5rem;
+	--staff-photo: 7rem;
+	/* Gaps set so that four photos, edge to edge, span halfway between the reading column (700px) and the
+	   schedule (960px): 830px. (Each photo sits centered in its column.) */
+	--staff-gap: calc(((var(--measure) + var(--content)) / 2 - 3 * var(--staff-col) - var(--staff-photo)) / 3);
+	/* The site's vertical spacing is fixed: it never follows the window's height or width (as on Notion,
+	   Anthropic and Thinking Machines, where only type steps with the screen). When there is less room, the
+	   trajectory plots give way and the page scrolls; the space between things stays put. */
+	/* Above every section and subsection heading, on every page (about 3 lines' worth, like the references'
+	   48 to 50px). */
+	--section-gap: 3rem;
+	/* Above and below every trajectory plot (homepage hero, lead-ins). */
+	--space-plot: 2rem;
 	/* Space above a subpage's title, clearing the top bar (logo 4rem plus its padding). */
 	--page-top: 7rem;
 
@@ -95,6 +119,16 @@
 	   times its wide-screen size / 3.9rem. */
 	--heading-curve: min(max(4.6vw, 2.2rem + 1.5vw), 3.9rem);
 	--font-body: 'Prompt', system-ui, sans-serif;
+	/* Third font, for small capitals only (.caps). */
+	--font-label: 'Geist Mono', ui-monospace, monospace;
+	/* Its weights, matched by stroke thickness to Prompt's (stem / cap height, measured): 630 has Prompt
+	   Medium's stroke (the site's bold, 500), 510 has Prompt Regular's (400). A weight number alone does not
+	   match across fonts. */
+	--label-bold: 630;
+	--label-regular: 510;
+	/* Small capitals need more space between letters the smaller they are: a share of the size plus a
+	   little fixed room (about 0.07em at 18px, 0.08em at 12px). */
+	--label-tracking: calc(0.04em + 0.03rem);
 }
 
 *,
@@ -115,6 +149,14 @@ body {
 	font-weight: 300;
 	line-height: var(--prose-leading);
 	-webkit-font-smoothing: antialiased;
+}
+
+/* One emphasis weight everywhere bold text appears in running text (Logistics labels, FAQ questions,
+   reading authors, lead-ins): Prompt Medium. The browser's default ("bolder" than the 300 body) gave 400
+   in some places while the FAQ used 500. */
+b,
+strong {
+	font-weight: 500;
 }
 
 h1,
@@ -146,15 +188,29 @@ html[data-view='enrolled']:not([data-ready]) body {
    red; secondary is outlined in grey. Neither is filled at rest, so nothing looks already selected: the soft
    peach fill and red appear only on hover, as on the navigator's arrows. The text box is trimmed to the
    letters, so words and arrows sit in the true vertical center. */
+/* Small capitals in the third font: the site's one detail accent (Chris: small, all caps, used sparingly,
+   never for running text). Labels (the course code above the title, "Sponsored by") are bold, as heavy as
+   the site's other bold text; the pill buttons use the same capitals at regular weight, so a label never
+   reads as a button. */
+.caps {
+	font-family: var(--font-label);
+	font-weight: var(--label-bold);
+	text-transform: uppercase;
+	letter-spacing: var(--label-tracking);
+}
+
 .btn-primary,
 .btn-secondary {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.45em;
+	gap: 0.6em;
 	padding: 0.72rem 1.15rem; /* even: with the text box trimmed to the capitals, they sit exactly mid-pill at every size and screen */
-	font-family: var(--font-body);
-	font-weight: 400;
-	font-size: 0.875rem; /* the interface size: bar, contents, buttons */
+	font-family: var(--font-label);
+	/* Set like the "CS 221M" label: ink, bold (Chris: the site reads too light; more contrast). */
+	font-weight: var(--label-bold);
+	text-transform: uppercase;
+	letter-spacing: var(--label-tracking);
+	font-size: 0.8125rem; /* capitals run wider: a step under the interface size (0.875rem) */
 	line-height: 1;
 	text-box: trim-both cap alphabetic;
 	white-space: nowrap;
@@ -168,13 +224,11 @@ html[data-view='enrolled']:not([data-ready]) body {
 		color 150ms ease;
 }
 
-.btn-primary {
-	color: var(--cardinal);
-	border: 1px solid rgba(140, 21, 21, 0.5);
-}
-
+/* Red marks only what is active, selected or under the pointer: at rest every pill is ink text (as
+   "CS 221M" is set) in a light grey outline, and each turns red with a peach fill on hover. */
+.btn-primary,
 .btn-secondary {
-	color: rgba(26, 26, 26, 0.8);
+	color: var(--ink);
 	border: 1px solid rgba(26, 26, 26, 0.25);
 }
 

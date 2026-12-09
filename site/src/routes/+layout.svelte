@@ -32,7 +32,7 @@
 	{/if}
 	<!-- Every font the site uses, early: they block until loaded (app.css), and preloading them all
 	     means none arrives after its text is on screen (no late pop-in). About 117KB in total. -->
-	{#each ['Forum-Regular', 'Prompt-Light', 'Prompt-Regular', 'Prompt-Medium', 'Prompt-LightItalic', 'Prompt-Italic', 'Prompt-MediumItalic'] as font (font)}
+	{#each ['Forum-Regular', 'Prompt-Light', 'Prompt-Regular', 'Prompt-Medium', 'Prompt-LightItalic', 'Prompt-Italic', 'Prompt-MediumItalic', 'GeistMono-Variable'] as font (font)}
 		<link rel="preload" href={href(`/fonts/${font}.woff2`)} as="font" type="font/woff2" crossorigin="anonymous" />
 	{/each}
 </svelte:head>

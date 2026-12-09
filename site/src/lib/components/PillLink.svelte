@@ -24,5 +24,5 @@
 
 <a bind:this={el} class="btn-{variant} {cls}" {...rest}>
 	{@render children?.()}
-	<Icon size="0.9em" strokeWidth={1.5} aria-hidden="true" />
+	<Icon size="0.9em" strokeWidth={2} aria-hidden="true" />
 </a>

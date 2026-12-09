@@ -30,7 +30,7 @@
 			<p class="credit">Special thanks to <a href="https://x.com/reathchris" target="_blank" rel="noopener">Chris Reath</a> for design feedback.</p>
 		</div>
 		<div class="sponsor">
-			<span class="label">Sponsored by</span>
+			<span class="label caps">Sponsored by</span>
 			<a href="https://www.goodfire.com/" class="sponsor-logo" target="_blank" rel="noopener">
 				<img src={goodfire} alt="Goodfire" width="163" height="35" />
 			</a>
@@ -40,7 +40,6 @@
 
 <style>
 	.site-footer {
-		border-top: 1px solid rgba(26, 26, 26, 0.1);
 		padding: 2.5rem var(--gutter) 3rem;
 		font-size: 0.8rem;
 		color: var(--muted);
@@ -68,10 +67,12 @@
 	}
 
 	/* The same size and weight as the footer's text. */
+	/* A label in the third font's capitals (app.css .caps), beside Goodfire's own capitals wordmark; regular
+	   weight, so it stays quieter than the course code. */
 	.label {
-		font-family: var(--font-body);
-		font-size: 0.8rem;
-		font-weight: 300;
+		font-weight: var(--label-regular);
+		color: var(--ink-soft);
+		font-size: 0.75rem;
 		line-height: 1;
 		white-space: nowrap;
 	}
