@@ -5,7 +5,7 @@
 	import PillLink from './PillLink.svelte';
 	import { href } from '../paths';
 	import Trajectory from '../trajectory/Trajectory.svelte';
-	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit, fitPlot } from '../trajectory/scene';
+	import { storyPoints, tallestIn, plotCeiling, turnExtent, fitTurn as fit, fitPlot, PHONE_PLOT_REM } from '../trajectory/scene';
 	import { tick } from 'svelte';
 	import { animate, easeInOutCubic, prefersReducedMotion } from '../trajectory/animate';
 	import { pathGradients } from '../trajectory/palette';
@@ -270,10 +270,10 @@
 		// The first screen ends at the buttons: the space below them (the foot's padding) may sit past the
 		// bottom edge, so the plot gets that height instead of empty space. One rule for every width.
 		const fitRoom = room + parseFloat(getComputedStyle(foot).paddingBottom);
-		const sized = (cap: number) => fitPlot(cap, fitRoom);
 		// The glide down to the details after the intro is for full-width layouts; on phones the first
 		// screen already ends at the cue.
-		phoneLayout = one < 36 * rem;
+		phoneLayout = one < PHONE_PLOT_REM * rem;
+		const sized = (cap: number) => fitPlot(cap, fitRoom, phoneLayout);
 		// Three plots, then two, then one, chosen by the width alone (the height only sizes them, so a short
 		// window never flips between three and one). Fewer plots are never drawn taller than the site-wide
 		// ceiling (plotCeiling: the height of three plots at the switch to two). Each layout stays while its

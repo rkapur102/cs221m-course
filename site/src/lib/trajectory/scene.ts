@@ -277,9 +277,16 @@ export const PLOT_SWITCH_REM = 75;
  */
 export const PLOT_FLOOR = 0.75;
 
+/** Below this column width (in rem) a plot is on a phone, alone in the column (the homepage's switch to
+ *  one plot, and every week page's plot at that width). */
+export const PHONE_PLOT_REM = 36;
+
 /** A plot's height: its full size (`cap`, from its width), shrunk to `room` on a short screen, but never
- *  below PLOT_FLOOR of that full size. */
-export function fitPlot(cap: number, room: number): number {
+ *  below PLOT_FLOOR of that full size. On phones (`phone`) it is always its full size and the page
+ *  scrolls, so the homepage's plot and the week pages' match there (the homepage's title would otherwise
+ *  leave it less room and a smaller plot). */
+export function fitPlot(cap: number, room: number, phone = false): number {
+	if (phone) return cap;
 	return Math.min(cap, Math.max(room, PLOT_FLOOR * cap));
 }
 
