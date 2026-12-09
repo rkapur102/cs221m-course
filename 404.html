@@ -27,7 +27,18 @@
 			try {
 				var home = new URL('/cs221m-course/', location.href).pathname.replace(/\/$/, '');
 				var here = location.pathname.replace(/\/$/, '');
-				var still = !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				// A reload (or a return in a new tab) that SvelteKit will put back partway down the page: no
+				// intro and no fades, so the page shows in place at once instead of waiting on the app's
+				// scripts (seconds on a phone). SvelteKit keeps each history entry's scroll in sessionStorage.
+				var landed = false;
+				try {
+					var meta = history.state && history.state['sveltekit:metadata'];
+					var info = meta && JSON.parse(sessionStorage.getItem('sveltekit:history-info') || '{}')[meta.historyIndex];
+					var landedY = info && info.scroll ? info.scroll.y : 0;
+					landed = landedY > 0;
+				} catch (e) {}
+				if (landed) document.documentElement.dataset.landed = '';
+				var still = !location.hash && !landed && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 				if (here === home && still) {
 					document.documentElement.dataset.intro = 'playing';
 					setTimeout(function () {
@@ -50,34 +61,44 @@
 		<link href="/cs221m-course/_app/immutable/chunks/DclECHGd.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/CojBix12.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/BI5WuUSP.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/entry/app.CQXCKNvw.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/nodes/0.CBKgPwe0.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/entry/app.B3MMOD5W.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/nodes/0.D3h2rS6b.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/DK3Fl9T5.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/ukvQ4d6C.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/CGlZwSBQ.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/BlvmqJKw.js" rel="modulepreload">
 		
-		<link href="/cs221m-course/_app/immutable/assets/0.Na4F4Mi2.css" rel="stylesheet">
+		<link href="/cs221m-course/_app/immutable/assets/0.Dn7dE4NJ.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">
 			<script>
 				{
-					__sveltekit_152ei73 = {
+					__sveltekit_5vr2wg = {
 						base: "/cs221m-course",
-						version: "1796845087126",
+						version: "1796845976850",
 						assets: "/cs221m-course"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/cs221m-course/_app/immutable/entry/start.DepV204G.js").then(async (kit) => {
-						kit.init(__sveltekit_152ei73);
-						const app = await import("/cs221m-course/_app/immutable/entry/app.CQXCKNvw.js");
+						kit.init(__sveltekit_5vr2wg);
+						const app = await import("/cs221m-course/_app/immutable/entry/app.B3MMOD5W.js");
 						kit.start(app, element);
 					});
 				}
 			</script>
 		</div>
+		<script>
+			// Back to the reader's place as soon as the page exists, before the app's scripts arrive (SvelteKit
+			// restores it again when it starts).
+			try {
+				if (window.landedY > 0) {
+					history.scrollRestoration = 'manual';
+					scrollTo(0, window.landedY);
+				}
+			} catch (e) {}
+		</script>
 	</body>
 </html>
