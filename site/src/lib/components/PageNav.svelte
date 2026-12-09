@@ -197,6 +197,7 @@
 		{#if nav.back}
 			<a
 				class="arrow"
+				data-tap
 				href={href(nav.back.href)}
 				aria-label={`Back: ${nav.back.label}`}
 				onmouseenter={() => trace('back')}
@@ -216,6 +217,7 @@
 		{#if nav.next}
 			<a
 				class="arrow"
+				data-tap
 				href={href(nav.next.href)}
 				aria-label={`Next: ${nav.next.label}`}
 				onmouseenter={() => trace('next')}
@@ -240,6 +242,7 @@
 			{#if phone}
 				<button
 					class="handle"
+					data-tap
 					aria-label="Close contents"
 					onclick={() => {
 						if (!dragged) open = false;
@@ -350,6 +353,10 @@
 		background: var(--bg);
 		border-radius: 999px;
 		box-shadow: var(--nav-shadow);
+		/* A neutral backdrop filter (it changes nothing visible) also keeps iOS Safari 26 from sampling the
+		   bar's white for its toolbar tint, which painted over the shadow below it. */
+		-webkit-backdrop-filter: saturate(100%);
+		backdrop-filter: saturate(100%);
 	}
 
 	/* The arrow cells: 3rem, one step down to 2.75rem on small phones (so the longest page name still
@@ -362,15 +369,15 @@
 			--arrow-cell: 2.75rem;
 		}
 	}
-	/* Phones: back to the 320px bar (the contents open as a full-width sheet there, so the bar needn't fit
-	   the longest lecture name), a little taller so it doesn't read thin. */
+	/* Phones: the contents open as a full-width sheet, so the bar needn't fit the longest lecture name.
+	   It scales with the screen: 78% of its width, up to the old 320px, so it stays under 80% of the
+	   screen, the width at which iOS Safari 26 takes a fixed bar for a toolbar and paints its color over
+	   the strip below it, cutting off the shadow. Its height follows its width (about 15%, between 44px,
+	   the smallest comfortable tap target, and 48px), so a narrower bar does not read thin or squat. */
 	@media (max-width: 640px) {
 		.dock {
-			--nav-w: min(20rem, calc(100vw - 2 * var(--gutter)));
-			--nav-h: 3rem;
-			/* Raised so the whole shadow (it reaches 36px below the bar) ends above the screen's bottom edge:
-			   iOS Safari 26 paints nothing fixed below its floating toolbar's line, which cut the shadow off. */
-			bottom: max(2.5rem, env(safe-area-inset-bottom));
+			--nav-w: min(20rem, 78vw);
+			--nav-h: clamp(2.75rem, 0.15 * var(--nav-w), 3rem);
 		}
 	}
 	.arrow {
@@ -398,14 +405,14 @@
 	.arrow :global(.arrow-glyph) {
 		width: calc(var(--arrow-cell) * 0.583);
 	}
-	/* Hover only where there is a mouse: a phone keeps :hover after a tap, which left the fill stuck on.
-	   A tap shows it only while the finger is down. */
+	/* Hover with a mouse; on phones a tap lights it and it fades out just after (tap.ts), since a phone
+	   would otherwise keep :hover after the tap and leave the fill stuck on. */
 	@media (hover: hover) {
 		.arrow:hover::before {
 			opacity: 1;
 		}
 	}
-	.arrow:active::before {
+	.arrow:global(.tapped)::before {
 		opacity: 1;
 	}
 	.arrow.off {
@@ -610,7 +617,7 @@
 			opacity: 1;
 		}
 	}
-	.handle:active .handle-mark::before {
+	.handle:global(.tapped) .handle-mark::before {
 		opacity: 1;
 	}
 	.sheet .scroller {

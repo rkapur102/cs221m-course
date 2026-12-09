@@ -157,7 +157,8 @@
 	}
 
 	/* Landing mid-page on a reload (Hero): no intro, so the page is simply there. */
-	:global(html[data-landed]) main {
+	:global(html[data-landed]) main,
+	:global(html[data-landed]) .section {
 		transition: none;
 	}
 

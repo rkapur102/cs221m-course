@@ -160,11 +160,8 @@
 			started = true;
 			intro.start();
 		} else {
-			if (midPage) {
-				const root = document.documentElement;
-				root.dataset.landed = '';
-				requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.landed));
-			}
+			// Usually already marked by app.html; the layout clears it once the page has settled.
+			if (midPage) document.documentElement.dataset.landed = '';
 			intro.skip();
 		}
 	});

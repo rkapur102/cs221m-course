@@ -377,6 +377,13 @@
 		transition: none;
 	}
 
+	/* A reload that lands partway down (app.html): the essay is simply there, before the app starts. */
+	:global(html[data-landed]) .essay {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
 	.essay.shown {
 		opacity: 1;
 		transform: none;

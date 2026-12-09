@@ -57,7 +57,7 @@
 	}
 </script>
 
-<a class="logo" href={href('/')} aria-label="CS 221M home" {onclick} onmouseenter={trace} onfocus={trace}>
+<a class="logo" data-tap href={href('/')} aria-label="CS 221M home" {onclick} onmouseenter={trace} onfocus={trace}>
 	<Trajectory
 		storyIds={[storyId]}
 		{draw}
@@ -100,13 +100,13 @@
 		transition: opacity 150ms ease;
 	}
 
-	/* Hover only with a mouse (a phone keeps :hover after a tap); a tap shows it while the finger is down. */
+	/* Hover with a mouse; on phones a tap lights it and it fades out just after (tap.ts). */
 	@media (hover: hover) {
 		.logo:hover::before {
 			opacity: 1;
 		}
 	}
-	.logo:active::before {
+	.logo:global(.tapped)::before {
 		opacity: 1;
 	}
 

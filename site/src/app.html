@@ -27,7 +27,18 @@
 			try {
 				var home = new URL('%sveltekit.assets%/', location.href).pathname.replace(/\/$/, '');
 				var here = location.pathname.replace(/\/$/, '');
-				var still = !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				// A reload (or a return in a new tab) that SvelteKit will put back partway down the page: no
+				// intro and no fades, so the page shows in place at once instead of waiting on the app's
+				// scripts (seconds on a phone). SvelteKit keeps each history entry's scroll in sessionStorage.
+				var landed = false;
+				try {
+					var meta = history.state && history.state['sveltekit:metadata'];
+					var info = meta && JSON.parse(sessionStorage.getItem('sveltekit:history-info') || '{}')[meta.historyIndex];
+					var landedY = info && info.scroll ? info.scroll.y : 0;
+					landed = landedY > 0;
+				} catch (e) {}
+				if (landed) document.documentElement.dataset.landed = '';
+				var still = !location.hash && !landed && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 				if (here === home && still) {
 					document.documentElement.dataset.intro = 'playing';
 					setTimeout(function () {
@@ -49,5 +60,15 @@
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">%sveltekit.body%</div>
+		<script>
+			// Back to the reader's place as soon as the page exists, before the app's scripts arrive (SvelteKit
+			// restores it again when it starts).
+			try {
+				if (window.landedY > 0) {
+					history.scrollRestoration = 'manual';
+					scrollTo(0, window.landedY);
+				}
+			} catch (e) {}
+		</script>
 	</body>
 </html>

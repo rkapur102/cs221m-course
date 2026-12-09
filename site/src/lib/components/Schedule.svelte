@@ -39,7 +39,7 @@
 	<ol class="weeks" class:dated={shown.showDates} use:proximity={'.weeks > li'}>
 		{#each weeks as week (week.n)}
 			<li>
-				<a class="row linked" href={href(`/week/${week.n}`)}>
+				<a class="row linked" data-tap href={href(`/week/${week.n}`)}>
 					<span class="week">Week {week.n}</span>
 					<ul class="items">
 						{#each week.lectures as lec (lec.num)}
@@ -96,7 +96,7 @@
 		{/each}
 
 		<li>
-			<a class="row linked extra" href={href('/extras')}>
+			<a class="row linked extra" data-tap href={href('/extras')}>
 				<span class="week">Extras</span>
 				<ul class="items">
 					{#each extras as lec (lec.title)}
@@ -183,11 +183,14 @@
 	.linked:focus-visible {
 		background: rgba(196, 101, 45, 0.06);
 	}
-	/* Hover only with a mouse (a phone keeps :hover after a tap). */
+	/* Hover with a mouse; on phones a tap tints it and it fades out just after (tap.ts). */
 	@media (hover: hover) {
 		.linked:hover {
 			background: rgba(196, 101, 45, 0.06);
 		}
+	}
+	.linked:global(.tapped) {
+		background: rgba(196, 101, 45, 0.06);
 	}
 
 	.linked:focus-visible {
@@ -420,6 +423,17 @@
 			top: 0;
 			white-space: normal;
 			text-align: left;
+		}
+		/* The name column, measured, so the pill can tell when its one-line label won't fit. */
+		.title.numbered .name {
+			container-type: inline-size;
+		}
+	}
+	/* Too narrow for "Supplemental readings" on one line (most phones): the label takes two lines and the
+	   pill hugs it, with no empty run before the arrow. 12.75rem is the one-line pill's own width. */
+	@container (max-width: 12.75rem) {
+		.tag .label {
+			width: min-content;
 		}
 	}
 </style>

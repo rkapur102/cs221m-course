@@ -7,8 +7,18 @@
 	import PageNav from '../lib/components/PageNav.svelte';
 	import { loadView } from '../lib/view.svelte.ts';
 	import { onMount, tick } from 'svelte';
+	import { installTapFeedback } from '../lib/tap';
 
 	let { children }: LayoutProps = $props();
+
+	onMount(() => installTapFeedback());
+
+	// A reload that lands partway down the page shows it in place, with no intro or fade (app.html marks
+	// it before the page paints; Hero and LeadIn skip their intros). Cleared once the page has settled.
+	onMount(() => {
+		const t = setTimeout(() => delete document.documentElement.dataset.landed, 1000);
+		return () => clearTimeout(t);
+	});
 
 	onMount(() => {
 		loadView();
