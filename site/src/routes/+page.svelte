@@ -43,19 +43,44 @@
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		// Arriving at a specific spot (/#faq-auditing): show everything in place, so the jump lands exactly.
 		if (page.url.hash) return;
-		if (node.getBoundingClientRect().top < innerHeight) return;
-		node.classList.add('pending');
-		const io = new IntersectionObserver(
-			([entry]) => {
-				// Reveal on entering view, or if the page jumped past it (restored scroll, anchor).
-				if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
-				node.classList.remove('pending');
-				io.disconnect();
-			},
-			{ rootMargin: '0px 0px -8% 0px' }
-		);
-		io.observe(node);
-		return { destroy: () => io.disconnect() };
+		let io: IntersectionObserver | undefined;
+		let mo: MutationObserver | undefined;
+		// A section already on screen shows with the page; one starting at the floating navigator or below
+		// (on laptops, the course description's heading sits right behind it) waits and fades up as it comes
+		// into view, so the page arrives in order, top to bottom, and nothing moves behind the bar.
+		const decide = () => {
+			const navZone = 6 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+			if (node.getBoundingClientRect().top < innerHeight - navZone) return;
+			node.classList.add('pending');
+			io = new IntersectionObserver(
+				([entry]) => {
+					// Reveal on entering view, or if the page jumped past it (restored scroll, anchor).
+					if (!entry.isIntersecting && entry.boundingClientRect.top > 0) return;
+					node.classList.remove('pending');
+					io?.disconnect();
+				},
+				{ rootMargin: '0px 0px -8% 0px' }
+			);
+			io.observe(node);
+		};
+		// Decided once the hero has its final size: when its intro ends, or (no intro) a frame after mount.
+		const root = document.documentElement;
+		if (root.dataset.intro === 'playing') {
+			mo = new MutationObserver(() => {
+				if (root.dataset.intro === 'playing') return;
+				mo?.disconnect();
+				decide();
+			});
+			mo.observe(root, { attributes: true, attributeFilter: ['data-intro'] });
+		} else {
+			requestAnimationFrame(() => requestAnimationFrame(decide));
+		}
+		return {
+			destroy: () => {
+				io?.disconnect();
+				mo?.disconnect();
+			}
+		};
 	}
 </script>
 
@@ -72,8 +97,8 @@
 
 <main>
 	<section id="about" class="section" use:reveal>
-		<h2>Course description</h2>
-		<p class="lede">
+		<h2 class="col">Course description</h2>
+		<p class="lede col">
 			What is the internal structure of modern neural networks and how can we study it? This course
 			provides a broad and deep introduction to interpretability, the subfield of machine learning
 			concerned with understanding precisely how models process information and why they produce
@@ -107,15 +132,15 @@
 
 	{#if viewState.current === 'enrolled'}
 		<section id="logistics" class="section" use:reveal>
-			<h2>Logistics</h2>
-			<Logistics />
+			<h2 class="col">Logistics</h2>
+			<div class="col"><Logistics /></div>
 		</section>
 	{/if}
 
 	{#if viewState.current === 'enrolled'}
 		<section id="faq" class="section" use:reveal>
-			<h2>Frequently asked questions</h2>
-			<Faq />
+			<h2 class="col">Frequently asked questions</h2>
+			<div class="col"><Faq /></div>
 		</section>
 	{/if}
 </main>
@@ -123,9 +148,10 @@
 <SiteFooter />
 
 <style>
-	/* Hidden while the hero's intro plays; fades in with its "Details" cue. */
+	/* Hidden while the hero's intro plays; then it fades in once the hero's buttons are mostly in (they take
+	   0.7s, most of it in the first 0.3s), the next step down, as on the Anthropic page. */
 	main {
-		transition: opacity 700ms ease;
+		transition: opacity 600ms ease-out 300ms;
 	}
 
 	:global(html[data-intro='playing']) main {
@@ -154,7 +180,7 @@
 		scroll-margin-top: 1rem;
 	}
 
-	/* Centered, heading and text, as on Chris's canvas. */
+	/* Heading and text centered in the 700px column (Rhea's call, as on Chris's canvas). */
 	#about {
 		text-align: center;
 	}
@@ -164,7 +190,44 @@
 		text-box: trim-start cap alphabetic;
 	}
 
-	.section:global(.pending) {
+	/* The staff section sits narrower than the full-width schedule (Chris's canvas drew it inset): exactly
+	   as wide as the columns in use, centered on the page. Four columns (the photos span 830px, edge to
+	   edge: halfway between the 700px reading column and the 960px schedule), then three, then two as the window
+	   narrows (StaffGrid). The breakpoints are where each row, plus the page's side margins (2 x 1.5rem),
+	   stops fitting: four 57.4rem, three 42.4rem (9.5rem columns, 5.46rem gaps). */
+	#staff {
+		--col: var(--staff-col);
+		width: calc(4 * var(--staff-col) + 3 * var(--staff-gap));
+	}
+
+	@media (max-width: 57.4rem) {
+		#staff {
+			width: calc(3 * var(--staff-col) + 2 * var(--staff-gap));
+		}
+	}
+
+	@media (max-width: 42.4rem) {
+		#staff {
+			width: calc(2 * var(--staff-col) + var(--staff-gap));
+		}
+	}
+
+	/* Phones: two narrower columns (StaffGrid), or the full width on the very narrowest screens. */
+	@media (max-width: 30rem) {
+		#staff {
+			--col: 8.5rem;
+			width: min(2 * 8.5rem + 2rem, 100% - 2 * var(--gutter));
+		}
+	}
+
+	/* "Staff" and the email line start where the leftmost photo does (each photo is centered in its
+	   column). */
+	#staff > h2,
+	#staff > .contact {
+		padding-left: calc((var(--col) - var(--staff-photo)) / 2);
+	}
+
+		.section:global(.pending) {
 		opacity: 0;
 		transform: translateY(14px);
 	}
@@ -177,8 +240,18 @@
 		margin-bottom: 1.25rem;
 	}
 
+	/* The reading column (700px) for sections of running text: the description, Logistics and the FAQ,
+	   headings included, left-aligned inside it. The schedule and staff keep the full width, their
+	   headings on the same left edge as their content. */
+	.col {
+		max-width: var(--measure);
+		margin-left: auto;
+		margin-right: auto;
+	}
+
 	.contact {
-		margin: 0 0 1.5rem;
+		margin-top: 0;
+		margin-bottom: 1.5rem;
 	}
 
 	.contact a {
@@ -193,9 +266,10 @@
 	}
 
 	.lede {
-		max-width: var(--measure);
-		/* Centered in the column, as on Chris's canvas. */
-		margin: 0 auto;
+		/* Line breaks balanced, so the last line never ends on a lone word. */
+		text-wrap: pretty;
+		margin-top: 0;
+		margin-bottom: 0;
 		font-size: var(--prose-size);
 		line-height: var(--prose-leading);
 	}

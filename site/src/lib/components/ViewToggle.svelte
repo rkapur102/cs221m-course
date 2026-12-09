@@ -17,7 +17,6 @@
 		<BookOpen size={16} strokeWidth={1.75} aria-hidden="true" />
 		<span>Self-paced</span>
 	</button>
-	<span class="divider" aria-hidden="true"></span>
 	<button
 		type="button"
 		title="Course archive: the Spring 2026 offering"
@@ -33,19 +32,15 @@
 </div>
 
 <style>
-	/* A squared two-part switch, so it never reads as one of the (pill) buttons. */
+	/* A segmented switch, as on Chris's canvas: a light grey track with the chosen side raised as a white
+	   tab. A different shape and job from the outlined pill buttons, so the two never read alike. */
 	.toggle {
 		display: inline-flex;
 		align-items: stretch;
-		overflow: hidden;
-		border: 1px solid rgba(26, 26, 26, 0.25);
-		border-radius: 0.5rem;
-		background: rgba(255, 255, 255, 0.85);
-	}
-
-	.divider {
-		width: 1px;
-		background: rgba(26, 26, 26, 0.25);
+		gap: 2px;
+		padding: 4px;
+		border-radius: 14px;
+		background: #f3f3f4;
 	}
 
 	button {
@@ -53,22 +48,23 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.45rem;
-		height: 2.25rem;
-		padding: 0 0.85rem;
+		height: 2rem;
+		padding: 0 0.95rem;
 		font-family: var(--font-body);
-		font-size: 0.86rem;
+		font-size: 0.875rem; /* the interface size, as the navigator */
 		font-weight: 400;
 		white-space: nowrap;
 		line-height: 1;
 		border: 0;
-		border-radius: 0;
+		border-radius: 10px;
 		background: transparent;
 		/* Chris: the side that is not chosen is greyed out; the chosen side is red text on white. */
-		color: rgba(26, 26, 26, 0.45);
+		color: #8e8e93;
 		cursor: pointer;
 		transition:
 			color 150ms ease,
-			background-color 150ms ease;
+			background-color 150ms ease,
+			box-shadow 150ms ease;
 	}
 
 	button :global(svg) {
@@ -94,17 +90,22 @@
 		}
 	}
 
+	/* Hovering the other side darkens it (grey); red stays for the chosen side. */
 	button:hover {
-		color: var(--cardinal);
+		color: #5c5c61;
 	}
 
 	button.active {
 		color: var(--cardinal);
+		background: #fff;
+		box-shadow:
+			0 1px 3px rgba(0, 0, 0, 0.1),
+			0 0 0 1px rgba(0, 0, 0, 0.04);
 	}
 
 	button:focus-visible {
 		outline: 2px solid var(--cardinal);
-		outline-offset: -3px;
+		outline-offset: 1px;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@
 	import { extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, weeks, type ScheduleRow, type Tag } from '../course';
 	import { viewState } from '../view.svelte.ts';
 	import { href, linkHref } from '../paths';
+	import { proximity } from '../proximity';
 	import TagMark from './TagMark.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -31,11 +32,11 @@
 
 <div class="schedule">
 	<p class="legend">
-		<span class="key"><span aria-hidden="true"><TagMark tag="inside" /></span> Inside the model</span>
-		<span class="key"><span aria-hidden="true"><TagMark tag="outside" /></span> Outside the model</span>
+		<span class="key"><span class="key-mark" aria-hidden="true"><TagMark tag="inside" /></span> Inside the model</span>
+		<span class="key"><span class="key-mark" aria-hidden="true"><TagMark tag="outside" /></span> Outside the model</span>
 	</p>
 
-	<ol class="weeks" class:dated={shown.showDates}>
+	<ol class="weeks" class:dated={shown.showDates} use:proximity={'.weeks > li'}>
 		{#each weeks as week (week.n)}
 			<li>
 				<a class="row linked" href={href(`/week/${week.n}`)}>
@@ -76,7 +77,7 @@
 												class="tag"
 												aria-expanded={openReadings[row.date] ?? false}
 												onclick={() => (openReadings[row.date] = !openReadings[row.date])}
-												><span class="label">Supplemental readings:</span><ChevronDown class="chev" size="0.83rem" strokeWidth={2} aria-hidden="true" /></button
+												><span class="label">Supplemental readings</span><ChevronDown class="chev" size="0.83rem" strokeWidth={2} aria-hidden="true" /></button
 											>{/if}</span
 									>
 								</span>
@@ -116,15 +117,25 @@
 
 <style>
 
+	/* Set like the pill buttons and "CS 221M": ink, bold capitals in the label font. */
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 0.4rem 1.25rem;
+		align-items: center;
+		gap: 0.4rem 1.5rem;
 		margin: 0 0 1.25rem;
-		font-family: var(--font-body);
-		font-size: 0.85rem;
-		color: var(--muted);
+		font-family: var(--font-label);
+		font-weight: var(--label-bold);
+		text-transform: uppercase;
+		letter-spacing: var(--label-tracking);
+		font-size: 0.75rem;
+		color: var(--ink);
+	}
+
+	/* The marks at the size they have beside the lecture titles (they scale with the text around them). */
+	.key-mark {
+		display: inline-flex;
+		font-size: 1rem;
 	}
 
 	.key {
@@ -140,13 +151,14 @@
 		padding: 0;
 	}
 
-	.weeks {
+	/* Dividers only between weeks, none above the first or below the last (the site's rule: no line at
+	   an element's top or bottom edge). */
+	.weeks > li + li {
 		border-top: 1px solid rgba(26, 26, 26, 0.12);
 	}
 
 	.weeks > li {
-		border-bottom: 1px solid rgba(26, 26, 26, 0.12);
-		/* A jump to a week stops 1px early, so the divider above it (the previous week's bottom border) sits at the very top. */
+		/* A jump to a week stops 1px early, so the divider above it sits at the very top. */
 		scroll-margin-top: 1px;
 	}
 
@@ -154,8 +166,12 @@
 		display: grid;
 		grid-template-columns: 9.75rem 1fr 1.5rem;
 		gap: 0.5rem 1.25rem;
-		/* Padding scales with the row's width (a share of it, within bounds), the same on every screen. */
-		padding: clamp(1rem, 0.9rem + 0.4vw, 1.1rem) clamp(0.25rem, 1.2%, 0.75rem);
+		/* Fixed padding (room for the hover tint); one step smaller on phones (below). The row reaches out by
+		   its side padding, so its text lines up with the heading and the footer and only the tint spills into
+		   the margin. */
+		--row-pad: 0.75rem;
+		padding: 1rem var(--row-pad);
+		margin-inline: calc(-1 * var(--row-pad));
 		color: inherit;
 		text-decoration: none;
 	}
@@ -192,6 +208,8 @@
 		grid-template-columns: 1fr;
 		gap: 0 1rem;
 		align-items: baseline;
+		/* Lecture titles a step heavier than body text (Chris: "the lectures are a little light"). */
+		font-weight: 400;
 	}
 
 	.dated .items li {
@@ -215,7 +233,9 @@
 		align-items: baseline;
 	}
 
+	/* Heavier than the titles beside them (Chris: the lectures read too light). */
 	.num {
+		font-weight: 500;
 		font-family: var(--font-body);
 		font-size: 0.9rem;
 		color: var(--cardinal);
@@ -245,7 +265,7 @@
 
 	.items .readings li {
 		display: block;
-		margin: 0 0 0.2rem;
+		margin: 0 0 0.45rem;
 	}
 
 	.readings a {
@@ -283,6 +303,7 @@
 	@media (max-width: 640px) {
 		.row {
 			grid-template-columns: 1fr 1.25rem;
+			--row-pad: 0.5rem;
 		}
 
 		.week {
@@ -317,36 +338,42 @@
 		}
 	}
 
-	/* Small clickable chips beside a guest row ("Slides", "Supplemental readings:"). */
+	/* Small pills beside a guest row ("Slides", "Supplemental readings"): the pill buttons' shape, label
+	   font and hover (app.css .btn-secondary), a size smaller. */
 	.tag {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35em;
+		gap: 0.45em;
 		margin-left: 0.6rem;
-		padding: 0.3rem 0.5rem;
+		padding: 0.45rem 0.75rem;
 		/* Centered on the name's x-height, then lifted (top below) to its optical middle. */
 		vertical-align: middle;
 		position: relative;
 		/* x-height middle is a hair low for a mixed-case name; lift to its optical middle. */
 		top: -0.1em;
-		border: 1px solid rgba(140, 21, 21, 0.3);
-		border-radius: 0.35rem;
+		border: 1px solid rgba(26, 26, 26, 0.25);
+		border-radius: 999px;
 		background: transparent;
-		color: var(--cardinal);
-		font-family: var(--font-body);
-		font-size: 0.86rem;
-		font-weight: 300;
+		color: var(--ink);
+		font-family: var(--font-label);
+		font-size: 0.6875rem;
+		font-weight: var(--label-bold);
+		text-transform: uppercase;
+		letter-spacing: var(--label-tracking);
 		line-height: 1;
 		text-decoration: none;
 		white-space: nowrap;
 		cursor: pointer;
-		transition: background-color 150ms ease;
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease,
+			color 150ms ease;
 	}
 
 	.tag .label {
 		display: block;
-		/* The height it had as small capitals. */
-		line-height: 0.82rem;
+		/* Trimmed to the capitals, so the label sits mid-pill (as on the pill buttons). */
+		text-box: trim-both cap alphabetic;
 	}
 
 	.tag :global(svg) {
@@ -355,7 +382,9 @@
 
 	.tag:hover,
 	.tag:focus-visible {
-		background: rgba(196, 101, 45, 0.1);
+		color: var(--cardinal);
+		background: #fdf4ee;
+		border-color: var(--cardinal);
 	}
 
 	.tag:focus-visible {

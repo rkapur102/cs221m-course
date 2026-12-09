@@ -6,6 +6,7 @@
 	import { neighbors, readingOrder, type PageRef } from '../sequence';
 	import { contentsFor, pageOf } from '../contents';
 	import { href, sitePath } from '../paths';
+	import { proximity } from '../proximity';
 	import { viewState } from '../view.svelte.ts';
 	import { animate } from '../trajectory/animate';
 	import ArrowGlyph from './ArrowGlyph.svelte';
@@ -252,7 +253,7 @@
 					<DownGlyph />
 				</button>
 			{/if}
-			<div class="scroller" id="contents" role="navigation" aria-label="Contents" bind:this={card}>
+			<div class="scroller" id="contents" role="navigation" aria-label="Contents" bind:this={card} use:proximity={'.heading, .item, .parent'}>
 				{#each groups as g (g.heading)}
 					{#if g.href}
 						<a
@@ -309,19 +310,23 @@
 </div>
 
 <style>
-	/* On arrival at the site, hidden until the homepage intro or a lead-in's drawing ends; then it fades in with the page. */
+	/* On arrival at the homepage, hidden until its intro ends; then it rises in from below the screen. */
 	:global(html[data-entering]) .dock {
 		opacity: 0;
 		visibility: hidden;
+		transform: translateY(calc(100% + 1.25rem));
 	}
 	.dock {
-		transition: opacity 700ms ease;
+		/* Quick, as the reference's header (about a third of a second, most of it at the start). */
+		transition:
+			opacity 350ms ease-out,
+			transform 350ms cubic-bezier(0.33, 1, 0.68, 1);
 		/* Room for the contents at the interface size (14px) without wrapping most entries. */
 		--nav-w: min(20rem, calc(100vw - 2 * var(--gutter)));
 		--nav-h: 2.75rem;
 		/* One outline and one soft shadow for the bar, the desktop menu and the phone sheet, on every screen size. */
-		--nav-outline: 0 0 0 1px rgba(26, 26, 26, 0.14);
-		--nav-shadow: var(--nav-outline), 0 6px 22px rgba(26, 26, 26, 0.09);
+		--nav-outline: var(--chrome-outline);
+		--nav-shadow: var(--chrome-shadow);
 		position: fixed;
 		left: 0;
 		right: 0;
@@ -342,10 +347,15 @@
 		box-shadow: var(--nav-shadow);
 	}
 
-	/* The arrow cells ease from 3rem down to 2.75rem on small phones (so the longest page name still
+	/* The arrow cells: 3rem, one step down to 2.75rem on small phones (so the longest page name still
 	   fits); the arrows and the gap beside the page name stay in proportion. */
 	.dock {
-		--arrow-cell: clamp(2.75rem, 2rem + 3vw, 3rem);
+		--arrow-cell: 3rem;
+	}
+	@media (max-width: 26rem) {
+		.dock {
+			--arrow-cell: 2.75rem;
+		}
 	}
 	.arrow {
 		display: flex;
@@ -447,7 +457,8 @@
 		font-family: var(--font-body);
 		/* One size for all interface text (bar, contents, buttons), as on Notion's page. */
 		font-size: 0.875rem;
-		font-weight: 300;
+		/* Interface text matches the toggle and the bar: 14px at 400. */
+		font-weight: 400;
 		line-height: 1.25rem;
 		color: var(--cardinal);
 		text-decoration: none;
@@ -475,7 +486,7 @@
 		color: var(--ink);
 		text-decoration: none;
 		font-size: 0.875rem;
-		font-weight: 300;
+		font-weight: 400;
 		line-height: 1.25rem;
 	}
 	/* A section with parts: the same two columns as a lecture row. */
@@ -507,7 +518,7 @@
 	.parent {
 		font-family: var(--font-body);
 		font-size: 0.875rem;
-		font-weight: 300;
+		font-weight: 400;
 		white-space: nowrap;
 	}
 	.item:hover .text {
@@ -564,9 +575,7 @@
 		);
 	}
 	.sheet .item {
-		/* The same width compensation as the desktop menu (see .item), at the same line height. */
-		font-size: 0.884rem;
-		line-height: 1.235rem;
+		/* The phone sheet: the same 14px as everywhere, with more room between rows for fingers. */
 		padding: 0.3rem 0;
 	}
 </style>

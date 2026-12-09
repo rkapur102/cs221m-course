@@ -55,6 +55,10 @@
 	.lecture {
 		scroll-margin-top: 2rem;
 		padding: 1.5rem 0 1.1rem;
+	}
+
+	/* Dividers only between lectures, none above the first (each block is one child of the page's list). */
+	.lecture:not(:first-child) {
 		border-top: 1px solid rgba(26, 26, 26, 0.1);
 	}
 

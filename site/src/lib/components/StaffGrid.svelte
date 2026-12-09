@@ -93,10 +93,23 @@
 		/* Padding, not margin: a margin would collapse into the heading's. */
 		padding: 0.5rem 0 0;
 		display: grid;
-		/* At least two columns on the narrowest phones; the gaps, photos and role text scale smoothly. */
-		grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, calc(50% - 0.75rem)), 1fr));
-		gap: clamp(1.75rem, 1.5rem + 1vw, 2rem) clamp(0.75rem, 3vw, 1.25rem);
+		/* Fixed columns and gaps (app.css --staff-col, --staff-gap): as many as fit, at most four (the section
+		   is four wide), so it steps 4, 3, 2 as the window narrows; nothing stretches. Only on phones do the two
+		   columns share the width (below). */
+		grid-template-columns: repeat(auto-fill, var(--staff-col));
+		justify-content: start;
+		gap: 2rem var(--staff-gap);
 	}
+
+	/* Phones: two fixed, slightly narrower columns with a narrower gap, so two people fit side by side (on
+	   the very narrowest screens, under about 350px, they share what width there is). */
+	@media (max-width: 30rem) {
+		.staff {
+			grid-template-columns: repeat(2, min(8.5rem, (100% - 2rem) / 2));
+			column-gap: 2rem;
+		}
+	}
+
 
 	li {
 		display: flex;
@@ -106,8 +119,8 @@
 	}
 
 	.headshot {
-		width: clamp(6rem, 4.4rem + 6vw, 7rem);
-		height: clamp(6rem, 4.4rem + 6vw, 7rem);
+		width: var(--staff-photo);
+		height: var(--staff-photo);
 		border-radius: 50%;
 		object-fit: cover;
 		background: #f3efec;
@@ -172,8 +185,7 @@
 		margin-top: 0.2rem;
 		display: inline;
 		font-family: var(--font-body);
-		/* Eases to 0.74rem on the narrowest phones, so "Designer & Teaching" plus its badge still fits. */
-		font-size: clamp(0.74rem, 0.64rem + 0.5vw, 0.82rem);
+		font-size: 0.8125rem;
 		color: var(--muted);
 	}
 

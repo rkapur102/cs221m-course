@@ -67,16 +67,27 @@
 		/* A jump lands the question 1rem from the top, like the section headings: less this row's top padding
 		   and the room its line height leaves above the capitals (half the leading, plus Prompt's own room). */
 		scroll-margin-top: calc(1rem - 0.9rem - (var(--prose-leading) - 0.75) * 0.5em);
-		border-top: 1px solid rgba(26, 26, 26, 0.1);
 		padding: 0.9rem 0;
 	}
 
+	/* Dividers only between questions, none above the first or below the last. */
+	.faq details + details {
+		border-top: 1px solid rgba(26, 26, 26, 0.1);
+	}
+
+	.faq details:first-child {
+		padding-top: 0;
+		scroll-margin-top: calc(1rem - (var(--prose-leading) - 0.75) * 0.5em);
+	}
+
 	.faq details:last-child {
-		border-bottom: 1px solid rgba(26, 26, 26, 0.1);
+		padding-bottom: 0;
 	}
 
 	summary {
 		cursor: pointer;
+		/* The same size as the answers and the Logistics text, and the site's one bold weight. */
+		font-size: var(--prose-size);
 		font-weight: 500;
 		list-style: none;
 		position: relative;
@@ -92,7 +103,9 @@
 		content: '';
 		position: absolute;
 		left: 0.1rem;
-		top: 0.55em;
+		/* Centered on the first line's capitals (the questions start with one): the line's half-leading,
+		   then Prompt's ascent (1.09em) less half its cap height (0.35em), less half the triangle (0.32em). */
+		top: calc((1lh - 1.51em) / 2 + 0.42em);
 		border-style: solid;
 		border-width: 0.32em 0 0.32em 0.5em;
 		border-color: transparent transparent transparent var(--gf-orange);

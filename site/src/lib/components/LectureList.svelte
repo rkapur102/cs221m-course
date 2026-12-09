@@ -55,8 +55,11 @@
 		margin-right: 0.35em;
 	}
 
+	/* As in the homepage schedule: the label bold, the title a step heavier than body text (Chris: "the
+	   lectures are a little light"). */
 	.num {
 		color: var(--cardinal);
+		font-weight: 500;
 	}
 
 	.date {
@@ -67,5 +70,6 @@
 
 	.title {
 		color: var(--ink);
+		font-weight: 400;
 	}
 </style>
