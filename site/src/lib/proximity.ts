@@ -2,13 +2,18 @@
  * After Chris's cursor-proximity note for the week list (items near the cursor darken, to add contrast
  * where the list reads too light), in Rhea's simpler form: while a mouse or pen is over `node`, the one
  * item matching `items` nearest the pointer stays at full strength and every other item lightens to
- * `FLOOR`, no falloff, switching at once (no fade). When the pointer leaves, everything returns to full
- * strength. Touch never triggers it, so phones always show the list at full strength.
+ * `FLOOR`, no falloff, switching at once (no fade). Nearest is measured across and down, so of two
+ * items on one row (a section's label and its first part) the one under the pointer wins. `partner`
+ * names an item that stays at full strength with the chosen one (a part's section label). When the
+ * pointer leaves, everything returns to full strength. Touch never triggers it, so phones always show
+ * the list at full strength.
  */
 const FLOOR = 0.45;
 
-export function proximity(node: HTMLElement, items: string) {
-	let selector = items;
+export function proximity(node: HTMLElement, items: string | { items: string; partner?: (el: HTMLElement) => HTMLElement | null }) {
+	let selector = typeof items === 'string' ? items : items.items;
+	let partner = typeof items === 'string' ? undefined : items.partner;
+	let x = 0;
 	let y = 0;
 	let raf = 0;
 	let active = false;
@@ -24,18 +29,22 @@ export function proximity(node: HTMLElement, items: string) {
 		let bestD = Infinity;
 		for (const el of els) {
 			const box = el.getBoundingClientRect();
-			const d = Math.max(0, box.top - y, y - box.bottom);
+			const dy = Math.max(0, box.top - y, y - box.bottom);
+			const dx = Math.max(0, box.left - x, x - box.right);
+			const d = Math.hypot(dx, dy);
 			if (d < bestD) {
 				bestD = d;
 				best = el;
 			}
 		}
-		for (const el of els) el.style.opacity = el === best ? '' : String(FLOOR);
+		const pair = best && partner ? partner(best) : null;
+		for (const el of els) el.style.opacity = el === best || el === pair ? '' : String(FLOOR);
 	};
 
 	const move = (e: PointerEvent) => {
 		if (e.pointerType === 'touch') return;
 		active = true;
+		x = e.clientX;
 		y = e.clientY;
 		if (!raf) raf = requestAnimationFrame(update);
 	};
@@ -56,8 +65,9 @@ export function proximity(node: HTMLElement, items: string) {
 	window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 
 	return {
-		update(next: string) {
-			selector = next;
+		update(next: typeof items) {
+			selector = typeof next === 'string' ? next : next.items;
+			partner = typeof next === 'string' ? undefined : next.partner;
 		},
 		destroy() {
 			reset();

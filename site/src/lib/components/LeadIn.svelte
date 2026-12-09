@@ -8,6 +8,7 @@
 	import { href } from '../paths';
 	import { fitPlot, fitTurn, plotCeiling, storyPoints, tallestIn } from '../trajectory/scene';
 	import { screenHeight } from '../screen';
+	import weekClusters from '../trajectory/week-clusters.json';
 	import TopBar from './TopBar.svelte';
 	import Prose from './Prose.svelte';
 	import SiteFooter from './SiteFooter.svelte';
@@ -67,13 +68,20 @@
 	// n at n/6), drawn by the plot in its own frame so they move with it; hovering one turns it red, with a halo, and shows
 	// "Week n", clicking goes there. The current week is the path's own marker.
 	const currentWeek = $derived(Math.round(progress * (weeks.length + 1)));
-	// The closing page sits at the path's end.
-	const weekStops = $derived(
-		[
-			...weeks.map((_, k) => ({ week: k + 1, at: (k + 1) / (weeks.length + 1), label: `Week ${k + 1}`, to: `/week/${k + 1}` })),
-			{ week: weeks.length + 1, at: 1, label: 'Closing', to: '/closing' }
-		].filter((s) => s.week !== currentWeek)
-	);
+	// The closing page sits at the path's end; Start, the path's beginning, goes home, where the course starts.
+	type Stop = { week: number; at: number; label: string; to: string; quiet?: boolean };
+	const weekStops = $derived.by((): Stop[] => {
+		const n = weeks.length + 1;
+		const list: Stop[] = [{ week: 0, at: 0, label: 'Start', to: '/', quiet: true }];
+		// This week's own marker: hovering it lights this week's cluster (the marker draws itself).
+		if (currentWeek >= 1 && currentWeek <= weeks.length)
+			list.push({ week: currentWeek, at: currentWeek / n, label: `Week ${currentWeek}`, to: '', quiet: true });
+		weeks.forEach((_, k) => {
+			if (k + 1 !== currentWeek) list.push({ week: k + 1, at: (k + 1) / n, label: `Week ${k + 1}`, to: `/week/${k + 1}` });
+		});
+		if (currentWeek !== n) list.push({ week: n, at: 1, label: 'Closing', to: '/closing' });
+		return list;
+	});
 	/** The dots appear when the plot has drawn, with the essay, and then breathe (Trajectory pulseAt). */
 	let pulseAt = $state<number | undefined>(undefined);
 	$effect(() => {
@@ -86,6 +94,14 @@
 		}
 	});
 	let hoverStop = $state(-1);
+	/** Eric Bigelow's idea: hovering a week's dot (or this week's own marker) lights up that week's cluster of
+	 *  the cloud (site/scripts/week-clusters.py: the dots around its stretch of the path that share its most
+	 *  common story theme); at rest the whole cloud shows. */
+	const litDots = $derived(
+		hoverStop >= 0
+			? (weekClusters as Record<string, { theme: string; dots: number[] }>)[String(weekStops[hoverStop]?.week)]?.dots
+			: undefined
+	);
 	/** Where the dots sit on screen, as of the last frame (for hit-testing; not reactive). */
 	let stopPoints: { x: number; y: number; r: number }[] = [];
 	let downAt: { x: number; y: number } | null = null;
@@ -108,7 +124,7 @@
 		const still = downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) < 5;
 		onDragEnd(e);
 		downAt = null;
-		if (still && k >= 0) goto(href(weekStops[k].to));
+		if (still && k >= 0 && weekStops[k].to) goto(href(weekStops[k].to));
 	}
 
 	const fitted = $derived.by(() => {
@@ -245,7 +261,7 @@
 			onpointermove={onStageMove}
 			onpointerup={onStageUp}
 			onpointerleave={() => (hoverStop = -1)}
-			style:cursor={hoverStop >= 0 ? 'pointer' : undefined}
+			style:cursor={weekStops[hoverStop]?.to ? 'pointer' : undefined}
 			onpointercancel={onDragEnd}
 			onlostpointercapture={onDragEnd}
 		>
@@ -261,6 +277,7 @@
 				stops={weekStops}
 				{hoverStop}
 				{pulseAt}
+				lit={litDots}
 				onstops={(pts: { x: number; y: number; r: number }[]) => (stopPoints = pts)}
 				zoom={fitted.zoom}
 				shiftY={fitted.shift}
@@ -268,7 +285,7 @@
 		</div>
 		<!-- The week markers as links for keyboards and screen readers (the plot draws them for the eye). -->
 		<nav class="visually-hidden" aria-label="Weeks">
-			{#each weekStops as st (st.week)}<a href={href(st.to)}>{st.label}</a>{/each}
+			{#each weekStops.filter((st) => st.to) as st (st.week)}<a href={href(st.to)}>{st.week === 0 ? 'Home' : st.label}</a>{/each}
 		</nav>
 	</div>
 

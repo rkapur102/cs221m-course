@@ -7,6 +7,8 @@
 	import { contentsFor, pageOf } from '../contents';
 	import { href, sitePath } from '../paths';
 	import { proximity } from '../proximity';
+	/** A part of a section (Office hours under Logistics) keeps its section's label dark with it. */
+	const sectionOf = (el: HTMLElement) => (el.closest('.group')?.querySelector<HTMLElement>(':scope > .parent') ?? null);
 	import { viewState } from '../view.svelte.ts';
 	import { animate } from '../trajectory/animate';
 	import ArrowGlyph from './ArrowGlyph.svelte';
@@ -251,7 +253,7 @@
 					<DownGlyph />
 				</button>
 			{/if}
-			<div class="scroller" id="contents" role="navigation" aria-label="Contents" bind:this={card} use:proximity={'.heading, .item, .parent'}>
+			<div class="scroller" id="contents" role="navigation" aria-label="Contents" bind:this={card} use:proximity={{ items: '.heading, .item, .parent', partner: sectionOf }}>
 				{#each groups as g (g.heading)}
 					{#if g.href}
 						<a
@@ -319,8 +321,9 @@
 		transition:
 			opacity 350ms ease-out,
 			transform 350ms cubic-bezier(0.33, 1, 0.68, 1);
-		/* Room for the contents at the interface size (14px) without wrapping most entries. */
-		--nav-w: min(20rem, calc(100vw - 2 * var(--gutter)));
+		/* Wide enough that the longest lecture name fits on one line in the contents (in Geologica: 271px of
+		   text, plus the 'Lecture N' column, its gap and the menu's padding, about 404px). */
+		--nav-w: min(25.5rem, calc(100vw - 2 * var(--gutter)));
 		--nav-h: 2.75rem;
 		/* One outline and one soft shadow for the bar, the desktop menu and the phone sheet, on every screen size. */
 		--nav-outline: var(--chrome-outline);
@@ -400,7 +403,7 @@
 		color: var(--ink);
 		font-family: var(--font-body);
 		/* The interface size (bar, contents, buttons), at the buttons' weight. */
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 		font-size: 0.875rem;
 		line-height: 1;
 		cursor: pointer;
@@ -470,7 +473,7 @@
 		/* One size for all interface text (bar, contents, buttons), as on Notion's page. */
 		font-size: 0.875rem;
 		/* Interface text matches the toggle and the bar: 14px at 400. */
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 		line-height: 1.25rem;
 		color: var(--cardinal);
 		text-decoration: none;
@@ -483,10 +486,6 @@
 	a.heading.here {
 		font-weight: 500;
 	}
-	a.heading:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
 	ul {
 		list-style: none;
 		margin: 0;
@@ -498,7 +497,7 @@
 		color: var(--ink);
 		text-decoration: none;
 		font-size: 0.875rem;
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 		line-height: 1.25rem;
 	}
 	/* A section with parts: the same two columns as a lecture row. */
@@ -515,10 +514,6 @@
 		color: var(--ink);
 		text-decoration: none;
 	}
-	.parent:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
 	.parent[aria-current='location'] {
 		color: var(--cardinal);
 		font-weight: 500;
@@ -530,12 +525,8 @@
 	.parent {
 		font-family: var(--font-body);
 		font-size: 0.875rem;
-		font-weight: 400;
+		font-weight: var(--ui-weight);
 		white-space: nowrap;
-	}
-	.item:hover .text {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
 	}
 	.item[aria-current='location'] {
 		color: var(--cardinal);

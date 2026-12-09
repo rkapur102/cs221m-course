@@ -43,9 +43,15 @@
 		 * label, like Start. Their positions on
 		 * screen are reported to `onstops` after every frame, for hit-testing (no re-render).
 		 */
-		stops?: { at: number; label: string }[];
+		stops?: { at: number; label: string; quiet?: boolean }[];
 		hoverStop?: number;
 		onstops?: (points: { x: number; y: number; r: number }[]) => void;
+		/**
+		 * Cloud dots to light up (indices into the cloud): they grow and keep full strength while the rest of
+		 * the cloud fades back, keeping its colors (Eric Bigelow's idea: a week's cluster lights up). Changes at
+		 * once with it (no fade).
+		 */
+		lit?: number[];
 		/** When set (a performance.now() time), the stops appear from then (fading in over 0.7s, with the
 		 *  page's text), and their faint halos breathe slowly for as long as the page is open. Until then
 		 *  they are not drawn. */
@@ -90,6 +96,7 @@
 		hoverStop = -1,
 		onstops,
 		pulseAt,
+		lit,
 		showCloud = true,
 		showLabels = true,
 		gradients = pathGradients,
@@ -116,6 +123,8 @@
 	let idleYaw = $state(0);
 
 	const stories = $derived(storyIds.map((id) => storyPoints(id, simplify)));
+	/** The lit set: it changes at once with the hover, as the staff photos turn to color (no fade). */
+	const litSet = $derived(lit?.length ? new Set(lit) : null);
 	const frame = $derived(frameFor(showCloud, stories));
 
 	/** Per-story segment colors, computed once per story and gradient. */
@@ -254,19 +263,26 @@
 				ctx.stroke();
 			}
 
-			// 2. Cloud dots, batched by emotion.
+			// 2. Cloud dots, batched by emotion. With `lit`, the rest fade back as the lit ones come forward.
 			const r0 = 1.7;
-			for (const emo of EMOTIONS) {
-				ctx.fillStyle = cloudColors[emo];
-				ctx.beginPath();
-				for (let i = 0; i < cloudPoints.length; i++) {
-					if (cloud.emotion[i] !== emo) continue;
-					const q = proj(cloudPoints[i]);
-					const r = r0 * (1 + 0.12 * q.depth);
-					ctx.moveTo(q.x + r, q.y);
-					ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+			const focusIn = litSet ? 1 : 0;
+			const passes = litSet ? [false, true] : [null];
+			for (const pass of passes) {
+				const grow = pass ? 1 + 0.7 * focusIn : 1;
+				ctx.globalAlpha = cloudAlpha * (pass === false ? 1 - 0.6 * focusIn : 1);
+				for (const emo of EMOTIONS) {
+					ctx.fillStyle = cloudColors[emo];
+					ctx.beginPath();
+					for (let i = 0; i < cloudPoints.length; i++) {
+						if (cloud.emotion[i] !== emo) continue;
+						if (pass !== null && litSet!.has(i) !== pass) continue;
+						const q = proj(cloudPoints[i]);
+						const r = r0 * (1 + 0.12 * q.depth) * grow;
+						ctx.moveTo(q.x + r, q.y);
+						ctx.arc(q.x, q.y, r, 0, Math.PI * 2);
+					}
+					ctx.fill();
 				}
-				ctx.fill();
 			}
 			ctx.globalAlpha = 1;
 		}
@@ -348,10 +364,11 @@
 			const base = endRadius(line);
 			// The ambient pulse: once the plot has drawn (pulseAt), each stop's faint halo breathes slowly,
 			// for as long as the page is open (frames keep coming from the idle turn).
+			const still = prefersReducedMotion();
 			const since = Math.max(0, performance.now() - pulseAt);
-			const pulse = 0.5 - 0.5 * Math.cos((2 * Math.PI * since) / 3600);
-			// Fading in with the page's text.
-			const fadeIn = Math.min(1, since / 700);
+			const pulse = still ? 0 : 0.5 - 0.5 * Math.cos((2 * Math.PI * since) / 3600);
+			// Fading in with the page's text (at once with reduced motion, which draws no further frames).
+			const fadeIn = still ? 1 : Math.min(1, since / 700);
 			ctx.save();
 			ctx.globalAlpha = fadeIn;
 			const pts = stops.map((st, k) => {
@@ -359,15 +376,34 @@
 				const reached = st.at <= ts[0] + 1e-6;
 				const hovered = k === hoverStop;
 				const r = base;
-				// A faint halo around every stop, so it reads as something to click (the path's own dots have
-				// none), breathing slowly (pulse, above).
+				// A quiet stop sits on a point that already has its own marker and label (Start): only its hover
+				// halo is drawn, in the hover red.
+				if (st.quiet) {
+					if (hovered) {
+						ctx.beginPath();
+						ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
+						ctx.fillStyle = '#8c1515';
+						ctx.globalAlpha = fadeIn * 0.2;
+						ctx.fill();
+						ctx.globalAlpha = fadeIn;
+					}
+					return { x: p.x, y: p.y, r: base * 2.6 + 3 };
+				}
+				// A soft glow around every stop, so it reads as something to click (the path's own dots have
+				// none): the same soft, edgeless fill as the logo's hover, warm peach around weeks reached and a
+				// faded grey around weeks ahead, breathing slowly (pulse, above).
 				if (!hovered) {
+					const R = r * (3 + 0.6 * pulse);
+					const tint = reached ? '251, 214, 194' : '26, 26, 26';
+					const peak = (reached ? 0.55 : 0.1) + (reached ? 0.25 : 0.05) * pulse;
+					const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+					g.addColorStop(0, `rgba(${tint}, ${peak})`);
+					g.addColorStop(0.45, `rgba(${tint}, ${peak * 0.8})`);
+					g.addColorStop(1, `rgba(${tint}, 0)`);
 					ctx.beginPath();
-					ctx.arc(p.x, p.y, r * (2.1 + 0.5 * pulse), 0, Math.PI * 2);
-					ctx.fillStyle = reached ? colors[0][Math.min(colors[0].length - 1, p.j)] : '#1a1a1a';
-					ctx.globalAlpha = fadeIn * ((reached ? 0.1 : 0.05) + 0.07 * pulse);
+					ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
+					ctx.fillStyle = g;
 					ctx.fill();
-					ctx.globalAlpha = fadeIn;
 				}
 				// Hovered: red, with the progress marker's soft halo around it (same size).
 				if (hovered) {
@@ -393,15 +429,13 @@
 					ctx.lineWidth = 1.5;
 					ctx.stroke();
 				} else {
-					ctx.fillStyle = '#ffffff';
+					// A week ahead: a faded grey dot, no outline.
+					ctx.fillStyle = 'rgba(26, 26, 26, 0.32)';
 					ctx.fill();
-					ctx.strokeStyle = 'rgba(26, 26, 26, 0.3)';
-					ctx.lineWidth = 1.25;
-					ctx.stroke();
 				}
 				return { x: p.x, y: p.y, r: base * 2.6 + 3 };
 			});
-			if (hoverStop >= 0 && hoverStop < stops.length && m >= 60) {
+			if (hoverStop >= 0 && hoverStop < stops.length && !stops[hoverStop].quiet && m >= 60) {
 				const p = pts[hoverStop];
 				ctx.font = labelFont(labelSize(m));
 				const text = stops[hoverStop].label;
@@ -469,7 +503,7 @@
 
 	// Redraw whenever an input changes.
 	$effect(() => {
-		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, stops, hoverStop, pulseAt, cloudColors, colors, frame, size.w, size.h, zoom, shiftY, centerDrawn, fitCircle];
+		void [draw, draws, lineScale, yaw, pitch, idleYaw, showCloud, showLabels, ghost, marker, stops, hoverStop, pulseAt, litSet, cloudColors, colors, frame, size.w, size.h, zoom, shiftY, centerDrawn, fitCircle];
 		render();
 	});
 

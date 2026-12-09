@@ -3,13 +3,12 @@
 	import TopBar from '#lib/components/TopBar.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import PillLink from '#lib/components/PillLink.svelte';
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import { courseStoryId } from '../lib/course';
 	import { href } from '../lib/paths';
 
 	// Every error the site can show (a page that does not exist, or one that failed to load), set like the
-	// site's other pages: the top bar, a small capitals label, a Forum title, a line of body text, and the
-	// pill buttons to get back on track.
+	// site's other pages: the top bar, a small capitals label, a Forum title, a line of body text, and one
+	// pill back to the homepage, where the course starts.
 	const missing = $derived(page.status === 404);
 	const title = $derived(missing ? 'Page not found' : 'Something went wrong');
 	const line = $derived(
@@ -33,21 +32,25 @@
 	</header>
 
 	<p class="cta">
-		<PillLink variant="secondary" href={href('/')} iconStart={ArrowLeft} icon={null}>Home</PillLink>
-		<PillLink href={href('/#schedule')}>Schedule</PillLink>
+		<PillLink href={href('/')}>Home</PillLink>
 	</p>
 </main>
 
 <SiteFooter />
 
 <style>
+	/* The page fills the screen: the title at the top, as on every subpage, and the buttons at the bottom,
+	   the same fixed distance above the footer as every page's content ends (5rem, +layout). */
 	main {
 		padding: var(--page-top) 0 0;
+		flex: 1 0 auto;
+		display: flex;
+		flex-direction: column;
 	}
 
 	header {
 		width: min(var(--measure), 100% - 2 * var(--gutter));
-		margin: 0 auto;
+		margin: 0 auto 2.5rem;
 		text-align: center;
 	}
 
@@ -72,7 +75,7 @@
 
 	.cta {
 		width: min(var(--content), 100% - 2 * var(--gutter));
-		margin: 2.5rem auto 0;
+		margin: auto auto 0;
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
