@@ -250,7 +250,7 @@
 					onpointerup={dragEnd}
 					onpointercancel={dragEnd}
 				>
-					<DownGlyph />
+					<span class="handle-mark"><DownGlyph /></span>
 				</button>
 			{/if}
 			<div class="scroller" id="contents" role="navigation" aria-label="Contents" bind:this={card} use:proximity={{ items: '.heading, .item, .parent', partner: sectionOf }}>
@@ -311,6 +311,10 @@
 
 <style>
 	/* On arrival at the homepage, hidden until its intro ends; then it rises in from below the screen. */
+	/* Landing mid-page on a reload: already in place, no entrance. */
+	:global(html[data-landed]) .dock {
+		transition: none;
+	}
 	:global(html[data-entering]) .dock {
 		opacity: 0;
 		visibility: hidden;
@@ -358,6 +362,17 @@
 			--arrow-cell: 2.75rem;
 		}
 	}
+	/* Phones: back to the 320px bar (the contents open as a full-width sheet there, so the bar needn't fit
+	   the longest lecture name), a little taller so it doesn't read thin. */
+	@media (max-width: 640px) {
+		.dock {
+			--nav-w: min(20rem, calc(100vw - 2 * var(--gutter)));
+			--nav-h: 3rem;
+			/* Raised so the whole shadow (it reaches 36px below the bar) ends above the screen's bottom edge:
+			   iOS Safari 26 paints nothing fixed below its floating toolbar's line, which cut the shadow off. */
+			bottom: max(2.5rem, env(safe-area-inset-bottom));
+		}
+	}
 	.arrow {
 		display: flex;
 		align-items: center;
@@ -383,7 +398,14 @@
 	.arrow :global(.arrow-glyph) {
 		width: calc(var(--arrow-cell) * 0.583);
 	}
-	.arrow:hover::before {
+	/* Hover only where there is a mouse: a phone keeps :hover after a tap, which left the fill stuck on.
+	   A tap shows it only while the finger is down. */
+	@media (hover: hover) {
+		.arrow:hover::before {
+			opacity: 1;
+		}
+	}
+	.arrow:active::before {
 		opacity: 1;
 	}
 	.arrow.off {
@@ -418,8 +440,10 @@
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
-	.current:hover {
-		color: var(--cardinal);
+	@media (hover: hover) {
+		.current:hover {
+			color: var(--cardinal);
+		}
 	}
 
 	.arrow:focus-visible,
@@ -562,6 +586,32 @@
 	}
 	.handle :global(.down-glyph) {
 		height: 1.9rem;
+	}
+	/* The handle's arrow gets the same soft highlight as the bar's arrows and the home logo. */
+	.handle-mark {
+		display: flex;
+		position: relative;
+		isolation: isolate;
+		padding: 0 0.6rem;
+		border-radius: 999px;
+	}
+	.handle-mark::before {
+		content: '';
+		position: absolute;
+		inset: -0.3rem;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--soft-fill);
+		opacity: 0;
+		transition: opacity 150ms ease;
+	}
+	@media (hover: hover) {
+		.handle:hover .handle-mark::before {
+			opacity: 1;
+		}
+	}
+	.handle:active .handle-mark::before {
+		opacity: 1;
 	}
 	.sheet .scroller {
 		max-height: min(72dvh, 34rem);

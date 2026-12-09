@@ -12,6 +12,10 @@
 
 <style>
 	/* On arrival at the homepage, hidden until its intro ends; then it drops in from above the screen. */
+	/* Landing mid-page on a reload: already in place, no entrance. */
+	:global(html[data-landed]) .topbar {
+		transition: none;
+	}
 	:global(html[data-entering]) .topbar {
 		opacity: 0;
 		visibility: hidden;

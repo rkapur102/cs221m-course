@@ -220,7 +220,9 @@
 
 	// Runs on first load and after every navigation, including week to week where the
 	// component instance is reused.
-	afterNavigate(({ type }) => play(type === 'popstate'));
+	// A reload that lands partway down the page (the browser keeps the reader's place) shows it at once too,
+	// as Back does: the reader is past the plot, and the hidden essay would leave the screen blank.
+	afterNavigate(({ type }) => play(type === 'popstate' || window.scrollY > 0));
 
 	onMount(() => {
 		const onKey = (e: KeyboardEvent) => {

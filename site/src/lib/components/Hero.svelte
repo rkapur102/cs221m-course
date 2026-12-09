@@ -152,10 +152,19 @@
 			hash: location.hash,
 			reduced: prefersReducedMotion()
 		});
-		if (play) {
+		// A reload that lands partway down the page (SvelteKit restores the reader's place before this runs)
+		// skips the intro and shows the page at once, with no fade, as most sites do: playing it would hold
+		// a blank screen where the reader left off.
+		const midPage = window.scrollY > 0;
+		if (play && !midPage) {
 			started = true;
 			intro.start();
 		} else {
+			if (midPage) {
+				const root = document.documentElement;
+				root.dataset.landed = '';
+				requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.landed));
+			}
 			intro.skip();
 		}
 	});

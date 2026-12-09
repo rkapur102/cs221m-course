@@ -152,6 +152,11 @@
 			--gap: 2rem;
 			grid-template-columns: repeat(2, min(var(--col), (100% - var(--gap)) / 2));
 		}
+		/* The sides are cut off by the screen's edge here, so the lines reach further up and down instead
+		   (most of a cell), fading toward the heading above and the contact line below. */
+		.staff::before {
+			--ext-y: calc(0.8 * var(--py));
+		}
 	}
 
 
@@ -174,17 +179,15 @@
 		background: #f3efec;
 		box-shadow: 0 0 0 1px rgba(26, 26, 26, 0.06);
 		/* Greyscale at rest, color on hover, switching at once with the ring (Chris: a lightweight effect).
-		   Screens without hover (phones) always show color. */
+		   Phones, which cannot hover, stay greyscale. */
 		filter: grayscale(1);
 	}
 
-	li:has(a:hover) .headshot,
 	li:has(a:focus-visible) .headshot {
 		filter: none;
 	}
-
-	@media (hover: none) {
-		.headshot {
+	@media (hover: hover) {
+		li:has(a:hover) .headshot {
 			filter: none;
 		}
 	}
@@ -220,7 +223,6 @@
 		outline: 1px solid transparent;
 		outline-offset: 3px;
 	}
-	li:has(a:hover) .name a,
 	li:has(a:focus-visible) .name a {
 		color: var(--cardinal);
 		text-decoration: underline;
@@ -229,13 +231,27 @@
 		text-decoration-thickness: 1px;
 		text-underline-offset: var(--link-offset);
 	}
-	li:has(a:hover) .name :global(.link-icon),
 	li:has(a:focus-visible) .name :global(.link-icon) {
 		opacity: 0.85;
 	}
-	li:has(a:hover) .headshot,
 	li:has(a:focus-visible) .headshot {
 		outline-color: var(--link-underline);
+	}
+	/* The same on hover, only with a mouse (a phone would keep it lit after a tap). */
+	@media (hover: hover) {
+		li:has(a:hover) .name a {
+			color: var(--cardinal);
+			text-decoration: underline;
+			text-decoration-color: var(--link-underline);
+			text-decoration-thickness: 1px;
+			text-underline-offset: var(--link-offset);
+		}
+		li:has(a:hover) .name :global(.link-icon) {
+			opacity: 0.85;
+		}
+		li:has(a:hover) .headshot {
+			outline-color: var(--link-underline);
+		}
 	}
 	.name a:focus-visible {
 		outline: 2px solid var(--cardinal);

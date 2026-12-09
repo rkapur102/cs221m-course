@@ -65,10 +65,10 @@
 
 	h2 {
 		margin: 0 0 0.8rem;
-		/* Lecture heading: 1.7rem on wide screens, along the shared sub-heading scale (app.css). */
-		/* Sub-heading: --wide rem on wide screens, along the shared heading curve (app.css), stopping at 75% of it. */
+		/* Lecture heading: 1.7rem on wide screens, along the shared heading curve (app.css), stopping at 1.5rem
+		   on phones (a long title wraps there instead of shrinking further). */
 		--wide: 1.7;
-		font-size: max(calc(var(--wide) * 0.75rem), calc(var(--heading-curve) * var(--wide) / 3.9));
+		font-size: max(1.5rem, calc(var(--heading-curve) * var(--wide) / 3.9));
 	}
 
 	/* Keeps the mark on the same line as the last word. */

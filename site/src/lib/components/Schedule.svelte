@@ -180,9 +180,14 @@
 		transition: background-color 160ms ease;
 	}
 
-	.linked:hover,
 	.linked:focus-visible {
 		background: rgba(196, 101, 45, 0.06);
+	}
+	/* Hover only with a mouse (a phone keeps :hover after a tap). */
+	@media (hover: hover) {
+		.linked:hover {
+			background: rgba(196, 101, 45, 0.06);
+		}
 	}
 
 	.linked:focus-visible {
@@ -213,8 +218,9 @@
 		font-weight: var(--ui-weight);
 	}
 
+	/* Archive view: the dates' column, with clear room between the longest date and the title. */
 	.dated .items li {
-		grid-template-columns: 7.5rem 1fr;
+		grid-template-columns: 8.25rem 1fr;
 	}
 
 	/* Dates and the cardinal labels: the same light Geologica as the rest of the row, a step smaller than the

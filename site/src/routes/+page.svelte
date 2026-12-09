@@ -156,6 +156,11 @@
 		overflow-x: clip;
 	}
 
+	/* Landing mid-page on a reload (Hero): no intro, so the page is simply there. */
+	:global(html[data-landed]) main {
+		transition: none;
+	}
+
 	:global(html[data-intro='playing']) main {
 		opacity: 0;
 		/* Hidden at once when an intro starts (arriving from another page); only the way back in fades. */

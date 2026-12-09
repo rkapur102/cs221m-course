@@ -100,7 +100,13 @@
 		transition: opacity 150ms ease;
 	}
 
-	.logo:hover::before {
+	/* Hover only with a mouse (a phone keeps :hover after a tap); a tap shows it while the finger is down. */
+	@media (hover: hover) {
+		.logo:hover::before {
+			opacity: 1;
+		}
+	}
+	.logo:active::before {
 		opacity: 1;
 	}
 
