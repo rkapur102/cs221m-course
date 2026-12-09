@@ -182,6 +182,21 @@
 			const im = labelImage(text, ctx.font, fill, halo, haloColor, dpr);
 			ctx.drawImage(im.canvas, x - im.pad, y - im.h / 2, im.w, im.h);
 		};
+		// A soft, edgeless glow (as the logo's hover fill): the color at the center, fading to nothing at
+		// radius R. Every marker's halo uses it.
+		const glow = (x: number, y: number, R: number, color: string, peak: number) => {
+			const h = color.replace('#', '');
+			const rgb = h.length === 3 ? [...h].map((c) => parseInt(c + c, 16)) : [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16));
+			const c = rgb.join(', ');
+			const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+			g.addColorStop(0, `rgba(${c}, ${peak})`);
+			g.addColorStop(0.45, `rgba(${c}, ${peak * 0.8})`);
+			g.addColorStop(1, `rgba(${c}, 0)`);
+			ctx.beginPath();
+			ctx.arc(x, y, R, 0, Math.PI * 2);
+			ctx.fillStyle = g;
+			ctx.fill();
+		};
 		const pw = Math.round(w * dpr);
 		const ph = Math.round(h * dpr);
 		if (canvas.width !== pw || canvas.height !== ph) {
@@ -360,13 +375,13 @@
 				const u = x - j;
 				return { x: q[j].x + (q[j + 1].x - q[j].x) * u, y: q[j].y + (q[j + 1].y - q[j].y) * u, j };
 			};
-			// The same size as the Start and End dots.
-			const base = endRadius(line);
+			// One size for every marker on these plots: the current week's, Start, and each stop.
+			const base = Math.max(3.5, line * 1.5);
 			// The ambient pulse: once the plot has drawn (pulseAt), each stop's faint halo breathes slowly,
 			// for as long as the page is open (frames keep coming from the idle turn).
 			const still = prefersReducedMotion();
 			const since = Math.max(0, performance.now() - pulseAt);
-			const pulse = still ? 0 : 0.5 - 0.5 * Math.cos((2 * Math.PI * since) / 3600);
+			const pulse = still ? 0 : 0.5 - 0.5 * Math.cos((2 * Math.PI * since) / 2200);
 			// Fading in with the page's text (at once with reduced motion, which draws no further frames).
 			const fadeIn = still ? 1 : Math.min(1, since / 700);
 			ctx.save();
@@ -376,43 +391,20 @@
 				const reached = st.at <= ts[0] + 1e-6;
 				const hovered = k === hoverStop;
 				const r = base;
-				// A quiet stop sits on a point that already has its own marker and label (Start): only its hover
-				// halo is drawn, in the hover red.
+				// A quiet stop sits on a point that draws its own marker (Start, and this week's marker); Start
+				// takes the hover look in its own drawing (below).
 				if (st.quiet) {
-					if (hovered) {
-						ctx.beginPath();
-						ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
-						ctx.fillStyle = '#8c1515';
-						ctx.globalAlpha = fadeIn * 0.2;
-						ctx.fill();
-						ctx.globalAlpha = fadeIn;
-					}
 					return { x: p.x, y: p.y, r: base * 2.6 + 3 };
 				}
-				// A soft glow around every stop, so it reads as something to click (the path's own dots have
-				// none): the same soft, edgeless fill as the logo's hover, warm peach around weeks reached and a
-				// faded grey around weeks ahead, breathing slowly (pulse, above).
+				// One look for every clickable dot: a faint grey glow (the logo hover's soft, edgeless fill),
+				// breathing slowly (pulse, above). Weeks passed are solid black like Start, weeks ahead light grey;
+				// hovered, any of them turns red with a red glow, as the current week's marker is.
 				if (!hovered) {
-					const R = r * (3 + 0.6 * pulse);
-					const tint = reached ? '251, 214, 194' : '26, 26, 26';
-					const peak = (reached ? 0.55 : 0.1) + (reached ? 0.25 : 0.05) * pulse;
-					const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
-					g.addColorStop(0, `rgba(${tint}, ${peak})`);
-					g.addColorStop(0.45, `rgba(${tint}, ${peak * 0.8})`);
-					g.addColorStop(1, `rgba(${tint}, 0)`);
-					ctx.beginPath();
-					ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
-					ctx.fillStyle = g;
-					ctx.fill();
+					glow(p.x, p.y, r * (3 + 1.4 * pulse), '#1a1a1a', 0.1 + 0.14 * pulse);
 				}
 				// Hovered: red, with the progress marker's soft halo around it (same size).
 				if (hovered) {
-					ctx.beginPath();
-					ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
-					ctx.fillStyle = '#8c1515';
-					ctx.globalAlpha = fadeIn * 0.2;
-					ctx.fill();
-					ctx.globalAlpha = fadeIn;
+					glow(p.x, p.y, r * 3, '#8c1515', 0.3);
 				}
 				ctx.beginPath();
 				ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
@@ -423,14 +415,14 @@
 					ctx.lineWidth = 1.5;
 					ctx.stroke();
 				} else if (reached) {
-					ctx.fillStyle = colors[0][Math.min(colors[0].length - 1, p.j)];
+					ctx.fillStyle = '#1a1a1a';
 					ctx.fill();
 					ctx.strokeStyle = '#ffffff';
 					ctx.lineWidth = 1.5;
 					ctx.stroke();
 				} else {
 					// A week ahead: a faded grey dot, no outline.
-					ctx.fillStyle = 'rgba(26, 26, 26, 0.32)';
+					ctx.fillStyle = 'rgba(26, 26, 26, 0.26)';
 					ctx.fill();
 				}
 				return { x: p.x, y: p.y, r: base * 2.6 + 3 };
@@ -454,29 +446,31 @@
 		const font = labelSize(m);
 		ctx.font = labelFont(font);
 		ctx.textBaseline = 'middle';
-		const mark = (p: { x: number; y: number }, fill: string, text: string) => {
+		// With week stops (the week pages) every marker shares one size; Start, hovered, takes the stops' hover
+		// look (red with a red glow), its label staying ink.
+		const markR = stops?.length ? Math.max(3.5, line * 1.5) : endR;
+		const startStop = stops?.findIndex((st) => st.quiet && st.at === 0) ?? -1;
+		const startHovered = pulseAt !== undefined && startStop >= 0 && hoverStop === startStop;
+		const mark = (p: { x: number; y: number }, fill: string, text: string, labelFill = fill) => {
+			if (fill === '#8c1515' && labelFill !== fill) glow(p.x, p.y, markR * 3, fill, 0.3);
 			ctx.beginPath();
-			ctx.arc(p.x, p.y, endR, 0, Math.PI * 2);
+			ctx.arc(p.x, p.y, markR, 0, Math.PI * 2);
 			ctx.fillStyle = fill;
 			ctx.fill();
 			ctx.strokeStyle = '#ffffff';
 			ctx.lineWidth = 1.5;
 			ctx.stroke();
 			if (showLabels) {
-				label(text, p.x + endR + 4, p.y, fill, 3, 'rgba(255, 255, 255, 0.85)');
+				label(text, p.x + markR + 4, p.y, labelFill, 3, 'rgba(255, 255, 255, 0.85)');
 			}
 		};
 		// Progress marker: soft halo, solid dot, and a label that flips or slides to stay inside the canvas.
 		const tip = (p: { x: number; y: number }, mk: { label: string; color?: string; ring?: string }) => {
 			const fill = mk.color ?? '#8c1515';
 			const r = Math.max(3.5, line * 1.5);
+			glow(p.x, p.y, r * 3, fill, mk.ring ? 0.45 : 0.3);
 			ctx.beginPath();
-			ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
 			ctx.fillStyle = fill;
-			ctx.globalAlpha = mk.ring ? 0.3 : 0.2;
-			ctx.fill();
-			ctx.globalAlpha = 1;
-			ctx.beginPath();
 			ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
 			ctx.fill();
 			ctx.strokeStyle = mk.ring ?? '#ffffff';
@@ -495,7 +489,8 @@
 		};
 		visible.forEach((q, s) => {
 			if (q.length === 0) return;
-			mark(q[0], '#1a1a1a', 'Start');
+			if (s === 0 && startHovered) mark(q[0], '#8c1515', 'Start', '#1a1a1a');
+			else mark(q[0], '#1a1a1a', 'Start');
 			if (marker) tip(q[q.length - 1], marker);
 			else if (ts[s] >= 1) mark(q[q.length - 1], '#8c1515', 'End');
 		});
