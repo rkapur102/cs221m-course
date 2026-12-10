@@ -12,6 +12,9 @@
 	import { viewState } from '../view.svelte.ts';
 	import { animate } from '../trajectory/animate';
 	import ArrowGlyph from './ArrowGlyph.svelte';
+	import Trajectory from '../trajectory/Trajectory.svelte';
+	import { pathGradients } from '../trajectory/palette';
+	import { courseStoryId } from '../course';
 	import DownGlyph from './DownGlyph.svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from '../trajectory/animate';
@@ -237,7 +240,25 @@
 				onmouseenter={() => trace('next')}
 				onfocus={() => trace('next')}
 			>
-				<ArrowGlyph side="next" draw={nextDraw} />
+				{#if nav.next.href === '/'}
+					<!-- The course ends back home (Extras): the site's logo mark, drawn like the top bar's
+					     (its trajectory), at the arrow's size, redrawing on hover as the arrows do. -->
+					<span class="home-mark">
+						<Trajectory
+							storyIds={[courseStoryId]}
+							draw={nextDraw}
+							centerDrawn
+							fitCircle={0.36}
+							simplify={3}
+							showCloud={false}
+							showLabels={false}
+							gradients={[pathGradients[0]]}
+							lineScale={1.1}
+						/>
+					</span>
+				{:else}
+					<ArrowGlyph side="next" draw={nextDraw} />
+				{/if}
 			</a>
 		{:else}
 			<span class="arrow off" aria-hidden="true"><ArrowGlyph side="next" /></span>
@@ -430,6 +451,14 @@
 	.arrow:global(.tapped)::before {
 		opacity: 1;
 	}
+	/* The top bar's logo scaled down (same fit, 0.36 of its box, so the drawn mark spans at most 0.72 of
+	   it): the mark is at most as wide as the arrows (0.583 of the cell). */
+	.home-mark {
+		display: block;
+		width: calc(var(--arrow-cell) * 0.583 / 0.72);
+		aspect-ratio: 1;
+		flex: none;
+	}
 	.arrow.off {
 		opacity: 0.2;
 	}
@@ -518,7 +547,7 @@
 		font-family: var(--font-body);
 		/* One size for all interface text (bar, contents, buttons), as on Notion's page. */
 		font-size: 0.875rem;
-		/* Interface text matches the toggle and the bar: 14px at 400. */
+		/* Interface text matches the bar: 14px at 400. */
 		font-weight: var(--ui-weight);
 		line-height: 1.25rem;
 		color: var(--cardinal);

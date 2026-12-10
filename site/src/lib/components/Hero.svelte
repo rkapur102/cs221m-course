@@ -543,7 +543,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		/* Always clear the view toggle in the top-right corner (top 1.25rem + 2.25rem tall) with room to spare. */
+		/* Always clear the top bar (top 1.25rem + the 4rem logo) with room to spare. */
 		/* A little closer to the top bar than a subpage title ("Week 5") sits. */
 		padding: calc(var(--page-top) - 0.75rem) 1rem 0;
 		overflow: hidden;

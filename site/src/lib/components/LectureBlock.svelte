@@ -1,5 +1,4 @@
 <script lang="ts">
-	import TagMark from './TagMark.svelte';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Presentation from '@lucide/svelte/icons/presentation';
@@ -13,7 +12,7 @@
 <!-- Anchor for the navigator's contents menu (extras notebooks have no lecture number). -->
 <section class="lecture" id={lecture.label ? undefined : `lecture-${lecture.num}`}>
 	<h2>
-		{headText.slice(0, headText.lastIndexOf(' ') + 1)}<span class="tail">{headText.slice(headText.lastIndexOf(' ') + 1)}{#if lecture.tag}&nbsp;{/if}<TagMark tag={lecture.tag} /></span>
+		{headText}
 	</h2>
 
 	<div class="buttons">
@@ -65,11 +64,6 @@
 		   on phones (a long title wraps there instead of shrinking further). */
 		--wide: 1.7;
 		font-size: max(1.5rem, calc(var(--heading-curve) * var(--wide) / 3.9));
-	}
-
-	/* Keeps the mark on the same line as the last word. */
-	.tail {
-		white-space: nowrap;
 	}
 
 	.buttons {

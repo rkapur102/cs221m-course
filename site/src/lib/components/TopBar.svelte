@@ -1,13 +1,11 @@
 <script lang="ts">
 	import TrajectoryLogo from './TrajectoryLogo.svelte';
-	import ViewToggle from './ViewToggle.svelte';
 
 	let { storyId }: { storyId: string } = $props();
 </script>
 
 <nav class="topbar" aria-label="Site">
 	<TrajectoryLogo {storyId} />
-	<ViewToggle />
 </nav>
 
 <style>
@@ -37,7 +35,7 @@
 		justify-content: space-between;
 		padding: 1.25rem var(--gutter);
 	}
-	/* Phones: less above the logo and toggle (the status bar already sits above them). */
+	/* Phones: less above the logo (the status bar already sits above them). */
 	@media (max-width: 640px) {
 		.topbar {
 			padding-top: 0.75rem;

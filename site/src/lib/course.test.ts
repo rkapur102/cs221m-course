@@ -12,9 +12,7 @@ describe('course', () => {
 	it('groups lectures by week', () => {
 		expect(weeks.map((w) => w.lectures.map((l) => l.num))).toEqual([[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]);
 	});
-	it('tags', () => {
-		expect(weeks.flatMap((w) => w.lectures).filter((l) => l.tag === 'outside').map((l) => l.num)).toEqual([3]);
-		expect(extras[0].tag).toBe('inside');
+	it('labels', () => {
 		expect(lectureLabel(extras[0])).toBe('Notebook');
 		expect(lectureLabel(weeks[0].lectures[0])).toBe('Lecture 1');
 	});

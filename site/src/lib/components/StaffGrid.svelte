@@ -54,6 +54,7 @@
 
 <ul class="staff">
 	{#each staff as m (m.name)}
+		{@const [first, ...more] = m.role.split('\n')}
 		<li>
 			{#snippet photo()}
 				<img
@@ -79,7 +80,7 @@
 					>{:else}{m.name}{/if}</span
 			>
 			<span class="role">
-				<img class="badge" src={badges[m.org]} alt={m.org} width="14" height="14" />{#each m.role.split('\n') as line, i}{#if i > 0}<br />{/if}<span class="line">{line}</span>{/each}
+				<img class="badge" src={badges[m.org]} alt={m.org} width="14" height="14" /><span class="line">{first}</span>{#if more.length}<span class="more">{#each more as line}<span class="line">{line}</span>{/each}</span>{/if}
 			</span>
 		</li>
 	{/each}
@@ -99,8 +100,8 @@
 		   columns share the width (below). */
 		--col: var(--staff-col);
 		--gap: var(--staff-gap);
-		/* Every row the same height, so the grid behind (below) falls evenly between the rows. */
-		/* Photo, name and a two-line role (12.4rem), with the same space above and below. */
+		/* Every row the same height, so the grid behind (below) falls evenly between the rows. Tall enough
+		   for photo, name and a two-line role (12.4rem) with room to spare; entries are centered in it (li). */
 		--cell-pad: 0.85rem;
 		--row: calc(12.4rem + 2 * var(--cell-pad));
 		--row-gap: 0.85rem;
@@ -160,18 +161,28 @@
 	}
 
 
-	/* Every photo at the same height in its row, a fixed space below the cell's top line; the rows are tall
-	   enough that the longest entry (a two-line role) ends the same space above the line below. */
+	/* Each person centered in their cell, up and down as well as across (Chris): a one-line entry (photo,
+	   name, role) has equal space above and below. The offset is worked out from the entry's own sizes,
+	   the same for every cell, so all photos in a row stay level; a role's second line (Rhea's) or a name
+	   that wraps on the narrowest phones runs on below. */
 	li {
+		--name-gap: 1.25rem;
+		--name-size: 0.98rem;
+		--name-lh: 1.3;
+		--role-size: 0.8125rem;
+		--role-lh: 1.5;
+		--entry: calc(var(--staff-photo) + var(--name-gap) + var(--name-size) * var(--name-lh) + 0.2rem + var(--role-size) * var(--role-lh));
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: flex-start;
-		padding-top: var(--cell-pad);
+		padding-top: calc((var(--row) - var(--entry)) / 2);
 		text-align: center;
 	}
 
 	.headshot {
+		/* A block, so no text line box adds room under it (the space to the name is all --name-gap). */
+		display: block;
 		width: var(--staff-photo);
 		height: var(--staff-photo);
 		border-radius: 50%;
@@ -193,11 +204,11 @@
 	}
 
 	.name {
-		margin-top: 0.85rem;
+		margin-top: var(--name-gap);
 		font-family: var(--font-body);
 		font-weight: var(--ui-weight);
-		font-size: 0.98rem;
-		line-height: 1.3;
+		font-size: var(--name-size);
+		line-height: var(--name-lh);
 	}
 
 	/* Linked names keep their usual look plus a faint external-link icon (a hint that also works on phones,
@@ -258,25 +269,38 @@
 		outline-offset: 2px;
 	}
 
-	/* Inline so a long role wraps with its badge still at the start of the text. */
+	/* The badge sits at the start of the first line; further lines hang below it (.more). */
 	.role {
 		margin-top: 0.2rem;
-		display: inline;
+		display: block;
+		position: relative;
+		line-height: var(--role-lh);
 		font-family: var(--font-body);
-		font-size: 0.8125rem;
+		font-size: var(--role-size);
 		color: var(--muted);
 	}
 
 	/* Phones: one step smaller, so "Designer & Teaching" still fits beside its badge in the narrower columns. */
 	@media (max-width: 30rem) {
-		.role {
-			font-size: 0.75rem;
+		li {
+			--role-size: 0.75rem;
 		}
 	}
 
 	/* Each written line of a role stays whole; only the newline in the data breaks it. */
 	.line {
 		white-space: nowrap;
+	}
+
+	/* Out of the flow, so a second line does not count toward the entry's height. */
+	.more {
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 	}
 
 	.badge {

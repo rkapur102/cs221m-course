@@ -1,16 +1,19 @@
 <script lang="ts">
-	import { extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, weeks, type ScheduleRow, type Tag } from '../course';
+	import { colabUrl, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type ScheduleRow } from '../course';
 	import { viewState } from '../view.svelte.ts';
 	import { href, linkHref } from '../paths';
 	import { proximity } from '../proximity';
-	import TagMark from './TagMark.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import Presentation from '@lucide/svelte/icons/presentation';
 
 	const shown = $derived(scheduleFor(viewState.current));
 	/** Which guest rows have their suggested readings expanded, keyed by date. */
 	let openReadings = $state<Record<string, boolean>>({});
+	/** Which weeks (and Extras) have their lecture materials open, keyed by row. */
+	let openMaterials = $state<Record<string, boolean>>({});
 
 	const guestWeeks = $derived.by(() => {
 		const byWeek = new Map<number, ScheduleRow[]>();
@@ -18,43 +21,73 @@
 		return [...byWeek.entries()].map(([n, rows]) => ({ n, rows }));
 	});
 
-	/** Split off the last word so the mark never wraps onto a line by itself. */
-	function split(title: string): [string, string] {
-		const i = title.lastIndexOf(' ');
-		return i < 0 ? ['', title] : [title.slice(0, i + 1), title.slice(i + 1)];
-	}
 </script>
 
-{#snippet titled(title: string, tag: Tag)}
-	{@const [head, last] = split(title)}
-	<span class="name">{head}<span class="nowrap">{last}{#if tag}&nbsp;<TagMark {tag} />{/if}</span></span>
+{#snippet titled(title: string)}
+	<span class="name">{title}</span>
+{/snippet}
+
+<!-- A week of the course (or Extras): the row links to its first page, and its Materials pill opens each
+     lecture's notebook, slides and readings right here, without leaving the page (Michael: materials in
+     one click). The link covers the row (::after); the pill and the materials sit above it. -->
+{#snippet linkedWeek(key: string, name: string, to: string, lectures: Lecture[], dated: boolean)}
+	{@const open = openMaterials[key] ?? false}
+	<div class="row linked">
+		<div class="side">
+			<a class="week row-link" data-tap href={to}>{name}</a>
+			<button
+				type="button"
+				class="tag materials-toggle"
+				aria-expanded={open}
+				aria-label={`${name} materials`}
+				onclick={() => (openMaterials[key] = !open)}
+				><span class="label">Materials</span><ChevronDown class="chev" size="0.83rem" strokeWidth={2} aria-hidden="true" /></button
+			>
+		</div>
+		<ul class="items">
+			{#each lectures as lec (lec.title)}
+				<li>
+					{#if shown.showDates}<span class="date" aria-hidden={!dated}>{dated ? lec.date : ''}</span>{/if}
+					<span class="title numbered">
+						<span class="num">{lectureLabel(lec)}</span>
+						{@render titled(lec.title)}
+						{#if open}
+							<div class="materials">
+								{#if lec.notebooks.length || lec.slides}
+									<div class="mat-buttons">
+										{#each lec.notebooks as nb (nb.file)}
+											<a class="tag" href={colabUrl(nb.file)} target="_blank" rel="noopener"
+												><NotebookPen size="0.83rem" strokeWidth={2} aria-hidden="true" /><span class="label">Notebook{nb.label ? ` (${nb.label})` : ''}</span><ExternalLink size="0.83rem" strokeWidth={2} aria-hidden="true" /></a
+											>
+										{/each}
+										{#if lec.slides}
+											<a class="tag" href={href(slidesUrl(lec.num))} target="_blank" rel="noopener"
+												><Presentation size="0.83rem" strokeWidth={2} aria-hidden="true" /><span class="label">Slides (PDF)</span></a
+											>
+										{/if}
+									</div>
+								{/if}
+								{#if lec.readings.length}
+									<ul class="mat-readings">
+										{#each lec.readings as r (r.url)}
+											<li><a href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>.</a></li>
+										{/each}
+									</ul>
+								{/if}
+							</div>
+						{/if}
+					</span>
+				</li>
+			{/each}
+		</ul>
+		<span class="arrow" aria-hidden="true"><ArrowRight size="1.1em" strokeWidth={1.75} /></span>
+	</div>
 {/snippet}
 
 <div class="schedule">
-	<p class="legend">
-		<span class="key"><span class="key-mark" aria-hidden="true"><TagMark tag="inside" /></span> Inside the model</span>
-		<span class="key"><span class="key-mark" aria-hidden="true"><TagMark tag="outside" /></span> Outside the model</span>
-	</p>
-
 	<ol class="weeks" class:dated={shown.showDates} use:proximity={'.weeks > li'}>
 		{#each weeks as week (week.n)}
-			<li>
-				<a class="row linked" data-tap href={href(`/week/${week.n}`)}>
-					<span class="week">Week {week.n}</span>
-					<ul class="items">
-						{#each week.lectures as lec (lec.num)}
-							<li>
-								{#if shown.showDates}<span class="date">{lec.date}</span>{/if}
-								<span class="title numbered">
-									<span class="num">Lecture {lec.num}</span>
-									{@render titled(lec.title, lec.tag)}
-								</span>
-							</li>
-						{/each}
-					</ul>
-					<span class="arrow" aria-hidden="true"><ArrowRight size="1.1em" strokeWidth={1.75} /></span>
-				</a>
-			</li>
+			<li>{@render linkedWeek(`week-${week.n}`, `Week ${week.n}`, href(`/week/${week.n}`), week.lectures, true)}</li>
 		{/each}
 
 		{#each guestWeeks as week (week.n)}
@@ -95,54 +128,12 @@
 			</li>
 		{/each}
 
-		<li>
-			<a class="row linked extra" data-tap href={href('/extras')}>
-				<span class="week">Extras</span>
-				<ul class="items">
-					{#each extras as lec (lec.title)}
-						<li>
-							{#if shown.showDates}<span class="date" aria-hidden="true"></span>{/if}
-							<span class="title numbered">
-								<span class="num">{lectureLabel(lec)}</span>
-								{@render titled(lec.title, lec.tag)}
-							</span>
-						</li>
-					{/each}
-				</ul>
-				<span class="arrow" aria-hidden="true"><ArrowRight size="1.1em" strokeWidth={1.75} /></span>
-			</a>
-		</li>
+		<li>{@render linkedWeek('extras', 'Extras', href('/extras'), extras, false)}</li>
 	</ol>
 </div>
 
 <style>
 
-	/* Set like the pill buttons and "CS 221M": ink, bold capitals in the label font. */
-	.legend {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.4rem 1.5rem;
-		margin: 0 0 1.25rem;
-		font-family: var(--font-label);
-		font-weight: var(--label-bold);
-		text-transform: uppercase;
-		letter-spacing: var(--label-tracking);
-		font-size: 0.75rem;
-		color: var(--ink);
-	}
-
-	/* The marks at the size they have beside the lecture titles (they scale with the text around them). */
-	.key-mark {
-		display: inline-flex;
-		font-size: 1rem;
-	}
-
-	.key {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-	}
 
 	.weeks,
 	.items {
@@ -177,25 +168,89 @@
 	}
 
 	.linked {
+		position: relative;
 		transition: background-color 160ms ease;
 	}
 
-	.linked:focus-visible {
+	/* The week's name is the link, stretched over the whole row; the Materials pill and the open materials
+	   sit above it (z-index), so they work on their own and do not light the row. */
+	.row-link {
+		color: inherit;
+		text-decoration: none;
+	}
+	.row-link::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.row-link:focus-visible {
+		outline: none;
+	}
+
+	.linked:has(.row-link:focus-visible) {
 		background: rgba(196, 101, 45, 0.06);
+		outline: 2px solid var(--cardinal);
+		outline-offset: -2px;
 	}
 	/* Hover with a mouse; on phones a tap tints it and it fades out just after (tap.ts). */
 	@media (hover: hover) {
-		.linked:hover {
+		.linked:has(.row-link:hover) {
 			background: rgba(196, 101, 45, 0.06);
 		}
 	}
-	.linked:global(.tapped) {
+	.linked:has(.row-link:global(.tapped)) {
 		background: rgba(196, 101, 45, 0.06);
 	}
 
-	.linked:focus-visible {
-		outline: 2px solid var(--cardinal);
-		outline-offset: -2px;
+	/* The week's name with its Materials pill below it. */
+	.side {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.7rem;
+	}
+
+	.side .tag,
+	.materials {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* Under the lecture's title, beside its label: the notebook and slides pills, then the readings. */
+	.materials {
+		grid-column: 2;
+		margin: 0.6rem 0 0.35rem;
+	}
+
+	.mat-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.mat-readings {
+		list-style: none;
+		margin: 0.7rem 0 0;
+		padding: 0;
+		/* Same as the guest weeks' readings and the materials pages. */
+		font-family: var(--font-body);
+		font-size: 0.95rem;
+		line-height: var(--prose-leading);
+	}
+	.mat-readings li {
+		display: block;
+		margin: 0 0 0.45rem;
+	}
+	.mat-readings li:last-child {
+		margin-bottom: 0;
+	}
+	.mat-readings a {
+		color: var(--cardinal);
+		text-decoration-color: var(--link-underline);
+		text-underline-offset: var(--link-offset);
+	}
+	.mat-readings a:hover {
+		text-decoration-color: currentColor;
 	}
 
 	.week {
@@ -256,10 +311,6 @@
 		margin-right: 0.35rem;
 	}
 
-	.nowrap {
-		white-space: nowrap;
-	}
-
 	.items .readings {
 		grid-column: 2;
 		display: block;
@@ -299,8 +350,8 @@
 			opacity 160ms ease;
 	}
 
-	.linked:hover .arrow,
-	.linked:focus-visible .arrow {
+	.linked:has(.row-link:hover) .arrow,
+	.linked:has(.row-link:focus-visible) .arrow {
 		opacity: 1;
 		transform: translateX(3px);
 	}
@@ -311,9 +362,22 @@
 			--row-pad: 0.5rem;
 		}
 
-		.week {
+		.week,
+		.side {
 			grid-column: 1;
 			grid-row: 1;
+		}
+
+		/* Phones: the pill beside the week's name. */
+		.side {
+			flex-direction: row;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		/* The materials take the row's full width, under the label and title. */
+		.materials {
+			grid-column: 1 / -1;
 		}
 
 		.items {
@@ -429,6 +493,13 @@
 			container-type: inline-size;
 		}
 	}
+	/* The Materials pill and the lecture pills stand on their own lines, not beside a name. */
+	.side .tag,
+	.mat-buttons .tag {
+		margin: 0;
+		top: 0;
+	}
+
 	/* Too narrow for "Supplemental readings" on one line (most phones): the label takes two lines and the
 	   pill hugs it, with no empty run before the arrow. 12.75rem is the one-line pill's own width. */
 	@container (max-width: 12.75rem) {

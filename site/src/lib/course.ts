@@ -1,6 +1,5 @@
 import type { View } from './view.svelte.ts';
 
-export type Tag = 'inside' | 'outside' | null;
 
 export interface Reading {
 	authors: string;
@@ -20,7 +19,6 @@ export interface Lecture {
 	label?: string;
 	title: string;
 	date: string;
-	tag: Tag;
 	notebooks: Notebook[];
 	slides: boolean;
 	readings: Reading[];
@@ -81,7 +79,6 @@ export const weeks: Week[] = [
 			num: 1,
 			title: 'Introduction',
 			date: 'Mon. March 30',
-			tag: null,
 			notebooks: [],
 			slides: true,
 			readings: [
@@ -91,7 +88,6 @@ export const weeks: Week[] = [
 			num: 2,
 			title: 'Review of language models',
 			date: 'Wed. April 1',
-			tag: 'inside',
 			notebooks: [{ file: '02_review_of_lms.ipynb' }],
 			slides: true,
 			readings: [
@@ -110,7 +106,6 @@ export const weeks: Week[] = [
 			num: 3,
 			title: 'Behavioral analysis and input attribution',
 			date: 'Mon. April 6',
-			tag: 'outside',
 			notebooks: [{ file: '03_behavioral_analysis.ipynb' }],
 			slides: true,
 			readings: [
@@ -125,7 +120,6 @@ export const weeks: Week[] = [
 			num: 4,
 			title: 'Probes for decoding activations',
 			date: 'Wed. April 8',
-			tag: 'inside',
 			notebooks: [{ file: '04_probes.ipynb' }],
 			slides: true,
 			readings: [
@@ -145,7 +139,6 @@ export const weeks: Week[] = [
 			num: 5,
 			title: 'Causal methods for interpretability',
 			date: 'Mon. April 13',
-			tag: 'inside',
 			notebooks: [],
 			slides: true,
 			readings: [
@@ -157,7 +150,6 @@ export const weeks: Week[] = [
 			num: 6,
 			title: 'Interventions for steering activations',
 			date: 'Wed. April 15',
-			tag: 'inside',
 			notebooks: [{ file: '06_interventions.ipynb' }],
 			slides: true,
 			readings: [
@@ -178,7 +170,6 @@ export const weeks: Week[] = [
 			num: 7,
 			title: 'Causal mediation analysis',
 			date: 'Mon. April 20',
-			tag: 'inside',
 			notebooks: [{ file: '07_causal_mediation_analysis.ipynb' }],
 			slides: true,
 			readings: [
@@ -195,7 +186,6 @@ export const weeks: Week[] = [
 			num: 8,
 			title: 'Theory of causal abstraction',
 			date: 'Wed. April 22',
-			tag: 'inside',
 			notebooks: [{ file: '08_causal_abstraction_i.ipynb' }],
 			slides: false,
 			readings: [
@@ -218,7 +208,6 @@ export const weeks: Week[] = [
 			num: 9,
 			title: 'Designing counterfactuals',
 			date: 'Mon. April 27',
-			tag: 'inside',
 			notebooks: [{ file: '09_counterfactual_design.ipynb' }],
 			slides: true,
 			readings: [
@@ -231,7 +220,6 @@ export const weeks: Week[] = [
 			num: 10,
 			title: 'Automated causal interpretability',
 			date: 'Wed. April 29',
-			tag: 'inside',
 			notebooks: [{ label: 'i', file: '10_causal_abstraction_ii.ipynb' },{ label: 'ii', file: '10_automated_causal_interpretability.ipynb' }],
 			slides: false,
 			readings: [
@@ -277,7 +265,6 @@ export const extras: Lecture[] = [
 			label: 'Notebook',
 			title: 'Pragmatic inference and Rational Speech Acts',
 			date: 'Extra',
-			tag: 'inside',
 			notebooks: [{ file: 'extra_rsa_pragmatics.ipynb' }],
 			slides: false,
 			readings: [
@@ -292,7 +279,6 @@ export const extras: Lecture[] = [
 			label: 'Notebook',
 			title: 'Sparse autoencoders',
 			date: 'Extra',
-			tag: 'inside',
 			notebooks: [{ file: 'extra_sparse_autoencoders.ipynb' }],
 			slides: false,
 			readings: [

@@ -12,6 +12,11 @@
 		<div class="text">
 			<!-- Order: what this is and where the materials are, who to ask, then how the site was made. -->
 			{#if viewState.current === 'enrolled'}
+				<p>
+					This is the archive of the Spring 2026 course offering.
+					<!-- Back to the self-paced course, at the top of its schedule. -->
+					<a href={href('/#schedule')} onclick={() => setView('self')}>Return to the self-paced course</a>.
+				</p>
 				<p>You can access the <a href="https://github.com/rkapur102/cs221m-course" target="_blank" rel="noopener">course materials on GitHub</a>.</p>
 				<p>Questions? Email the course staff at <a href="mailto:{email}">{email}</a>.</p>
 			{:else}
