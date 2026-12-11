@@ -182,7 +182,7 @@ function figures(html: string, ctx: Ctx): string {
 	// (Written as HTML, an image on its own line is a block already, with no paragraph around it.)
 	return html
 		.replace(/<p>\s*(<img data-tier="(\w+)"[^>]*>)\s*<\/p>/g, '<div class="fig $2">$1</div>')
-		.replace(/(^|\n)[ \t]*(<img data-tier="(\w+)"[^>]*>)[ \t]*(?=\n|$)/g, '$1<div class="fig $3">$2</div>');
+		.replace(/(^|\n|<\/(?:p|div|ul|ol|blockquote)>)[ \t]*(<img data-tier="(\w+)"[^>]*>)[ \t]*(?=\n|$|<(?:p|div|h\d|ul|ol)\b)/g, '$1<div class="fig $3">$2</div>');
 }
 
 function renderMarkdown(src: string, ctx: Ctx): string {

@@ -21,10 +21,10 @@ export interface ContentsGroup {
 }
 
 /** A lecture's notebook pages, as rows under it (no tag, so they sit under its title): "Notebook", or, where
-    a lecture has two, each by its name. */
+    a lecture has two, "Notebook 1" and "Notebook 2". */
 function notebookRows(lecture: Lecture): ContentsItem[] {
 	const pages = notebookPages.filter((p) => p.lecture === lecture);
-	return pages.map((p) => ({ href: p.href, label: pages.length > 1 ? `Notebook: ${p.title}` : 'Notebook' }));
+	return pages.map((p, i) => ({ href: p.href, label: pages.length > 1 ? `Notebook ${i + 1}` : 'Notebook' }));
 }
 
 /** The page an href points at, without its #section. */

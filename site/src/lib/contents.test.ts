@@ -20,7 +20,7 @@ describe('contentsFor', () => {
 		// A lecture with two notebooks names each.
 		const week5 = contentsFor('self').find((g) => g.heading === 'Week 5: Lead-In')!;
 		expect(week5.items.filter((i) => i.href.startsWith('/notebooks/')).map((i) => i.label)).toEqual([
-			'Notebook', 'Notebook: Causal abstraction II', 'Notebook: Automated causal interpretability'
+			'Notebook', 'Notebook 1', 'Notebook 2'
 		]);
 	});
 	it('never uses made-up section numbers or repeated generic labels', () => {

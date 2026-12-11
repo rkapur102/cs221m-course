@@ -60,7 +60,7 @@
 						{/if}
 					</div>
 					{#each block.outputs as out, j (j)}
-						{@const tier = out.t === 'fold' ? 'text' : out.tier}
+						{@const tier = out.t === 'fold' || out.t === 'text' ? 'text' : out.tier}
 						<div class="out {tier}" class:figure={out.t === 'img' || out.t === 'chart'} class:print={out.t === 'text' || out.t === 'fold'}>
 							{#if out.t === 'text'}
 								<pre class="text" class:quiet={out.tone === 'quiet'} class:wrap={out.wrap}>{out.head}</pre>
@@ -138,8 +138,9 @@
 	   things out of the text: the reading column (700px) for text and code; a step out (840px) for tables,
 	   wide printouts and mid-sized figures; the schedule's width (960px) for big figures and the section
 	   rules. All fixed: on a narrow window each is the window less its gutters, never respaced by width. */
+	/* The header stands apart from the notebook, as a week's lead-in stands above its first lecture. */
 	.nb {
-		margin-top: 1rem;
+		margin-top: 4.5rem;
 		font-size: var(--prose-size);
 		line-height: var(--prose-leading);
 		display: grid;
@@ -292,6 +293,12 @@
 		margin-bottom: 1.2rem;
 	}
 
+	/* A table set wider than the text is centered in its step, as the figures are. */
+	.md :global(:is(.wide, .content) table),
+	.out:is(.wide, .content) .html :global(table) {
+		margin-inline: auto;
+	}
+
 	.md :global(table),
 	.html :global(table) {
 		border-collapse: collapse;
@@ -377,7 +384,8 @@
 	}
 
 	/* What the cell printed: hung like the panel, its thin ink rule under the panel's edge, so printout,
-	   code and text share one left edge. Figures stand on their own, centered. */
+	   code and text share one left edge, however wide (a wide one scrolls in its own box). Figures stand on
+	   their own, centered. */
 	.out.print {
 		margin-left: -1.15rem;
 		padding-left: calc(1.15rem - 1px);
