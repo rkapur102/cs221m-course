@@ -58,6 +58,9 @@
 	--chrome-shadow: var(--chrome-outline), 0 14px 28px -6px rgba(0, 0, 0, 0.25);
 	--bg: #ffffff;
 	--content: 60rem;
+	/* A step out of the reading column (1.2 times it), for what juts out of a notebook's text: tables, wide
+	   printouts, mid-sized figures (as Notion's and Thinking Machines' figures step out about that far). */
+	--wide: 52.5rem;
 	/* Long-form text (the course description, lead-ins, materials), per Chris: a centered column about 700px
 	   wide, 17px. One line height for all body text, a little tighter than the old 1.6 to 1.8, within his
 	   1.4 to 1.7 range. In rem, so it follows the reader's own text size. */

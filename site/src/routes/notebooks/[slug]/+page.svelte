@@ -42,21 +42,32 @@
 		</div>
 	</header>
 
+	<!-- One grid with three widths on a shared center line: the reading column, a step out, and the schedule's
+	     width. Text cells and code cells are rows of it (subgrid), so each thing in them takes its own width. -->
 	<div class="nb">
 		{#each nb.blocks as block, i (i)}
 			{#if block.t === 'md'}
 				<div class="md">{@html block.html}</div>
 			{:else}
 				<div class="cell">
-					<pre class="code"><code>{@html block.html}</code></pre>
+					<div class="code">
+						<pre><code>{@html block.html}</code></pre>
+						{#if block.more}
+							<details class="more">
+								<summary>Show {lines(block.more)} more lines</summary>
+								<pre><code>{@html block.more}</code></pre>
+							</details>
+						{/if}
+					</div>
 					{#each block.outputs as out, j (j)}
-						<div class="out" class:figure={out.t === 'img' || out.t === 'chart'}>
+						{@const tier = out.t === 'fold' ? 'text' : out.tier}
+						<div class="out {tier}" class:figure={out.t === 'img' || out.t === 'chart'} class:print={out.t === 'text' || out.t === 'fold'}>
 							{#if out.t === 'text'}
-								<pre class="text" class:quiet={out.tone === 'quiet'}>{out.head}</pre>
+								<pre class="text" class:quiet={out.tone === 'quiet'} class:wrap={out.wrap}>{out.head}</pre>
 								{#if out.more}
 									<details class="more">
 										<summary>Show {lines(out.more)} more lines</summary>
-										<pre class="text" class:quiet={out.tone === 'quiet'}>{out.more}</pre>
+										<pre class="text" class:quiet={out.tone === 'quiet'} class:wrap={out.wrap}>{out.more}</pre>
 									</details>
 								{/if}
 							{:else if out.t === 'fold'}
@@ -123,30 +134,52 @@
 		margin-top: 1.75rem;
 	}
 
-	/* Everything in the reading column, as Anthropic's, Notion's and Thinking Machines' articles keep theirs
-	   (code too: it scrolls sideways in its panel); only figures and charts step out to the schedule's
-	   width, on the same center line. Both widths are fixed: the page never respaces with the window. */
+	/* Three widths on one center line, as Anthropic's, Notion's and Thinking Machines' articles step a few
+	   things out of the text: the reading column (700px) for text and code; a step out (840px) for tables,
+	   wide printouts and mid-sized figures; the schedule's width (960px) for big figures and the section
+	   rules. All fixed: on a narrow window each is the window less its gutters, never respaced by width. */
 	.nb {
-		margin-top: 3.5rem;
+		margin-top: 1rem;
 		font-size: var(--prose-size);
 		line-height: var(--prose-leading);
+		display: grid;
+		grid-template-columns:
+			[full-start] minmax(var(--gutter), 1fr)
+			[content-start] minmax(0, calc((var(--content) - var(--wide)) / 2))
+			[wide-start] minmax(0, calc((var(--wide) - var(--measure)) / 2))
+			[text-start] min(var(--measure), 100% - 2 * var(--gutter))
+			[text-end] minmax(0, calc((var(--wide) - var(--measure)) / 2))
+			[wide-end] minmax(0, calc((var(--content) - var(--wide)) / 2))
+			[content-end] minmax(var(--gutter), 1fr) [full-end];
 	}
 
-	.md {
-		width: min(var(--measure), 100% - 2 * var(--gutter));
-		margin: 0 auto;
+	.md,
+	.cell {
+		grid-column: full;
+		display: grid;
+		grid-template-columns: subgrid;
+		align-content: start;
+	}
+
+	.md > :global(*),
+	.cell > * {
+		grid-column: text;
+		min-width: 0;
+	}
+
+	.md > :global(.wide),
+	.cell > .wide {
+		grid-column: wide;
+	}
+
+	.md > :global(.content),
+	.md > :global(hr.section),
+	.cell > .content {
+		grid-column: content;
 	}
 
 	.cell {
-		width: min(var(--measure), 100% - 2 * var(--gutter));
-		margin: 0.5rem auto 1.9rem;
-	}
-
-	/* A figure is centered on the page's line, as wide as the schedule at most (wider than the text). */
-	.out.figure {
-		width: min(var(--content), 100vw - 2 * var(--gutter));
-		margin-left: 50%;
-		transform: translateX(-50%);
+		margin: 0.4rem 0 1.9rem;
 	}
 
 	/* ---- The notebook's own text ---- */
@@ -159,15 +192,28 @@
 		font-weight: 500;
 	}
 
+	/* Each section opens on a hairline across the schedule's width. */
+	.md :global(hr.section) {
+		margin: 3rem 0 2.25rem;
+		border: 0;
+		border-top: 1px solid rgba(26, 26, 26, 0.12);
+	}
+
+	.md :global(hr:not(.section)) {
+		margin: 1.5rem 0 2.5rem;
+		border: 0;
+		border-top: 1px solid rgba(26, 26, 26, 0.12);
+	}
+
 	.md :global(h2) {
-		margin: 3.5rem 0 1.1rem;
+		margin: 0 0 1.1rem;
 		font-size: 2rem;
 		line-height: 1.15;
 		scroll-margin-top: 2rem;
 	}
 
 	.md :global(h3) {
-		margin: 2.25rem 0 0.75rem;
+		margin: 1.25rem 0 0.75rem;
 		font-family: var(--font-body);
 		font-size: 1.125rem;
 		font-weight: 500;
@@ -176,7 +222,7 @@
 	}
 
 	.md :global(h4) {
-		margin: 1.75rem 0 0.5rem;
+		margin: 1rem 0 0.5rem;
 		font-family: var(--font-body);
 		font-size: 1rem;
 		font-weight: 500;
@@ -192,11 +238,15 @@
 		margin-bottom: 0.4rem;
 	}
 
+	.md :global(.fig) {
+		margin: 0.5rem 0 1.5rem;
+		text-align: center;
+	}
+
 	.md :global(img) {
-		display: block;
 		max-width: 100%;
 		height: auto;
-		margin: 1.5rem auto;
+		vertical-align: middle;
 	}
 
 	.md :global(blockquote) {
@@ -206,28 +256,48 @@
 		color: var(--ink-soft);
 	}
 
+	.md :global(blockquote p:last-child) {
+		margin-bottom: 0;
+	}
+
 	.md :global(code) {
 		font-family: var(--font-label);
 		font-size: 0.85em;
 	}
 
+	/* A code block in the text: the same panel as a code cell. */
 	.md :global(pre) {
+		margin: 0 -1.15rem 1.2rem;
+		padding: 1rem 1.15rem;
 		overflow-x: auto;
-		padding: 0.9rem 1rem;
 		background: rgba(26, 26, 26, 0.035);
+		border: 1px solid rgba(26, 26, 26, 0.1);
 		border-radius: 0.5rem;
-		font-size: 0.875rem;
+		font-size: 0.8125rem;
+		line-height: 1.6;
+	}
+
+	.md :global(pre code) {
+		font-size: inherit;
 	}
 
 	.md :global(a) {
 		overflow-wrap: anywhere;
 	}
 
+	/* Tables scroll in their own box; text starts on the column's edges; numbers line up. */
+	.md :global(.table),
+	.html {
+		overflow-x: auto;
+		margin-bottom: 1.2rem;
+	}
+
 	.md :global(table),
 	.html :global(table) {
 		border-collapse: collapse;
+		border: 0;
 		font-size: 0.875rem;
-		margin: 0 0 1.2rem;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.md :global(th),
@@ -235,8 +305,20 @@
 	.html :global(th),
 	.html :global(td) {
 		padding: 0.35rem 0.75rem;
+		border: 0;
 		border-bottom: 1px solid rgba(26, 26, 26, 0.12);
 		text-align: left;
+		vertical-align: top;
+	}
+
+	.md :global(:is(th, td):first-child),
+	.html :global(:is(th, td):first-child) {
+		padding-left: 0;
+	}
+
+	.md :global(:is(th, td):last-child),
+	.html :global(:is(th, td):last-child) {
+		padding-right: 0;
 	}
 
 	.md :global(th),
@@ -244,14 +326,24 @@
 		font-weight: 500;
 	}
 
+	/* An output's own headings (titles printed above examples) read as labels, not as the page's headings. */
+	.html :global(:is(h1, h2, h3, h4)) {
+		margin: 0 0 0.6rem;
+		font-family: var(--font-label);
+		font-size: 0.75rem;
+		font-weight: var(--label-regular);
+		text-transform: uppercase;
+		letter-spacing: var(--label-tracking);
+		text-align: left !important;
+		color: var(--ink-soft);
+	}
+
+	/* Display math at one size everywhere: a wide equation scrolls rather than shrinking. */
 	.md :global(.math-display) {
 		margin: 0 0 1.2rem;
 		overflow-x: auto;
+		overflow-y: hidden;
 		text-align: center;
-	}
-
-	.md :global(mjx-container svg) {
-		max-width: 100%;
 	}
 
 	/* ---- Code and outputs ---- */
@@ -266,8 +358,10 @@
 		tab-size: 4;
 	}
 
-	/* A faint panel in the pills' hairline: quiet, so the text around it leads. */
+	/* A faint panel in the pills' hairline, hung so the code lines up with the text and the panel's tint
+	   steps out past it on both sides. */
 	.code {
+		margin: 0 -1.15rem;
 		padding: 1rem 1.15rem;
 		background: rgba(26, 26, 26, 0.035);
 		border: 1px solid rgba(26, 26, 26, 0.1);
@@ -278,30 +372,42 @@
 		color: rgba(26, 26, 26, 0.55);
 	}
 
-	/* What the cell printed: under it, on the page itself, set off by a thin ink rule on its left. Figures
-	   stand on their own, with no rule. */
 	.out {
 		margin-top: 0.75rem;
 	}
 
-	.out:not(.figure) {
-		padding-left: 1.15rem;
+	/* What the cell printed: hung like the panel, its thin ink rule under the panel's edge, so printout,
+	   code and text share one left edge. Figures stand on their own, centered. */
+	.out.print {
+		margin-left: -1.15rem;
+		padding-left: calc(1.15rem - 1px);
 		border-left: 1px solid rgba(26, 26, 26, 0.18);
+	}
+
+	.text.wrap {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 
 	.text.quiet {
 		color: var(--ink-soft);
 	}
 
+	.out.figure {
+		text-align: center;
+	}
+
+	/* At most a screen's worth tall (the graph drawings would fill one), never stretched. */
 	.out > img {
-		display: block;
-		max-width: 100%;
+		display: inline-block;
+		width: auto;
 		height: auto;
-		margin: 0 auto;
+		max-width: 100%;
+		max-height: 36rem;
+		vertical-align: top;
 	}
 
 	.html {
-		overflow-x: auto;
 		font-size: 0.875rem;
 	}
 

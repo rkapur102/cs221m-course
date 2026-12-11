@@ -11,23 +11,18 @@
 	let { data, src, width, height }: { data: string; src?: string; width?: number; height?: number } = $props();
 
 	let box: HTMLDivElement;
+	let frame: HTMLDivElement;
 	let live = $state(false);
-
-	/** The chart at the size the notebook drew it in Colab (its layout's width and height, else its saved image's
-	    proportions), narrowed with its shape kept only where the column is narrower. */
-	function chartSize(layout: { width?: number; height?: number }): { w: number; h: number } {
-		const room = box.parentElement!.clientWidth;
-		if (layout.width && layout.height) {
-			const w = Math.min(room, layout.width);
-			return { w, h: Math.round((w * layout.height) / layout.width) };
-		}
-		if (width && height) return { w: room, h: Math.round((room * height) / width) };
-		return { w: room, h: layout.height ?? 450 };
-	}
+	/** The size the notebook drew the chart at, when it set one; the chart is drawn at that size and scaled. */
+	let native = $state<{ w: number; h: number } | null>(null);
+	let room = $state(0);
+	const scale = $derived(native ? Math.min(1, room / native.w) : 1);
 
 	$effect(() => {
 		if (!matchMedia('(hover: hover) and (pointer: fine)').matches && src) return;
 		let gone = false;
+		const ro = new ResizeObserver(() => (room = frame.parentElement!.clientWidth));
+		ro.observe(frame.parentElement!);
 		const io = new IntersectionObserver(
 			async (entries) => {
 				if (!entries.some((e) => e.isIntersecting)) return;
@@ -38,26 +33,32 @@
 				]);
 				if (gone) return;
 				const font = getComputedStyle(document.documentElement).getPropertyValue('--font-body');
-				const size = chartSize(fig.layout ?? {});
-				box.style.maxWidth = `${size.w}px`;
-				const layout = {
-					...fig.layout,
-					width: undefined,
-					autosize: true,
-					height: size.h,
-					font: { ...fig.layout?.font, family: font, color: '#1a1a1a' },
+				const own = fig.layout ?? {};
+				const style = {
+					font: { ...own.font, family: font, color: '#1a1a1a' },
 					paper_bgcolor: 'rgba(0,0,0,0)',
-					plot_bgcolor: fig.layout?.plot_bgcolor ?? 'rgba(0,0,0,0)'
+					plot_bgcolor: own.plot_bgcolor ?? 'rgba(0,0,0,0)'
 				};
-				await Plotly.newPlot(box, fig.data, layout, { displayModeBar: false, responsive: true, scrollZoom: false });
+				room = frame.parentElement!.clientWidth;
+				if (own.width && own.height) {
+					// As Colab draws it, at the notebook's size; where the column is narrower the whole chart,
+					// type included, is scaled down together (as its saved image is), so the plot is never crushed.
+					native = { w: own.width, h: own.height };
+					await Plotly.newPlot(box, fig.data, { ...own, ...style, autosize: false }, { displayModeBar: false, scrollZoom: false });
+				} else {
+					// No size set: the column's width, at the saved image's proportions.
+					const h = width && height ? Math.round((room * height) / width) : (own.height ?? 450);
+					await Plotly.newPlot(box, fig.data, { ...own, ...style, width: undefined, autosize: true, height: h }, { displayModeBar: false, responsive: true, scrollZoom: false });
+				}
 				live = true;
 			},
 			{ rootMargin: '400px 0px' }
 		);
-		io.observe(box);
+		io.observe(frame);
 		return () => {
 			gone = true;
 			io.disconnect();
+			ro.disconnect();
 		};
 	});
 </script>
@@ -66,7 +67,14 @@
 	{#if src && !live}
 		<img {src} {width} {height} alt="" loading="lazy" decoding="async" />
 	{/if}
-	<div class="plot" bind:this={box}></div>
+	<div
+		class="frame"
+		bind:this={frame}
+		style:width={native ? `${native.w * scale}px` : undefined}
+		style:height={native ? `${native.h * scale}px` : undefined}
+	>
+		<div class="plot" bind:this={box} style:transform={native && scale < 1 ? `scale(${scale})` : undefined}></div>
+	</div>
 </figure>
 
 <style>
@@ -74,8 +82,12 @@
 		margin: 0;
 	}
 
-	.plot {
+	.frame {
 		margin: 0 auto;
+	}
+
+	.plot {
+		transform-origin: 0 0;
 	}
 
 	img {
