@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	/** Opening a link to one question (e.g. from the navigator's contents) opens that question. */
 	function openTarget() {
@@ -18,7 +19,7 @@
 
 <div class="faq">
 	<details id="faq-enrolling">
-		<summary>I have submitted an application but have not heard back by Mar 27th, is it still possible to enroll in the course?</summary>
+		<summary><span class="q">I have submitted an application but have not heard back by Mar 27th, is it still possible to enroll in the course?</span><span class="mark" aria-hidden="true"><ChevronDown size="1em" strokeWidth={1.75} /></span></summary>
 		<p>
 			We have received more than 200 applications, far more than what we initially
 			expected. It is truly exciting to see so many students interested in
@@ -31,7 +32,7 @@
 		</p>
 	</details>
 	<details id="faq-auditing">
-		<summary>Can I audit this course without enrollment?</summary>
+		<summary><span class="q">Can I audit this course without enrollment?</span><span class="mark" aria-hidden="true"><ChevronDown size="1em" strokeWidth={1.75} /></span></summary>
 		<p>
 			We generally do not allow auditing. However, you are more than welcome to attend the guest
 			lectures, which will be in the second half of the course. We will also
@@ -39,7 +40,7 @@
 		</p>
 	</details>
 	<details id="faq-missing-lectures">
-		<summary>I have enrolled in the class, but cannot attend some lectures in person.</summary>
+		<summary><span class="q">I have enrolled in the class, but cannot attend some lectures in person.</span><span class="mark" aria-hidden="true"><ChevronDown size="1em" strokeWidth={1.75} /></span></summary>
 		<p>
 			We value participation. Students are expected to attend all
 			lectures and engage with the course materials. If you are unable to
@@ -50,7 +51,7 @@
 		</p>
 	</details>
 	<details id="faq-recordings">
-		<summary>Will the lecture be recorded? Will the recordings be available online?</summary>
+		<summary><span class="q">Will the lecture be recorded? Will the recordings be available online?</span><span class="mark" aria-hidden="true"><ChevronDown size="1em" strokeWidth={1.75} /></span></summary>
 		<p>
 			As this is the first offering of the course, lectures during the first half of the course will not be recorded.
 			Guest lectures may be recorded and shared publicly at the discretion of the speakers.
@@ -91,35 +92,49 @@
 		font-size: var(--prose-size);
 		font-weight: 500;
 		list-style: none;
-		position: relative;
-		padding-left: 1.4rem;
+		/* The question flush with the column's left edge, as the Logistics text above; the chevron at the
+		   right edge, on the first line. */
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1.5rem;
+		transition: color 150ms ease;
 	}
 
 	summary::-webkit-details-marker {
 		display: none;
 	}
 
-	/* Disclosure triangle drawn inside the column, so it respects the page gutter. */
-	summary::before {
-		content: '';
-		position: absolute;
-		left: 0.1rem;
-		/* Centered on the first line's capitals (the questions start with one): the line's half-leading,
-		   then Geologica's ascent (0.98em) less half its cap height (0.35em), less half the triangle (0.32em);
-		   its ascent and descent together are 1.25em. */
-		top: calc((1lh - 1.25em) / 2 + 0.31em);
-		border-style: solid;
-		border-width: 0.32em 0 0.32em 0.5em;
-		border-color: transparent transparent transparent var(--gf-orange);
+	/* The schedule's disclosure chevron (Readings, Notebooks): a thin line in the quiet ink, red on hover and
+	   while open, turning over when it opens. */
+	.mark {
+		flex: none;
+		display: flex;
+		align-items: center;
+		height: 1lh;
+		color: rgba(26, 26, 26, 0.6);
+		transition: color 150ms ease;
+	}
+	.mark :global(svg) {
 		transition: transform 160ms ease;
 	}
-
-	details[open] > summary::before {
-		transform: rotate(90deg);
+	details[open] > summary .mark :global(svg) {
+		transform: rotate(180deg);
+	}
+	@media (hover: hover) {
+		summary:hover,
+		summary:hover .mark {
+			color: var(--cardinal);
+		}
+	}
+	details[open] > summary .mark {
+		color: var(--cardinal);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		summary::before {
+		summary,
+		.mark,
+		.mark :global(svg) {
 			transition: none;
 		}
 	}
