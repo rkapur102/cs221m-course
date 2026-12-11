@@ -214,26 +214,25 @@
 		}
 	}
 
-	/* Two columns: the full width between the page's margins, the columns sharing it (StaffGrid), so the
-	   heading and contact line start on the same edge as every other section's. */
 	@media (max-width: 40.5rem) {
 		#staff {
-			width: calc(100% - 2 * var(--gutter));
+			width: calc(2 * var(--staff-col) + var(--staff-gap));
 		}
 	}
 
-	/* The column widths come from the section's own width (StaffGrid, cqw). */
-	#staff {
-		container-type: inline-size;
+	/* Phones: two narrower columns (StaffGrid), or the full width on the very narrowest screens. */
+	@media (max-width: 30rem) {
+		#staff {
+			--col: 8.5rem;
+			width: min(2 * 8.5rem + 2rem, 100% - 2 * var(--gutter));
+		}
 	}
 
-	/* Wider screens, where the section is inset: "Staff" and the email line start where the leftmost photo
-	   does (each photo is centered in its column). */
-	@media (min-width: 40.5001rem) {
-		#staff > h2,
-		#staff > .contact {
-			padding-left: calc((var(--col) - var(--staff-photo)) / 2);
-		}
+	/* "Staff" and the email line start where the leftmost photo does (each photo is centered in its
+	   column). */
+	#staff > h2,
+	#staff > .contact {
+		padding-left: calc((var(--col) - var(--staff-photo)) / 2);
 	}
 
 		.section:global(.pending) {
