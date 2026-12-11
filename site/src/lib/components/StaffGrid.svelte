@@ -53,9 +53,50 @@
 	];
 
 	const badges: Record<Org, string> = { Stanford: stanfordBadge, Goodfire: goodfireBadge, Anthropic: anthropicBadge };
+
+	/** A name's words before its last, and its last, which keeps the link icon beside it when the name wraps. */
+	function nameParts(name: string): [string, string] {
+		const i = name.lastIndexOf(' ');
+		return i < 0 ? ['', name] : [name.slice(0, i + 1), name.slice(i + 1)];
+	}
+
+	/**
+	 * Every row the same height (the grid lines behind fall evenly between rows): as tall as the tallest
+	 * person (photo, name and role, however many lines each takes), plus the cell's padding. In each row the
+	 * tallest person is centered in their cell and the others' photos line up with theirs, so photos stay
+	 * level across a row and every block of text reads as centered in its box. Measured, since only the
+	 * page knows where a name or role breaks; without it (before the script runs) the CSS fallback holds.
+	 */
+	function centerRows(ul: HTMLUListElement) {
+		const items = [...ul.children] as HTMLElement[];
+		const height = (li: HTMLElement) => {
+			const first = li.firstElementChild as HTMLElement;
+			const last = li.lastElementChild as HTMLElement;
+			return last.offsetTop + last.offsetHeight - first.offsetTop;
+		};
+		const layout = () => {
+			const heights = items.map(height);
+			const tallest = Math.max(...heights);
+			const pad = parseFloat(getComputedStyle(ul).getPropertyValue('--cell-pad')) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+			const row = tallest + 2 * pad;
+			ul.style.setProperty('--row', `${row}px`);
+			// Group by grid row (the same top), then center each row's tallest.
+			const rows = new Map<number, number[]>();
+			items.forEach((li, i) => rows.set(li.offsetTop, [...(rows.get(li.offsetTop) ?? []), i]));
+			for (const members of rows.values()) {
+				const top = (row - Math.max(...members.map((i) => heights[i]))) / 2;
+				for (const i of members) items[i].style.paddingTop = `${top}px`;
+			}
+		};
+		layout();
+		const observer = new ResizeObserver(layout);
+		observer.observe(ul);
+		document.fonts?.ready.then(layout);
+		return { destroy: () => observer.disconnect() };
+	}
 </script>
 
-<ul class="staff">
+<ul class="staff" use:centerRows>
 	{#each staff as m (m.name)}
 		{@const [first, ...more] = m.role.split('\n')}
 		<li>
@@ -78,12 +119,12 @@
 				{@render photo()}
 			{/if}
 			<span class="name"
-				>{#if m.url}<a href={m.url} target="_blank" rel="noopener"
-						>{m.name}<ExternalLink class="link-icon" size="0.78em" strokeWidth={2} aria-hidden="true" /></a
+				>{#if m.url}{@const [lead, last] = nameParts(m.name)}<a href={m.url} target="_blank" rel="noopener"
+						>{lead}<span class="keep">{last}<ExternalLink class="link-icon" size="0.78em" strokeWidth={2} aria-hidden="true" /></span></a
 					>{:else}{m.name}{/if}</span
 			>
 			<span class="role">
-				<span class="line first"><img class="badge" src={badges[m.org]} alt={m.org} width="14" height="14" />{first}</span>{#if more.length}<span class="more">{#each more as line}<span class="line">{line}</span>{/each}</span>{/if}
+				<span class="line first"><img class="badge" src={badges[m.org]} alt={m.org} width="14" height="14" />{first}</span>{#each more as line}<span class="line">{line}</span>{/each}
 			</span>
 		</li>
 	{/each}
@@ -221,16 +262,14 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	/* The name and its icon centered together as one line under the photo (Rhea). */
-	.name a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3em;
-		/* A name never breaks between first and last name (its icon would hang beside two lines). */
+	/* The name and its icon centered together under the photo (Rhea). A long name may wrap on narrow
+	   phones (the row grows to fit, centerRows); its icon stays with the last word. */
+	.keep {
 		white-space: nowrap;
 	}
 	.name :global(.link-icon) {
-		flex: none;
+		margin-left: 0.3em;
+		vertical-align: -0.05em;
 		/* The quieter ink at rest, as every small icon; red with the name on hover. */
 		color: var(--ink-soft);
 	}
@@ -277,22 +316,19 @@
 		outline-offset: 2px;
 	}
 
-	/* Further lines of a role hang below the first (.more). */
 	.role {
 		margin-top: 0.2rem;
 		display: block;
-		position: relative;
 		line-height: var(--role-lh);
 		font-family: var(--font-body);
 		font-size: var(--role-size);
 		color: var(--muted);
 	}
 
-	/* Phones: names and roles one step smaller, so the longest ("Taka Yamakoshi" and its icon, "Teaching
-	   Assistant" and its badge) fit the narrower columns. */
+	/* Phones: roles one step smaller, so "Teaching Assistant" and its badge fit the narrower columns. Names
+	   keep their size, a step above the roles, and may wrap (the rows grow to fit). */
 	@media (max-width: 30rem) {
 		li {
-			--name-size: 0.875rem;
 			--role-size: 0.75rem;
 		}
 	}
@@ -302,21 +338,16 @@
 		white-space: nowrap;
 	}
 
-	/* Out of the flow, so a second line does not count toward the entry's height. */
-	.more {
-		position: absolute;
-		top: 100%;
-		left: 50%;
-		transform: translateX(-50%);
-		display: flex;
-		flex-direction: column;
-		align-items: center;
+	/* Each line of a role on its own line, centered. */
+	.line {
+		display: block;
 	}
 
 	/* The badge and the role's first line centered together as one line under the photo (Rhea). */
 	.first {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.3rem;
 	}
 	.badge {
