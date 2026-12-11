@@ -80,7 +80,7 @@
 					>{:else}{m.name}{/if}</span
 			>
 			<span class="role">
-				<img class="badge" src={badges[m.org]} alt={m.org} width="14" height="14" /><span class="line">{first}</span>{#if more.length}<span class="more">{#each more as line}<span class="line">{line}</span>{/each}</span>{/if}
+				<span class="line first"><img class="badge" src={badges[m.org]} alt={m.org} width="14" height="14" />{first}</span>{#if more.length}<span class="more">{#each more as line}<span class="line">{line}</span>{/each}</span>{/if}
 			</span>
 		</li>
 	{/each}
@@ -218,11 +218,16 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	/* In the flow, so the photo is centered over the name and its icon together. */
+	/* Hung past the name's end, out of the flow, so the name itself is centered under the photo (Rhea). */
+	.name a {
+		position: relative;
+	}
 	.name :global(.link-icon) {
-		display: inline-block;
+		position: absolute;
+		left: 100%;
+		top: 50%;
+		transform: translateY(-50%);
 		margin-left: 0.3em;
-		vertical-align: -0.06em;
 		color: var(--cardinal);
 		opacity: 0.45;
 	}
@@ -269,7 +274,7 @@
 		outline-offset: 2px;
 	}
 
-	/* The badge sits at the start of the first line; further lines hang below it (.more). */
+	/* The badge hangs before the first line; further lines hang below it (.more). */
 	.role {
 		margin-top: 0.2rem;
 		display: block;
@@ -303,12 +308,18 @@
 		align-items: center;
 	}
 
+	/* Hung before the first line, out of the flow, so the role's words are centered under the photo. */
+	.first {
+		position: relative;
+	}
 	.badge {
-		display: inline;
+		position: absolute;
+		right: 100%;
+		top: 50%;
+		transform: translateY(-50%);
 		width: auto;
 		height: 1em;
 		margin-right: 0.3rem;
-		vertical-align: -0.12em;
 		object-fit: contain;
 	}
 
