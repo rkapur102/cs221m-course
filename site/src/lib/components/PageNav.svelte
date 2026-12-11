@@ -342,7 +342,7 @@
 									<a
 										class="item"
 										href={href(item.href)}
-										aria-current={inView(item.href) ? 'location' : undefined}
+										aria-current={item.href === path ? 'page' : inView(item.href) ? 'location' : undefined}
 										onclick={() => pick(item.href)}
 									>
 										<span class="tag">{item.tag ?? ''}</span>
@@ -614,10 +614,12 @@
 		font-weight: var(--ui-weight);
 		white-space: nowrap;
 	}
-	.item[aria-current='location'] {
+	.item[aria-current='location'],
+	.item[aria-current='page'] {
 		color: var(--cardinal);
 	}
-	.item[aria-current='location'] .text {
+	.item[aria-current='location'] .text,
+	.item[aria-current='page'] .text {
 		font-weight: 500;
 	}
 

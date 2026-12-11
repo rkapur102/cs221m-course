@@ -11,17 +11,19 @@
 	let { data, src, width, height }: { data: string; src?: string; width?: number; height?: number } = $props();
 
 	let box: HTMLDivElement;
-
-	/** The chart's own proportions (as the notebook sized it, else as its saved image is) at the width the page
-	    gives it, so a chart drawn 1200 by 800 in Colab keeps its shape in a phone's column. */
-	function chartHeight(layout: { width?: number; height?: number }): number {
-		const w = box.clientWidth;
-		if (layout.width && layout.height) return Math.round((w * layout.height) / layout.width);
-		if (layout.height) return layout.height;
-		if (width && height) return Math.round((w * height) / width);
-		return 450;
-	}
 	let live = $state(false);
+
+	/** The chart at the size the notebook drew it in Colab (its layout's width and height, else its saved image's
+	    proportions), narrowed with its shape kept only where the column is narrower. */
+	function chartSize(layout: { width?: number; height?: number }): { w: number; h: number } {
+		const room = box.parentElement!.clientWidth;
+		if (layout.width && layout.height) {
+			const w = Math.min(room, layout.width);
+			return { w, h: Math.round((w * layout.height) / layout.width) };
+		}
+		if (width && height) return { w: room, h: Math.round((room * height) / width) };
+		return { w: room, h: layout.height ?? 450 };
+	}
 
 	$effect(() => {
 		if (!matchMedia('(hover: hover) and (pointer: fine)').matches && src) return;
@@ -36,11 +38,13 @@
 				]);
 				if (gone) return;
 				const font = getComputedStyle(document.documentElement).getPropertyValue('--font-body');
+				const size = chartSize(fig.layout ?? {});
+				box.style.maxWidth = `${size.w}px`;
 				const layout = {
 					...fig.layout,
 					width: undefined,
 					autosize: true,
-					height: chartHeight(fig.layout ?? {}),
+					height: size.h,
 					font: { ...fig.layout?.font, family: font, color: '#1a1a1a' },
 					paper_bgcolor: 'rgba(0,0,0,0)',
 					plot_bgcolor: fig.layout?.plot_bgcolor ?? 'rgba(0,0,0,0)'
@@ -68,6 +72,10 @@
 <style>
 	.chart {
 		margin: 0;
+	}
+
+	.plot {
+		margin: 0 auto;
 	}
 
 	img {

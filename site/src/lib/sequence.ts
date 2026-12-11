@@ -1,3 +1,5 @@
+import { notebookPages } from './notebooks';
+
 export interface PageRef {
 	href: string;
 	label: string;
@@ -10,9 +12,12 @@ export function readingOrder(): PageRef[] {
 	for (let n = 1; n <= 5; n++) {
 		pages.push({ href: `/week/${n}`, label: `Week ${n}: Lead-In` });
 		pages.push({ href: `/week/${n}/materials`, label: `Week ${n}: Materials` });
+		// The week's notebooks are steps of the course: each its own page, in lecture order.
+		for (const nb of notebookPages.filter((p) => p.week === n)) pages.push({ href: nb.href, label: nb.label });
 	}
 	pages.push({ href: '/closing', label: 'Closing' });
 	pages.push({ href: '/extras', label: 'Extras' });
+	for (const nb of notebookPages.filter((p) => p.week === undefined)) pages.push({ href: nb.href, label: nb.label });
 	return pages;
 }
 

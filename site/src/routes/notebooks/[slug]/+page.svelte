@@ -4,7 +4,7 @@
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import NextStep from '#lib/components/NextStep.svelte';
 	import NotebookChart from '#lib/components/NotebookChart.svelte';
-	import { colabUrl, courseStoryId, slidesUrl, weeks } from '../../../lib/course';
+	import { colabUrl, courseStoryId, lectureLabel, slidesUrl, weeks } from '../../../lib/course';
 	import { notebookPage } from '../../../lib/notebooks';
 	import { href } from '../../../lib/paths';
 	import type { PageProps } from './$types';
@@ -18,34 +18,28 @@
 </script>
 
 <svelte:head>
-	<title>{page.label} | CS 221M</title>
+	<title>{nb.title ?? page.title} | CS 221M</title>
 </svelte:head>
 
 <TopBar {storyId} />
 
-{#snippet colab()}
-	<a class="btn-quiet" href={colabUrl(page.file)} target="_blank" rel="noopener">
-		<span class="label">Open in Colab</span>
-		<ExternalLink size="0.9em" strokeWidth={2} aria-hidden="true" />
-	</a>
-{/snippet}
-
 <main>
+	<!-- As a week's lead-in: the name, then the line that places it ("Lecture 3 Title" there, "Lecture 4
+	     Notebook" here), then its two ways out, stacked as Begin and Details are. -->
 	<header>
-		<p class="kicker">{page.label}</p>
-		<h1>{page.title}</h1>
+		<h1>{nb.title ?? page.title}</h1>
+		<p class="place"><span class="num">{lectureLabel(page.lecture)}</span> Notebook{page.label.match(/ \d+$/)?.[0] ?? ''}</p>
 		<div class="buttons">
-			{@render colab()}
+			<a class="btn-quiet" href={colabUrl(page.file)} target="_blank" rel="noopener">
+				<span class="label">Open in Colab</span>
+				<ExternalLink size="0.9em" strokeWidth={2} aria-hidden="true" />
+			</a>
 			{#if page.lecture.slides}
 				<a class="btn-quiet" href={href(slidesUrl(page.lecture.num))} target="_blank" rel="noopener">
 					<span class="label">Slides</span>
 				</a>
 			{/if}
 		</div>
-		<p class="run">
-			This is the notebook with the outputs from its last run. To run the code yourself, open it in Colab and
-			choose a T4 GPU under Runtime, Change runtime type.
-		</p>
 	</header>
 
 	<div class="nb">
@@ -56,7 +50,7 @@
 				<div class="cell">
 					<pre class="code"><code>{@html block.html}</code></pre>
 					{#each block.outputs as out, j (j)}
-						<div class="out">
+						<div class="out" class:figure={out.t === 'img' || out.t === 'chart'}>
 							{#if out.t === 'text'}
 								<pre class="text" class:quiet={out.tone === 'quiet'}>{out.head}</pre>
 								{#if out.more}
@@ -85,8 +79,6 @@
 		{/each}
 	</div>
 
-	<div class="end">{@render colab()}</div>
-
 	<NextStep />
 </main>
 
@@ -97,44 +89,43 @@
 		padding: var(--page-top) 0 0;
 	}
 
-	/* As the materials pages: the red label above the Forum title, centered. */
 	header {
-		width: min(var(--measure), 100% - 2 * var(--gutter));
+		width: min(var(--content), 100% - 2 * var(--gutter));
 		margin: 0 auto;
 		text-align: center;
-	}
-
-	.kicker {
-		margin: 0 0 0.6rem;
-		font-size: 0.875rem;
-		font-weight: 500;
-		line-height: 1.2;
-		color: var(--cardinal);
 	}
 
 	h1 {
 		font-size: clamp(2.6rem, 7vw, 4rem);
 		margin: 0;
+		text-wrap: balance;
 	}
 
+	/* The week pages' lecture line: the cardinal label, then the name, at their size. */
+	.place {
+		margin: 1rem 0 0;
+		font-size: 1.1rem;
+		line-height: 1.4;
+	}
+
+	.place .num {
+		margin-right: 0.35em;
+		font-weight: 500;
+		color: var(--cardinal);
+	}
+
+	/* One column as wide as the wider pill, as Begin and Details stack. */
 	.buttons {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template-columns: max-content;
 		justify-content: center;
-		gap: 0.7rem;
+		gap: 0.6rem;
 		margin-top: 1.75rem;
 	}
 
-	.run {
-		margin: 1rem auto 0;
-		max-width: 30rem;
-		font-size: 0.875rem;
-		line-height: 1.5;
-		color: var(--ink-soft);
-	}
-
-	/* Text in the reading column; code and its outputs a step wider, in the schedule's width, on the same
-	   center line. Both widths are fixed: the page never respaces with the window. */
+	/* Everything in the reading column, as Anthropic's, Notion's and Thinking Machines' articles keep theirs
+	   (code too: it scrolls sideways in its panel); only figures and charts step out to the schedule's
+	   width, on the same center line. Both widths are fixed: the page never respaces with the window. */
 	.nb {
 		margin-top: 3.5rem;
 		font-size: var(--prose-size);
@@ -147,8 +138,15 @@
 	}
 
 	.cell {
-		width: min(var(--content), 100% - 2 * var(--gutter));
+		width: min(var(--measure), 100% - 2 * var(--gutter));
 		margin: 0.5rem auto 1.9rem;
+	}
+
+	/* A figure is centered on the page's line, as wide as the schedule at most (wider than the text). */
+	.out.figure {
+		width: min(var(--content), 100vw - 2 * var(--gutter));
+		margin-left: 50%;
+		transform: translateX(-50%);
 	}
 
 	/* ---- The notebook's own text ---- */
@@ -280,9 +278,13 @@
 		color: rgba(26, 26, 26, 0.55);
 	}
 
-	/* What the cell printed or drew: under it, on the page itself, set off by a thin ink rule on its left. */
+	/* What the cell printed: under it, on the page itself, set off by a thin ink rule on its left. Figures
+	   stand on their own, with no rule. */
 	.out {
 		margin-top: 0.75rem;
+	}
+
+	.out:not(.figure) {
 		padding-left: 1.15rem;
 		border-left: 1px solid rgba(26, 26, 26, 0.18);
 	}
@@ -295,6 +297,7 @@
 		display: block;
 		max-width: 100%;
 		height: auto;
+		margin: 0 auto;
 	}
 
 	.html {
@@ -321,11 +324,5 @@
 
 	.more[open] summary {
 		margin-bottom: 0.4rem;
-	}
-
-	.end {
-		display: flex;
-		justify-content: center;
-		margin-top: 3rem;
 	}
 </style>

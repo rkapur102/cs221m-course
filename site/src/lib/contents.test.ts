@@ -13,14 +13,24 @@ describe('contentsFor', () => {
 		expect(week2.href).toBe('/week/2');
 		expect(week2.items).toEqual([
 			{ href: '/week/2/materials#lecture-3', label: 'Behavioral analysis and input attribution', tag: 'Lecture 3' },
-			{ href: '/week/2/materials#lecture-4', label: 'Probes for decoding activations', tag: 'Lecture 4' }
+			{ href: '/notebooks/behavioral-analysis', label: 'Notebook' },
+			{ href: '/week/2/materials#lecture-4', label: 'Probes for decoding activations', tag: 'Lecture 4' },
+			{ href: '/notebooks/probes', label: 'Notebook' }
+		]);
+		// A lecture with two notebooks names each.
+		const week5 = contentsFor('self').find((g) => g.heading === 'Week 5: Lead-In')!;
+		expect(week5.items.filter((i) => i.href.startsWith('/notebooks/')).map((i) => i.label)).toEqual([
+			'Notebook', 'Notebook: Causal abstraction II', 'Notebook: Automated causal interpretability'
 		]);
 	});
 	it('never uses made-up section numbers or repeated generic labels', () => {
-		const labels = contentsFor('enrolled').flatMap((g) => g.items.map((i) => i.label));
+		const items = contentsFor('enrolled').flatMap((g) => g.items);
+		const labels = items.map((i) => i.label);
 		expect(labels).not.toContain('Lead-In');
 		expect(labels).not.toContain('Materials');
-		expect(new Set(labels).size).toBe(labels.length);
+		// Only the notebook rows under their lectures share a name.
+		const named = labels.filter((l) => l !== 'Notebook');
+		expect(new Set(named).size).toBe(named.length);
 	});
 	it('continues the weeks with the guest and project sessions in the Course archive view only', () => {
 		expect(contentsFor('self').map((g) => g.heading)).toEqual(['Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Closing', 'Extras']);
@@ -45,7 +55,9 @@ describe('contentsFor', () => {
 		expect(groups.slice(-2).map((g) => g.href)).toEqual(['/closing', '/extras']);
 		expect(groups.at(-1)!.items).toEqual([
 			{ href: '/extras#topic-1', label: 'Pragmatic inference and Rational Speech Acts', tag: 'Topic 1' },
-			{ href: '/extras#topic-2', label: 'Sparse autoencoders', tag: 'Topic 2' }
+			{ href: '/notebooks/rsa-pragmatics', label: 'Notebook' },
+			{ href: '/extras#topic-2', label: 'Sparse autoencoders', tag: 'Topic 2' },
+			{ href: '/notebooks/sparse-autoencoders', label: 'Notebook' }
 		]);
 	});
 	it('gives Logistics and the FAQ their parts in the Course archive view', () => {

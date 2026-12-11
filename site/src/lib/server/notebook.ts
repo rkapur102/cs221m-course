@@ -35,6 +35,8 @@ export interface Section {
 }
 
 export interface RenderedNotebook {
+	/** The notebook's own name: its title heading, without a "Lecture N:" in front. */
+	title?: string;
 	blocks: Block[];
 	sections: Section[];
 	hasCharts: boolean;
@@ -90,12 +92,28 @@ function slugify(s: string): string {
 /** A heading's leading emoji (0️⃣, ✍) is dropped: the site's headings carry none. */
 const LEAD_EMOJI = /^(?:\s*(?:[0-9#*]️?⃣|\p{Extended_Pictographic}️?))+\s*/u;
 
-function renderMarkdown(src: string, ctx: { sections: Section[]; titleDropped: boolean; ids: Set<string> }): string {
+interface Ctx {
+	sections: Section[];
+	ids: Set<string>;
+	/** Still looking for the title: in the first text cell. */
+	first: boolean;
+	title?: string;
+}
+
+function renderMarkdown(src: string, ctx: Ctx): string {
 	const { text, math } = protectMath(src);
 	let html = marked.parse(text, { async: false });
-	// The page header names the notebook, so its own title (the first H1) is left out.
-	if (!ctx.titleDropped) {
-		html = html.replace(/<h1[^>]*>[\s\S]*?<\/h1>\n?/, (m) => ((ctx.titleDropped = true), ''));
+	// The page header names the notebook, so its title (the first cell's first heading) is taken out of the text.
+	if (ctx.first) {
+		ctx.first = false;
+		html = html.replace(/^\s*<h[1-6]>([\s\S]*?)<\/h[1-6]>\n?/, (_, inner: string) => {
+			ctx.title = inner
+				.replace(/<[^>]+>/g, '')
+				.replace(LEAD_EMOJI, '')
+				.replace(/^Lecture \d+:\s*/, '')
+				.trim();
+			return '';
+		});
 	}
 	html = html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (_, level: string, inner: string) => {
 		const label = inner.replace(LEAD_EMOJI, '');
@@ -234,7 +252,7 @@ function build(file: string): { nb: RenderedNotebook; assets: Map<string, Asset>
 	const cells: Cell[] = JSON.parse(readFileSync(resolve(ROOT, file), 'utf8')).cells;
 	const assets = new Map<string, Asset>();
 	const blocks: Block[] = [];
-	const ctx = { sections: [] as Section[], titleDropped: false, ids: new Set<string>() };
+	const ctx: Ctx = { sections: [], ids: new Set<string>(), first: true };
 	let hasCharts = false;
 
 	cells.forEach((cell, ci) => {
@@ -288,7 +306,7 @@ function build(file: string): { nb: RenderedNotebook; assets: Map<string, Asset>
 		blocks.push({ t: 'code', html: highlight(src.replace(/\n+$/, '')), outputs });
 	});
 
-	return { nb: { blocks, sections: ctx.sections, hasCharts }, assets };
+	return { nb: { title: ctx.title, blocks, sections: ctx.sections, hasCharts }, assets };
 }
 
 function load(file: string) {

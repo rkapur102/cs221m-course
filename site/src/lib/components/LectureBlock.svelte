@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import { citeEnd, colabUrl, lectureAnchor, lectureLabel, slidesUrl, type Lecture } from '../course';
+	import { citeEnd, lectureAnchor, lectureLabel, slidesUrl, type Lecture } from '../course';
+	import { notebookPages } from '../notebooks';
 	import { href, linkHref } from '../paths';
 
 	let { lecture }: { lecture: Lecture } = $props();
@@ -11,13 +11,12 @@
 	<!-- As on the schedule: the cardinal label above the title. -->
 	<h2><span class="kicker">{lectureLabel(lecture)}</span> {lecture.title}</h2>
 
-	<!-- The schedule's words: Notebook leaves the site (Colab), so it carries the outbound icon; Slides are
-	     hosted here, so they carry none. One signal each, no leading icons. -->
+	<!-- The schedule's words, no icons: Notebook opens the notebook's page on the site (which links Colab),
+	     Slides the hosted PDF. -->
 	<div class="buttons">
-		{#each lecture.notebooks as nb}
-			<a class="btn-quiet" href={colabUrl(nb.file)} target="_blank" rel="noopener">
-				<span class="label">Notebook{nb.title ? `: ${nb.title}` : ''}</span>
-				<ExternalLink size="0.9em" strokeWidth={2} aria-hidden="true" />
+		{#each notebookPages.filter((p) => p.lecture === lecture) as nb}
+			<a class="btn-quiet" href={href(nb.href)}>
+				<span class="label">Notebook{nb.notebook.title ? `: ${nb.notebook.title}` : ''}</span>
 			</a>
 		{/each}
 		{#if lecture.slides}

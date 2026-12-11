@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { citeEnd, colabUrl, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type Notebook, type Reading, type ScheduleRow } from '../course';
+	import { notebookSlug } from '../notebooks';
+	import { citeEnd, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type Notebook, type Reading, type ScheduleRow } from '../course';
 	import { viewState } from '../view.svelte.ts';
 	import { href, linkHref } from '../paths';
 	import { proximity } from '../proximity';
@@ -30,8 +31,8 @@
 
 <!-- A link that opens a document in a new tab (slides, a notebook): its word, then the site's outbound
      icon (app.css), as on every link that opens a new tab. -->
-{#snippet doc(label: string, to: string, aria?: string)}
-	<a class="mat" href={to} target="_blank" rel="noopener" aria-label={aria}><span class="word">{label}</span></a>
+{#snippet doc(label: string, to: string, aria?: string, newTab = true)}
+	<a class="mat" href={to} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener' : undefined} aria-label={aria}><span class="word">{label}</span></a>
 {/snippet}
 
 <!-- A list that opens in place (readings, several notebooks): its word and a chevron that turns over. -->
@@ -61,7 +62,7 @@
 	{#if open[key]}
 		<ul class="list notebooks">
 			{#each notebooks as nb (nb.file)}
-				<li><a href={colabUrl(nb.file)} target="_blank" rel="noopener">{nb.title ?? nb.label}</a></li>
+				<li><a href={href(`/notebooks/${notebookSlug(nb.file)}`)}>{nb.title ?? nb.label}</a></li>
 			{/each}
 		</ul>
 	{/if}
@@ -88,7 +89,7 @@
 							{#if lec.notebooks.length > 1}
 								{@render disclosure(n, 'Notebooks', `Notebooks for ${lec.title}`)}
 							{:else if lec.notebooks.length}
-								{@render doc('Notebook', colabUrl(lec.notebooks[0].file), `Notebook for ${lec.title}`)}
+								{@render doc('Notebook', href(`/notebooks/${notebookSlug(lec.notebooks[0].file)}`), `Notebook for ${lec.title}`, false)}
 							{/if}
 							{#if lec.slides}{@render doc('Slides', href(slidesUrl(lec.num)), `Slides for ${lec.title}`)}{/if}
 							{#if lec.readings.length}{@render disclosure(r, 'Readings', `Readings for ${lec.title}`)}{/if}

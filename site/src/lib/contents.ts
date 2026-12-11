@@ -1,5 +1,6 @@
-import { extras, guestParts, lectureAnchor, lectureLabel, scheduleFor, scheduleWeekAnchor, weeks } from './course';
+import { type Lecture, extras, guestParts, lectureAnchor, lectureLabel, scheduleFor, scheduleWeekAnchor, weeks } from './course';
 import type { View } from './view.svelte.ts';
+import { notebookPages } from './notebooks';
 
 export interface ContentsItem {
 	href: string;
@@ -17,6 +18,13 @@ export interface ContentsGroup {
 	/** When set, the heading itself links here (each week's heading opens its lead-in). */
 	href?: string;
 	items: ContentsItem[];
+}
+
+/** A lecture's notebook pages, as rows under it (no tag, so they sit under its title): "Notebook", or, where
+    a lecture has two, each by its name. */
+function notebookRows(lecture: Lecture): ContentsItem[] {
+	const pages = notebookPages.filter((p) => p.lecture === lecture);
+	return pages.map((p) => ({ href: p.href, label: pages.length > 1 ? `Notebook: ${p.title}` : 'Notebook' }));
 }
 
 /** The page an href points at, without its #section. */
@@ -75,11 +83,10 @@ export function contentsFor(view: View): ContentsGroup[] {
 			// Named for the page it opens, as the navigator's bar names it.
 			heading: `Week ${w.n}: Lead-In`,
 			href: `/week/${w.n}`,
-			items: w.lectures.map((l) => ({
-				href: `/week/${w.n}/materials#lecture-${l.num}`,
-				label: l.title,
-				tag: `Lecture ${l.num}`
-			}))
+			items: w.lectures.flatMap((l) => [
+				{ href: `/week/${w.n}/materials#lecture-${l.num}`, label: l.title, tag: `Lecture ${l.num}` },
+				...notebookRows(l)
+			])
 		});
 	}
 	// Course archive view: the guest weeks continue the course's own week numbering, as on the schedule. Each week
@@ -102,7 +109,10 @@ export function contentsFor(view: View): ContentsGroup[] {
 	groups.push({
 		heading: 'Extras',
 		href: '/extras',
-		items: extras.map((x) => ({ href: `/extras#${lectureAnchor(x)}`, label: x.title, tag: lectureLabel(x) }))
+		items: extras.flatMap((x) => [
+			{ href: `/extras#${lectureAnchor(x)}`, label: x.title, tag: lectureLabel(x) },
+			...notebookRows(x)
+		])
 	});
 	return groups;
 }
