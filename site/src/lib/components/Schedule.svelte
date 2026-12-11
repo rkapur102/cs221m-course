@@ -1,13 +1,15 @@
 <script lang="ts">
-	import { colabUrl, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type Reading, type ScheduleRow } from '../course';
+	import { colabUrl, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type Notebook, type Reading, type ScheduleRow } from '../course';
 	import { viewState } from '../view.svelte.ts';
 	import { href, linkHref } from '../paths';
 	import { proximity } from '../proximity';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	const shown = $derived(scheduleFor(viewState.current));
-	/** Which lectures and guest rows have their readings open, keyed by title or date. */
-	let openReadings = $state<Record<string, boolean>>({});
+	/** Which lists are open: a lecture's (or guest row's) readings or notebooks, keyed "kind:row". */
+	let open = $state<Record<string, boolean>>({});
 
 	const guestWeeks = $derived.by(() => {
 		const byWeek = new Map<number, ScheduleRow[]>();
@@ -15,66 +17,86 @@
 		return [...byWeek.entries()].map(([n, rows]) => ({ n, rows }));
 	});
 
-	const count = (n: number) => `${n} reading${n === 1 ? '' : 's'}`;
+	function toggle(key: string) {
+		open[key] = !open[key];
+	}
+	/** Escape closes the list its button opened. */
+	function closeOnEscape(e: KeyboardEvent, key: string) {
+		if (e.key === 'Escape' && open[key]) {
+			open[key] = false;
+			e.preventDefault();
+		}
+	}
 </script>
 
-<!-- A lecture's readings, toggled from its materials line: one button in the same quiet type. -->
-{#snippet readingsToggle(key: string, readings: Reading[], what: string)}
+<!-- A link that opens a document (slides, a notebook): its word and a small up-right arrow. -->
+{#snippet doc(label: string, to: string, aria?: string)}
+	<a class="mat" href={to} target="_blank" rel="noopener" aria-label={aria}
+		><span class="word">{label}</span><ArrowUpRight class="glyph" size="0.75em" strokeWidth={2.25} aria-hidden="true" /></a
+	>
+{/snippet}
+
+<!-- A list that opens in place (readings, several notebooks): its word and a chevron that turns over. -->
+{#snippet disclosure(key: string, label: string, aria: string)}
 	<button
 		type="button"
 		class="mat"
-		aria-expanded={openReadings[key] ?? false}
-		aria-label={`${count(readings.length)} for ${what}`}
-		onclick={() => (openReadings[key] = !openReadings[key])}>{count(readings.length)}</button
+		aria-expanded={open[key] ?? false}
+		aria-label={aria}
+		onclick={() => toggle(key)}
+		onkeydown={(e) => closeOnEscape(e, key)}
+		><span class="word">{label}</span><ChevronDown class="glyph chev" size="0.75em" strokeWidth={2.25} aria-hidden="true" /></button
 	>
 {/snippet}
 
 {#snippet readingsList(key: string, readings: Reading[])}
-	{#if openReadings[key]}
-		<ul class="readings">
+	{#if open[key]}
+		<ul class="list readings">
 			{#each readings as r (r.url)}
-				<li><a href={linkHref(r.url)} target="_blank" rel="noopener"><span class="by">{r.authors}</span> ({r.year}), <em>{r.title}</em>.</a></li>
+				<li><a href={linkHref(r.url)} target="_blank" rel="noopener">{r.authors} ({r.year}), <em>{r.title}</em>.</a></li>
+			{/each}
+		</ul>
+	{/if}
+{/snippet}
+
+{#snippet notebooksList(key: string, notebooks: Notebook[])}
+	{#if open[key]}
+		<ul class="list notebooks">
+			{#each notebooks as nb (nb.file)}
+				<li><a href={colabUrl(nb.file)} target="_blank" rel="noopener">{nb.title ?? nb.label}</a></li>
 			{/each}
 		</ul>
 	{/if}
 {/snippet}
 
 <!-- A week of the course (or Extras): the row links to its first page (the link covers the row, ::after).
-     Each lecture's materials stand beside it in their own column, always visible (Michael: materials in
-     zero clicks): text links in the label font, above the row's link. Only the readings open, in place. -->
+     Under each lecture's title, on its left edge, its materials, always visible (Michael: materials in
+     zero clicks): Slides and a single Notebook open their documents; Readings and Notebooks open a list in
+     place. They sit above the row's link. -->
 {#snippet linkedWeek(name: string, to: string, lectures: Lecture[], dated: boolean)}
 	<div class="row linked">
 		<a class="week row-link" data-tap href={to}>{name}</a>
 		<ul class="items">
 			{#each lectures as lec (lec.title)}
+				{@const r = `readings:${lec.title}`}
+				{@const n = `notebooks:${lec.title}`}
 				<li>
 					{#if shown.showDates}<span class="date" aria-hidden={!dated}>{dated ? lec.date : ''}</span>{/if}
-					<div class="title numbered">
-						<span class="num">{lectureLabel(lec)}</span>
-						<span class="name">{lec.title}</span>
-						{#if lec.notebooks.length || lec.slides || lec.readings.length}
-							<span class="mats">
-								{#if lec.notebooks.length > 1}
-									<span class="mat-group"
-										><span class="mat-word">Notebooks</span>{#each lec.notebooks as nb (nb.file)}<a
-												class="mat"
-												href={colabUrl(nb.file)}
-												target="_blank"
-												rel="noopener"
-												aria-label={`Notebook ${nb.label}`}>{nb.label}</a
-											>{/each}</span
-									>
-								{:else if lec.notebooks.length}
-									<a class="mat" href={colabUrl(lec.notebooks[0].file)} target="_blank" rel="noopener">Notebook</a>
-								{/if}
-								{#if lec.slides}
-									<a class="mat" href={href(slidesUrl(lec.num))} target="_blank" rel="noopener">Slides</a>
-								{/if}
-								{#if lec.readings.length}{@render readingsToggle(lec.title, lec.readings, lec.title)}{/if}
-							</span>
-						{/if}
-						{@render readingsList(lec.title, lec.readings)}
-					</div>
+					<span class="num">{lectureLabel(lec)}</span>
+					<span class="name">{lec.title}</span>
+					{#if lec.notebooks.length || lec.slides || lec.readings.length}
+						<span class="mats">
+							{#if lec.notebooks.length > 1}
+								{@render disclosure(n, 'Notebooks', `Notebooks for ${lec.title}`)}
+							{:else if lec.notebooks.length}
+								{@render doc('Notebook', colabUrl(lec.notebooks[0].file), `Notebook for ${lec.title}`)}
+							{/if}
+							{#if lec.slides}{@render doc('Slides', href(slidesUrl(lec.num)), `Slides for ${lec.title}`)}{/if}
+							{#if lec.readings.length}{@render disclosure(r, 'Readings', `Readings for ${lec.title}`)}{/if}
+						</span>
+					{/if}
+					{@render notebooksList(n, lec.notebooks)}
+					{@render readingsList(r, lec.readings)}
 				</li>
 			{/each}
 		</ul>
@@ -96,19 +118,18 @@
 					<ul class="items">
 						{#each week.rows as row (row.date)}
 							{@const parts = guestParts(row.title)}
+							{@const r = `readings:${row.date}`}
 							<li>
 								{#if shown.showDates}<span class="date">{row.date}</span>{/if}
-								<div class="title numbered">
-									<span class="num">{parts.label}</span>
-									<span class="name">{parts.name}</span>
-									{#if row.link || row.readings}
-										<span class="mats">
-											{#if row.link}<a class="mat" href={linkHref(row.link.url)} target="_blank" rel="noopener">{row.link.label}</a>{/if}
-											{#if row.readings}{@render readingsToggle(row.date, row.readings, parts.name)}{/if}
-										</span>
-									{/if}
-									{#if row.readings}{@render readingsList(row.date, row.readings)}{/if}
-								</div>
+								<span class="num">{parts.label}</span>
+								<span class="name">{parts.name}</span>
+								{#if row.link || row.readings}
+									<span class="mats">
+										{#if row.link}{@render doc(row.link.label, linkHref(row.link.url))}{/if}
+										{#if row.readings}{@render disclosure(r, 'Readings', `Readings for ${parts.name}`)}{/if}
+									</span>
+								{/if}
+								{#if row.readings}{@render readingsList(r, row.readings)}{/if}
 							</li>
 						{/each}
 					</ul>
@@ -121,16 +142,31 @@
 </div>
 
 <style>
-	.schedule {
-		/* The rows read their own width, so the materials move under the titles where the row is narrow. */
-		container: schedule / inline-size;
-	}
-
-	.weeks,
-	.items {
+	/* One grid for the whole schedule, shared by every week through subgrid, so the date, label and title
+	   columns line up down the page and sit one equal gap apart: week | date (archive) | label | title |
+	   arrow. The date and label columns are as wide as their longest entry. */
+	.weeks {
 		list-style: none;
 		margin: 0;
 		padding: 0;
+		display: grid;
+		grid-template-columns: 9.75rem max-content 1fr 1.5rem;
+		column-gap: 1.25rem;
+	}
+	.weeks.dated {
+		grid-template-columns: 9.75rem max-content max-content 1fr 1.5rem;
+	}
+
+	.weeks > li,
+	.row,
+	.items,
+	.items > li {
+		display: grid;
+		grid-template-columns: subgrid;
+	}
+	.weeks > li,
+	.row {
+		grid-column: 1 / -1;
 	}
 
 	/* Dividers only between weeks, none above the first or below the last (the site's rule: no line at
@@ -145,9 +181,6 @@
 	}
 
 	.row {
-		display: grid;
-		grid-template-columns: 9.75rem 1fr 1.5rem;
-		gap: 0.5rem 1.25rem;
 		/* Fixed padding (room for the hover tint); one step smaller on phones (below). The row reaches out by
 		   its side padding, so its text lines up with the heading and the footer and only the tint spills into
 		   the margin. */
@@ -194,6 +227,8 @@
 	}
 
 	.week {
+		grid-column: 1;
+		grid-row: 1;
 		font-family: var(--font-title);
 		letter-spacing: -0.01em;
 		/* One size on every screen: the lecture titles beside it do not shrink, so it never drops below them. */
@@ -202,45 +237,36 @@
 	}
 
 	.items {
-		grid-column: 2;
-		display: grid;
-		gap: 0.55rem;
+		grid-column: 2 / -2;
+		grid-row: 1;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		row-gap: 0.55rem;
 	}
 
-	.items li {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 0 1rem;
+	/* A lecture: label and title on its first line, then its materials and any open list under the title. */
+	.items > li {
+		grid-column: 1 / -1;
 		align-items: baseline;
 		/* Lecture titles a step heavier than body text (Chris: "the lectures are a little light"). */
 		font-weight: var(--ui-weight);
 	}
 
-	/* Archive view: the dates' column, with clear room between the longest date and the title. */
-	.dated .items li {
-		grid-template-columns: 8.25rem 1fr;
-	}
-
-	/* Dates and the cardinal labels: the same light Geologica as the rest of the row, a step smaller than the
-	   titles (0.9rem, the size of the footer text). */
+	/* Dates: the same light Geologica as the rest of the row, a step smaller than the titles. */
 	.date {
+		grid-column: 1;
+		grid-row: 1;
 		font-family: var(--font-body);
 		font-size: 0.9rem;
 		color: var(--muted);
 		white-space: nowrap;
 	}
 
-	/* Label, title and materials, each in its own column: a wrapped title stays indented past "Lecture 10",
-	   and the materials line up down the whole schedule. */
-	.title.numbered {
-		display: grid;
-		grid-template-columns: 6.25rem 1fr 14.5rem;
-		column-gap: 0.4rem;
-		align-items: baseline;
-	}
-
 	/* Heavier than the titles beside them (Chris: the lectures read too light). */
 	.num {
+		grid-column: -3;
+		grid-row: 1;
 		font-weight: 500;
 		font-family: var(--font-body);
 		font-size: 0.9rem;
@@ -248,24 +274,36 @@
 		white-space: nowrap;
 	}
 
-	/* A lecture's materials: quiet text links in the label font, grey ink, no outlines or icons; the column
-	   says what they are. Red only on hover, like every link. */
+	.name,
+	.mats,
+	.list {
+		grid-column: -2;
+	}
+	.name {
+		grid-row: 1;
+	}
+
+	/* A lecture's materials, on the title's left edge: quiet words in the label font, grey ink, each with
+	   one glyph saying what it does (an up-right arrow opens a document, a chevron opens a list). Red only on
+	   hover, like every link. */
 	.mats {
 		display: flex;
 		flex-wrap: wrap;
-		column-gap: 1rem;
+		column-gap: 1.25rem;
 		row-gap: 0.25rem;
+		margin-top: 0.3rem;
 		position: relative;
 		z-index: 1;
 	}
 
-	.mat-group {
+	.mat {
 		display: inline-flex;
-		column-gap: 0.6rem;
-	}
-
-	.mat,
-	.mat-word {
+		align-items: center;
+		gap: 0.2rem;
+		position: relative;
+		padding: 0;
+		border: 0;
+		background: none;
 		font-family: var(--font-label);
 		font-size: 0.6875rem;
 		font-weight: var(--label-regular);
@@ -274,16 +312,23 @@
 		line-height: 1;
 		color: rgba(26, 26, 26, 0.6);
 		white-space: nowrap;
-	}
-
-	.mat {
-		position: relative;
-		padding: 0;
-		border: 0;
-		background: none;
 		text-decoration: none;
 		cursor: pointer;
 		transition: color 150ms ease;
+	}
+	.mat .word {
+		display: block;
+		/* Trimmed to the capitals, so the glyph sits on their middle. */
+		text-box: trim-both cap alphabetic;
+	}
+	.mat :global(.glyph) {
+		flex: none;
+	}
+	.mat :global(.chev) {
+		transition: transform 150ms ease;
+	}
+	.mat[aria-expanded='true'] :global(.chev) {
+		transform: rotate(180deg);
 	}
 	.mat:hover,
 	.mat:focus-visible,
@@ -295,8 +340,7 @@
 		outline-offset: 3px;
 		border-radius: 2px;
 	}
-	/* Fingers: each link takes at least 44px square around its letters, reaching into the empty space
-	   around it (the room between lectures grows to match on phones, below). */
+	/* Fingers: each takes at least 44px square around its letters, reaching into the empty space around it. */
 	@media (pointer: coarse) {
 		.mat::after {
 			content: '';
@@ -309,41 +353,44 @@
 		}
 	}
 
-	/* A lecture's readings, opened in place under its title (and the materials column), in ink. */
-	.readings {
-		grid-column: 2 / -1;
+	/* An open list, under the materials, in the title's column: body type. */
+	.list {
 		list-style: none;
-		margin: 0.5rem 0 0.2rem;
+		margin: 0.5rem 0 0.25rem;
 		padding: 0;
 		font-family: var(--font-body);
 		font-weight: var(--body-weight);
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 		line-height: var(--prose-leading);
 		position: relative;
 		z-index: 1;
 	}
-	.readings li {
-		display: block;
-		margin: 0 0 0.45rem;
+	.list li {
+		margin: 0 0 0.4rem;
 	}
-	.readings li:last-child {
+	.list li:last-child {
 		margin-bottom: 0;
 	}
-	.readings a {
+	/* Links as in the references (Notion, Anthropic, Thinking Machines): no hue at rest, the underline marks
+	   the link; here it carries the site's color, and the text turns cardinal on hover (Chris). */
+	.list a {
 		color: var(--ink);
 		text-decoration: underline;
-		text-decoration-color: rgba(26, 26, 26, 0.25);
+		text-decoration-color: var(--link-underline);
 		text-decoration-thickness: 1px;
-		text-underline-offset: var(--link-offset);
-		transition: color 150ms ease;
+		text-underline-offset: 0.2em;
+		transition:
+			color 150ms ease,
+			text-decoration-color 150ms ease;
 	}
-	.readings a:hover {
+	.list a:hover,
+	.list a:focus-visible {
 		color: var(--cardinal);
 		text-decoration-color: currentColor;
 	}
 
 	.arrow {
-		grid-column: 3;
+		grid-column: -2 / -1;
 		grid-row: 1;
 		display: inline-flex;
 		align-self: center;
@@ -361,58 +408,48 @@
 		transform: translateX(3px);
 	}
 
-	/* Where the longest title would wrap beside the materials (and always in the archive's dated rows), the
-	   materials move to a line of their own under the title, on its left edge. */
-	@container schedule (max-width: 58rem) {
-		.title.numbered {
-			grid-template-columns: 6.25rem 1fr;
-		}
-		.mats {
-			grid-column: 2;
-			margin-top: 0.45rem;
-		}
-	}
-	.dated .title.numbered {
-		grid-template-columns: 6.25rem 1fr;
-	}
-	.dated .mats {
-		grid-column: 2;
-		margin-top: 0.45rem;
-	}
-
+	/* Phones: the week's name above its lectures, and each lecture stacked on one left edge: a kicker (the
+	   date in the archive, then the label), the title, then its materials. */
 	@media (max-width: 640px) {
-		.row {
+		.weeks,
+		.weeks.dated {
 			grid-template-columns: 1fr 1.25rem;
-			--row-pad: 0.5rem;
 		}
-
+		.row {
+			--row-pad: 0.5rem;
+			row-gap: 0.75rem;
+		}
 		.week {
 			grid-column: 1;
-			grid-row: 1;
 		}
-
 		.items {
 			grid-column: 1;
 			grid-row: 2;
-			/* Room for the materials' 44px tap areas between lectures. */
-			gap: 0.9rem;
+			display: flex;
+			flex-direction: column;
+			gap: 1.25rem;
 		}
-
-		/* Span the week heading and its items, so the arrow sits centered on the whole row. */
+		.items > li {
+			display: flex;
+			flex-wrap: wrap;
+			column-gap: 0.75rem;
+			align-items: baseline;
+		}
+		.name,
+		.mats,
+		.list {
+			flex-basis: 100%;
+		}
+		.name {
+			margin-top: 0.15rem;
+		}
+		.mats {
+			margin-top: 0.35rem;
+		}
+		/* Span the week heading and its lectures, so the arrow sits centered on the whole row. */
 		.arrow {
 			grid-column: 2;
 			grid-row: 1 / span 2;
-		}
-
-		.dated .items li {
-			grid-template-columns: 1fr;
-		}
-
-		/* The title column is too narrow for the longest materials line: it starts at the "Lecture N" edge. */
-		.mats,
-		.dated .mats,
-		.readings {
-			grid-column: 1 / -1;
 		}
 	}
 
@@ -420,7 +457,8 @@
 		.linked,
 		.arrow,
 		.mat,
-		.readings a {
+		.mat :global(.chev),
+		.list a {
 			transition: none;
 		}
 	}

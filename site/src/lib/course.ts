@@ -10,6 +10,8 @@ export interface Reading {
 
 export interface Notebook {
 	label?: string;
+	/** Its name in the schedule's Notebooks list, where a lecture has more than one. */
+	title?: string;
 	file: string;
 }
 
@@ -220,7 +222,7 @@ export const weeks: Week[] = [
 			num: 10,
 			title: 'Automated causal interpretability',
 			date: 'Wed. April 29',
-			notebooks: [{ label: 'i', file: '10_causal_abstraction_ii.ipynb' },{ label: 'ii', file: '10_automated_causal_interpretability.ipynb' }],
+			notebooks: [{ label: 'i', title: 'Causal abstraction II', file: '10_causal_abstraction_ii.ipynb' },{ label: 'ii', title: 'Automated causal interpretability', file: '10_automated_causal_interpretability.ipynb' }],
 			slides: false,
 			readings: [
 				{ authors: 'Davies et al.', year: '2023', title: 'Discovering Variable Binding Circuitry with Desiderata', url: '/materials/papers/davies2023-variable-binding.pdf' },

@@ -97,13 +97,21 @@
 		margin: 0 0 0.45rem;
 	}
 
+	/* As on the schedule, after the references (Notion, Anthropic, Thinking Machines): ink at rest with the
+	   site's light cardinal underline marking the link; cardinal on hover (Chris). */
 	.supplemental a {
-		color: var(--cardinal);
+		color: var(--ink);
 		text-decoration-color: var(--link-underline);
-		text-underline-offset: var(--link-offset);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		transition:
+			color 150ms ease,
+			text-decoration-color 150ms ease;
 	}
 
-	.supplemental a:hover {
+	.supplemental a:hover,
+	.supplemental a:focus-visible {
+		color: var(--cardinal);
 		text-decoration-color: currentColor;
 	}
 </style>
