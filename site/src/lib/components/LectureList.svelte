@@ -70,6 +70,6 @@
 
 	.title {
 		color: var(--ink);
-		font-weight: var(--ui-weight);
+		font-weight: 400;
 	}
 </style>

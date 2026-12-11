@@ -83,7 +83,7 @@
 
 	/* The site's one link style: cardinal text, a light cardinal underline that deepens on hover. */
 	--link-underline: rgba(140, 21, 21, 0.35);
-	--link-offset: 0.15em;
+	--link-offset: 0.18em;
 	--link-ease: 150ms ease;
 
 	--font-title: 'Forum', Georgia, serif;
@@ -184,11 +184,32 @@ textarea {
 	}
 }
 
-/* Every link that opens in a new tab (another site, a notebook in Colab, a hosted PDF: Chris's outbound
-   icon, to tell leaving the page from staying on it) carries a small arrow-out-of-box after it, in the
-   link's own color, in running text and in the schedule's materials alike. Links that stay in this tab
-   (the site's pages, email) carry none; buttons, pills and staff names draw their own. */
-:where(.prose, .lede, .logistics, .faq, .readings, .supplemental, .contact, .site-footer .text, .mats, .list) a[target='_blank']::after {
+/* A citation (author, year, title): only the italic title is underlined, so a reading that wraps over
+   several lines does not become a striped block; the whole citation turns cardinal on hover. */
+:where(a.cite) {
+	text-decoration-line: none;
+}
+:where(a.cite) em {
+	text-decoration-line: underline;
+	text-decoration-color: var(--link-underline);
+	text-decoration-thickness: 1px;
+	text-underline-offset: var(--link-offset);
+}
+:where(a.cite:hover, a.cite:focus-visible) em {
+	text-decoration-color: currentColor;
+}
+
+/* Items the pointer is not near, in a list with the proximity effect (proximity.ts). */
+:where([data-dim]) {
+	opacity: 0.45;
+}
+
+/* Every link that leaves the site (another site, a notebook in Colab: Chris's outbound icon, to tell
+   leaving the site from staying on it) carries a small arrow-out-of-box after it, in the link's own color,
+   in running text and in the schedule's materials alike. The site's own pages and hosted PDFs (relative
+   addresses) carry none, and neither do reading lists, where it would repeat on every line; buttons,
+   pills and staff names draw their own. */
+:where(.prose, .lede, .logistics, .faq, .contact, .site-footer .text, .mats) a[href^='http']::after {
 	/* An inline box holding a word joiner (no break before it), so the icon always stays on the line of
 	   the link's last word; its left padding is the icon's width. */
 	content: '\2060';
@@ -273,7 +294,14 @@ html[data-view='enrolled']:not([data-ready]) body {
 	outline-offset: 3px;
 }
 
-/* Notebook and slides links: the same pill (above), with icons. */
+/* Notebook and slides links on the materials pages: the same pill, a size quieter (both reviews: they
+   outweighed the lecture title): smaller, regular weight, a lighter outline. */
+.btn-quiet {
+	font-size: 0.75rem;
+	font-weight: var(--label-regular);
+	padding: 0.6rem 1rem;
+	border-color: rgba(26, 26, 26, 0.15);
+}
 .btn-quiet svg {
 	flex: none;
 }

@@ -52,6 +52,11 @@ export function lectureLabel(lec: Lecture): string {
 	return lec.label ?? `Lecture ${lec.num}`;
 }
 
+/** The period that closes a citation, unless its title already ends in . ? or ! */
+export function citeEnd(title: string): string {
+	return /[.?!]$/.test(title.trim()) ? '' : '.';
+}
+
 /** Split a guest-week row into the schedule's label column and the text beside it. */
 export function guestParts(title: string): { label: string; name: string } {
 	const guest = /^Guest lecture:\s*(.+)$/.exec(title);

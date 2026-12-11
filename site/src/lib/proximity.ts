@@ -1,15 +1,13 @@
 /**
  * After Chris's cursor-proximity note for the week list (items near the cursor darken, to add contrast
  * where the list reads too light), in Rhea's simpler form: while a mouse or pen is over `node`, the one
- * item matching `items` nearest the pointer stays at full strength and every other item lightens to
- * `FLOOR`, no falloff, switching at once (no fade). Nearest is measured across and down, so of two
+ * item matching `items` nearest the pointer stays at full strength and every other item is marked
+ * `data-dim` (lightened in CSS: app.css, or the list's own colors), no falloff, switching at once (no fade). Nearest is measured across and down, so of two
  * items on one row (a section's label and its first part) the one under the pointer wins. `partner`
  * names an item that stays at full strength with the chosen one (a part's section label). When the
  * pointer leaves, everything returns to full strength. Touch never triggers it, so phones always show
  * the list at full strength.
  */
-const FLOOR = 0.45;
-
 export function proximity(node: HTMLElement, items: string | { items: string; partner?: (el: HTMLElement) => HTMLElement | null }) {
 	let selector = typeof items === 'string' ? items : items.items;
 	let partner = typeof items === 'string' ? undefined : items.partner;
@@ -38,7 +36,7 @@ export function proximity(node: HTMLElement, items: string | { items: string; pa
 			}
 		}
 		const pair = best && partner ? partner(best) : null;
-		for (const el of els) el.style.opacity = el === best || el === pair ? '' : String(FLOOR);
+		for (const el of els) el.toggleAttribute('data-dim', !(el === best || el === pair));
 	};
 
 	const move = (e: PointerEvent) => {
@@ -53,7 +51,7 @@ export function proximity(node: HTMLElement, items: string | { items: string; pa
 		active = false;
 		if (raf) cancelAnimationFrame(raf);
 		raf = 0;
-		for (const el of targets()) el.style.opacity = '';
+		for (const el of targets()) el.removeAttribute('data-dim');
 	};
 
 	node.addEventListener('pointermove', move);

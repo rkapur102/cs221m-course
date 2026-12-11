@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { colabUrl, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type Notebook, type Reading, type ScheduleRow } from '../course';
+	import { citeEnd, colabUrl, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type Notebook, type Reading, type ScheduleRow } from '../course';
 	import { viewState } from '../view.svelte.ts';
 	import { href, linkHref } from '../paths';
 	import { proximity } from '../proximity';
@@ -51,7 +51,7 @@
 	{#if open[key]}
 		<ul class="list readings">
 			{#each readings as r (r.url)}
-				<li><a href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>.</a></li>
+				<li><a class="cite" href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>{citeEnd(r.title)}</a></li>
 			{/each}
 		</ul>
 	{/if}
@@ -71,7 +71,7 @@
      Under each lecture's title, on its left edge, its materials, always visible (Michael: materials in
      zero clicks): Slides and a single Notebook open their documents; Readings and Notebooks open a list in
      place. They sit above the row's link. -->
-{#snippet linkedWeek(name: string, to: string, lectures: Lecture[], dated: boolean)}
+{#snippet linkedWeek(name: string, to: string, lectures: Lecture[], dated: boolean, label?: string)}
 	<div class="row linked">
 		<a class="week row-link" data-tap href={to}>{name}</a>
 		<ul class="items">
@@ -80,7 +80,7 @@
 				{@const n = `notebooks:${lec.title}`}
 				<li>
 					{#if shown.showDates}<span class="date" aria-hidden={!dated}>{dated ? lec.date : ''}</span>{/if}
-					<span class="num">{lectureLabel(lec)}</span>
+					<span class="num">{label ?? lectureLabel(lec)}</span>
 					<span class="name">{lec.title}</span>
 					{#if lec.notebooks.length || lec.slides || lec.readings.length}
 						<span class="mats">
@@ -135,7 +135,8 @@
 			</li>
 		{/each}
 
-		<li>{@render linkedWeek('Extras', href('/extras'), extras, false)}</li>
+		<!-- "Extra", since each extra's NOTEBOOK sits right under it ("Notebook" said it twice). -->
+		<li>{@render linkedWeek('Extras', href('/extras'), extras, false, 'Extra')}</li>
 	</ol>
 </div>
 
@@ -242,25 +243,29 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		row-gap: 1.1rem;
+		/* Lectures 1.25rem apart, with or without materials; a title and its materials much closer (0.375rem),
+		   so each lecture reads as one group. Fixed, at every width and height. */
+		row-gap: 1.25rem;
 	}
 
 	/* A lecture: label and title on its first line, then its materials and any open list under the title. */
 	.items > li {
 		grid-column: 1 / -1;
 		align-items: baseline;
-		/* Lecture titles a step heavier than body text (Chris: "the lectures are a little light"). */
-		font-weight: var(--ui-weight);
+		/* Lecture titles at 400, a step heavier than the interface text (Chris: "the lectures are a little
+		   light"; both reviews: 370 read light beside the 500 label). */
+		font-weight: 400;
 	}
 
-	/* Dates in italic, as on the week pages, at the label's size. */
+	/* Dates in italic, as on the week pages, at the label's size, in a quieter ink. */
 	.date {
 		grid-column: 1;
 		grid-row: 1;
 		font-family: var(--font-body);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		font-style: italic;
-		color: var(--ink);
+		font-weight: var(--ui-weight);
+		color: rgba(26, 26, 26, 0.6);
 		white-space: nowrap;
 	}
 
@@ -270,7 +275,7 @@
 		grid-row: 1;
 		font-weight: 500;
 		font-family: var(--font-body);
-		font-size: 0.9rem;
+		font-size: 0.875rem;
 		color: var(--cardinal);
 		white-space: nowrap;
 	}
@@ -292,7 +297,7 @@
 		flex-wrap: wrap;
 		column-gap: 1.25rem;
 		row-gap: 0.5rem;
-		margin-top: 0.5rem;
+		margin-top: 0.375rem;
 		position: relative;
 		z-index: 1;
 	}
@@ -355,20 +360,21 @@
 		}
 	}
 
-	/* An open list, under the materials, in the title's column: body type. */
+	/* An open list, under the materials, in the title's column: body type a step under the titles (0.875rem),
+		so it never competes with them. Readings and notebooks alike. */
 	.list {
 		list-style: none;
-		margin: 0.5rem 0 0.25rem;
+		margin: 0.5rem 0 0;
 		padding: 0;
 		font-family: var(--font-body);
 		font-weight: var(--body-weight);
-		font-size: 0.9rem;
-		line-height: var(--prose-leading);
+		font-size: 0.875rem;
+		line-height: 1.45;
 		position: relative;
 		z-index: 1;
 	}
 	.list li {
-		margin: 0 0 0.4rem;
+		margin: 0 0 0.375rem;
 	}
 	.list li:last-child {
 		margin-bottom: 0;
@@ -379,17 +385,35 @@
 		font-weight: 500;
 	}
 
+	/* Pinned to the first lecture's line (one line box tall, the arrow centered in it), so an open list
+		never pulls it down into the readings. */
 	.arrow {
 		grid-column: -2 / -1;
 		grid-row: 1;
 		display: inline-flex;
-		align-self: center;
+		align-items: center;
+		align-self: start;
+		height: 1lh;
 		justify-self: end;
 		color: var(--gf-orange);
 		opacity: 0.45;
 		transition:
 			transform 160ms ease,
 			opacity 160ms ease;
+	}
+
+	/* Weeks away from the pointer (proximity.ts) lighten by color, not opacity, so the labels stay a red. */
+	.weeks > li:global([data-dim]) {
+		opacity: 1;
+	}
+	.weeks > li:global([data-dim]) :is(.week, .name, .date, .list, .list a) {
+		color: rgba(26, 26, 26, 0.55);
+	}
+	.weeks > li:global([data-dim]) .num {
+		color: rgba(140, 21, 21, 0.55);
+	}
+	.weeks > li:global([data-dim]) .mat {
+		color: rgba(26, 26, 26, 0.45);
 	}
 
 	.linked:has(.row-link:hover) .arrow,
@@ -434,12 +458,14 @@
 			margin-top: 0.15rem;
 		}
 		.mats {
-			margin-top: 0.5rem;
+			margin-top: 0.375rem;
 		}
-		/* Span the week heading and its lectures, so the arrow sits centered on the whole row. */
+		/* On the week's name, its first line. */
 		.arrow {
 			grid-column: 2;
-			grid-row: 1 / span 2;
+			grid-row: 1;
+			align-self: center;
+			height: auto;
 		}
 	}
 
