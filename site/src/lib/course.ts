@@ -305,6 +305,10 @@ export const extras: Lecture[] = [
 /** The one path every lead-in and the closing page trace, so progress reads as a single journey. */
 export const courseStoryId = '748017';
 
+/** Who to write to with questions, everywhere on the site: Rhea, Amir and Siri directly, in place of the
+ *  Spring 2026 staff list (Amir's ask). */
+export const staffEmails = ['rheak@stanford.edu', 'amirzur@stanford.edu', 'svatsavaya@anthropic.com'];
+
 export const closing = { bridging: '05_out_of_week_5.md', storyId: courseStoryId };
 
 /** How far along the course path a page sits: week n of 5 stops at n/6, the closing page reaches the end. */

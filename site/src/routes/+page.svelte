@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Emails from '#lib/components/Emails.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import { homeStoryIds } from '../lib/course';
@@ -123,8 +124,7 @@
 		<h2>Staff</h2>
 		{#if viewState.current === 'enrolled'}
 			<p class="contact">
-				Please reach the staff at
-				<a href="mailto:cs221m-spr2526-staff@lists.stanford.edu">cs221m-spr2526-staff@lists.stanford.edu</a>.
+				Please reach the staff at <Emails />.
 			</p>
 		{/if}
 		<StaffGrid />
@@ -214,25 +214,26 @@
 		}
 	}
 
+	/* Two columns: the full width between the page's margins, the columns sharing it (StaffGrid), so the
+	   heading and contact line start on the same edge as every other section's. */
 	@media (max-width: 40.5rem) {
 		#staff {
-			width: calc(2 * var(--staff-col) + var(--staff-gap));
+			width: calc(100% - 2 * var(--gutter));
 		}
 	}
 
-	/* Phones: two narrower columns (StaffGrid), or the full width on the very narrowest screens. */
-	@media (max-width: 30rem) {
-		#staff {
-			--col: 8.5rem;
-			width: min(2 * 8.5rem + 2rem, 100% - 2 * var(--gutter));
-		}
+	/* The column widths come from the section's own width (StaffGrid, cqw). */
+	#staff {
+		container-type: inline-size;
 	}
 
-	/* "Staff" and the email line start where the leftmost photo does (each photo is centered in its
-	   column). */
-	#staff > h2,
-	#staff > .contact {
-		padding-left: calc((var(--col) - var(--staff-photo)) / 2);
+	/* Wider screens, where the section is inset: "Staff" and the email line start where the leftmost photo
+	   does (each photo is centered in its column). */
+	@media (min-width: 40.5001rem) {
+		#staff > h2,
+		#staff > .contact {
+			padding-left: calc((var(--col) - var(--staff-photo)) / 2);
+		}
 	}
 
 		.section:global(.pending) {
@@ -263,7 +264,7 @@
 	}
 
 	/* The site's link style (app.css); long addresses may break. */
-	.contact a {
+	.contact :global(a) {
 		overflow-wrap: anywhere;
 	}
 

@@ -3,15 +3,12 @@
 
 	import { setView, viewState } from '../view.svelte.ts';
 	import { href } from '../paths';
-
-	// Questions go to Rhea, Amir and Siri directly, in place of the Spring 2026 staff list (Amir's ask).
-	const contacts = ['rheak@stanford.edu', 'amirzur@stanford.edu', 'svatsavaya@anthropic.com'];
+	import Emails from './Emails.svelte';
 </script>
 
 {#snippet questions()}
 	<p>
-		Questions? Please email
-		{#each contacts as c, i}<a href="mailto:{c}">{c}</a>{i < contacts.length - 2 ? ', ' : i === contacts.length - 2 ? ', and ' : ''}{/each}.
+		Questions? Please email <Emails />.
 	</p>
 {/snippet}
 

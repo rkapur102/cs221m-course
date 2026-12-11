@@ -165,40 +165,42 @@
 		z-index: -1;
 		--px: calc(var(--col) + var(--gap));
 		--py: calc(var(--row) + var(--row-gap));
-		/* Lines half a gap outside the people, running a cell further out to the sides and half a cell up
-		   and down, where they fade. */
-		--ext-y: calc(0.5 * var(--py));
+		/* Lines half a gap outside the people, running a cell further out to the sides and a short way down
+		   (1.5rem, half the gap between sections), where they fade. They start at the line above the first
+		   row and stop well short of the next section: running further, they would cross the heading and
+		   contact line above, or Logistics' heading below. */
+		--ext-y: 1.5rem;
 		left: calc(-0.5 * var(--gap) - var(--px));
 		right: calc(-0.5 * var(--gap) - var(--px) - 1px);
-		top: calc(0.5rem - 0.5 * var(--row-gap) - var(--ext-y));
+		top: calc(0.5rem - 0.5 * var(--row-gap));
 		bottom: calc(-0.5 * var(--row-gap) - var(--ext-y) - 1px);
-		background-position: 0 var(--ext-y);
 		background-image:
 			linear-gradient(to right, rgba(26, 26, 26, 0.1) 1px, transparent 1px),
 			linear-gradient(to bottom, rgba(26, 26, 26, 0.1) 1px, transparent 1px);
 		background-size: var(--px) var(--py);
 		/* Full strength over the people; across the extra cell on each side it fades to nothing, sideways
-		   into the margins, and over half a cell up and down past the first and last rows. */
+		   into the margins, and over the short run down past the last row. */
 		mask-image:
 			linear-gradient(to right, transparent, #000 var(--px), #000 calc(100% - var(--px)), transparent),
-			linear-gradient(to bottom, transparent, #000 var(--ext-y), #000 calc(100% - var(--ext-y)), transparent);
+			linear-gradient(to bottom, #000 calc(100% - var(--ext-y)), transparent);
 		-webkit-mask-composite: source-in;
 		mask-composite: intersect;
 		pointer-events: none;
 	}
 
-	/* Phones: two fixed, slightly narrower columns with a narrower gap, so two people fit side by side (on
-	   the very narrowest screens, under about 350px, they share what width there is). */
+	/* Two columns (where three no longer fit, +page.svelte): they share the page's full width, so the
+	   section lines up with every other section's edges. cqw: the staff section's width (a container). */
+	@media (max-width: 40.5rem) {
+		.staff {
+			--col: calc((100cqw - var(--gap)) / 2);
+			grid-template-columns: repeat(2, var(--col));
+		}
+	}
+
+	/* Phones: a narrower gap between the two. */
 	@media (max-width: 30rem) {
 		.staff {
-			--col: 8.5rem;
 			--gap: 2rem;
-			grid-template-columns: repeat(2, min(var(--col), (100% - var(--gap)) / 2));
-		}
-		/* The sides are cut off by the screen's edge here, so the lines reach further up and down instead
-		   (most of a cell), fading toward the heading above and the contact line below. */
-		.staff::before {
-			--ext-y: calc(0.8 * var(--py));
 		}
 	}
 
