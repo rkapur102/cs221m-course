@@ -35,8 +35,8 @@
 		{ name: 'Taka Yamakoshi', role: 'Teaching Assistant', org: 'Stanford', photo: yamakoshi, position: 'center 25%', url: 'https://taka-yamakoshi.github.io/' },
 		{
 			name: 'Rhea Kapur',
-			// The newline puts "Assistant" on its own line at every width.
-			role: 'Designer & Teaching\nAssistant',
+			// Two lines at every width: the badge's line short, the second "Teaching Assistant" as for the TAs.
+			role: 'Designer &\nTeaching Assistant',
 			org: 'Stanford',
 			photo: kapur,
 			url: 'https://www.rheakapur.info/'
@@ -221,16 +221,16 @@
 		color: inherit;
 		text-decoration: none;
 	}
-	/* Hung past the name's end, out of the flow, so the name itself is centered under the photo (Rhea). */
+	/* The name and its icon centered together as one line under the photo (Rhea). */
 	.name a {
-		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3em;
+		/* A name never breaks between first and last name (its icon would hang beside two lines). */
+		white-space: nowrap;
 	}
 	.name :global(.link-icon) {
-		position: absolute;
-		left: 100%;
-		top: 50%;
-		transform: translateY(-50%);
-		margin-left: 0.3em;
+		flex: none;
 		/* The quieter ink at rest, as every small icon; red with the name on hover. */
 		color: var(--ink-soft);
 	}
@@ -277,7 +277,7 @@
 		outline-offset: 2px;
 	}
 
-	/* The badge hangs before the first line; further lines hang below it (.more). */
+	/* Further lines of a role hang below the first (.more). */
 	.role {
 		margin-top: 0.2rem;
 		display: block;
@@ -288,9 +288,11 @@
 		color: var(--muted);
 	}
 
-	/* Phones: one step smaller, so "Designer & Teaching" still fits beside its badge in the narrower columns. */
+	/* Phones: names and roles one step smaller, so the longest ("Taka Yamakoshi" and its icon, "Teaching
+	   Assistant" and its badge) fit the narrower columns. */
 	@media (max-width: 30rem) {
 		li {
+			--name-size: 0.875rem;
 			--role-size: 0.75rem;
 		}
 	}
@@ -311,18 +313,16 @@
 		align-items: center;
 	}
 
-	/* Hung before the first line, out of the flow, so the role's words are centered under the photo. */
+	/* The badge and the role's first line centered together as one line under the photo (Rhea). */
 	.first {
-		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
 	}
 	.badge {
-		position: absolute;
-		right: 100%;
-		top: 50%;
-		transform: translateY(-50%);
+		flex: none;
 		width: auto;
 		height: 1em;
-		margin-right: 0.3rem;
 		object-fit: contain;
 	}
 
