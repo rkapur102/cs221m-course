@@ -262,15 +262,9 @@
 		margin-bottom: 1.5rem;
 	}
 
+	/* The site's link style (app.css); long addresses may break. */
 	.contact a {
-		color: var(--cardinal);
-		text-decoration-color: var(--link-underline);
-		text-underline-offset: var(--link-offset);
 		overflow-wrap: anywhere;
-	}
-
-	.contact a:hover {
-		text-decoration-color: currentColor;
 	}
 
 	.lede {

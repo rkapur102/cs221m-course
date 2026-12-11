@@ -41,15 +41,8 @@
 		margin: 2.5rem 0;
 	}
 
-	/* The site's link style (see app.css), so essay links match the footer, readings and logistics. */
+	/* The site's link style (app.css); long addresses may break. */
 	.prose :global(a) {
-		color: var(--cardinal);
-		text-decoration-color: var(--link-underline);
-		text-underline-offset: var(--link-offset);
 		overflow-wrap: anywhere;
-	}
-
-	.prose :global(a:hover) {
-		text-decoration-color: currentColor;
 	}
 </style>

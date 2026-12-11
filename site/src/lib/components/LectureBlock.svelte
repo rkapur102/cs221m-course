@@ -20,15 +20,16 @@
 			<a class="btn-quiet" href={colabUrl(nb.file)} target="_blank" rel="noopener">
 				<NotebookPen size="0.9em" strokeWidth={2} aria-hidden="true" />
 				<span class="label">Open notebook{nb.label ? ` (${nb.label})` : ''} in Colab</span>
-				<!-- Colab is another site: the outbound icon. -->
+				<!-- It opens in a new tab: the outbound icon. -->
 				<ExternalLink size="0.9em" strokeWidth={2} aria-hidden="true" />
 			</a>
 		{/each}
 		{#if lecture.slides}
-			<!-- Hosted on the site (it opens in a new tab), so no outbound icon. -->
+			<!-- It opens in a new tab, like the notebooks: the same outbound icon. -->
 			<a class="btn-quiet" href={href(slidesUrl(lecture.num))} target="_blank" rel="noopener">
 				<Presentation size="0.9em" strokeWidth={2} aria-hidden="true" />
 				<span class="label">Slides (PDF)</span>
+				<ExternalLink size="0.9em" strokeWidth={2} aria-hidden="true" />
 			</a>
 		{/if}
 	</div>
@@ -97,21 +98,5 @@
 		margin: 0 0 0.45rem;
 	}
 
-	/* As on the schedule, after the references (Notion, Anthropic, Thinking Machines): ink at rest with the
-	   site's light cardinal underline marking the link; cardinal on hover (Chris). */
-	.supplemental a {
-		color: var(--ink);
-		text-decoration-color: var(--link-underline);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		transition:
-			color 150ms ease,
-			text-decoration-color 150ms ease;
-	}
-
-	.supplemental a:hover,
-	.supplemental a:focus-visible {
-		color: var(--cardinal);
-		text-decoration-color: currentColor;
-	}
+	/* Readings use the site's link style (app.css). */
 </style>

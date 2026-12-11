@@ -4,7 +4,6 @@
 	import { href, linkHref } from '../paths';
 	import { proximity } from '../proximity';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	const shown = $derived(scheduleFor(viewState.current));
@@ -29,11 +28,10 @@
 	}
 </script>
 
-<!-- A link that opens a document (slides, a notebook): its word and a small up-right arrow. -->
+<!-- A link that opens a document in a new tab (slides, a notebook): its word, then the site's outbound
+     icon (app.css), as on every link that opens a new tab. -->
 {#snippet doc(label: string, to: string, aria?: string)}
-	<a class="mat" href={to} target="_blank" rel="noopener" aria-label={aria}
-		><span class="word">{label}</span><ArrowUpRight class="glyph" size="0.75em" strokeWidth={2.25} aria-hidden="true" /></a
-	>
+	<a class="mat" href={to} target="_blank" rel="noopener" aria-label={aria}><span class="word">{label}</span></a>
 {/snippet}
 
 <!-- A list that opens in place (readings, several notebooks): its word and a chevron that turns over. -->
@@ -53,7 +51,7 @@
 	{#if open[key]}
 		<ul class="list readings">
 			{#each readings as r (r.url)}
-				<li><a href={linkHref(r.url)} target="_blank" rel="noopener">{r.authors} ({r.year}), <em>{r.title}</em>.</a></li>
+				<li><a href={linkHref(r.url)} target="_blank" rel="noopener"><strong>{r.authors}</strong> ({r.year}), <em>{r.title}</em>.</a></li>
 			{/each}
 		</ul>
 	{/if}
@@ -151,7 +149,9 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns: 9.75rem max-content 1fr 1.5rem;
-		column-gap: 1.25rem;
+		/* The least space between any two columns, the same everywhere (the week column has more, its own
+		   width); each column is as wide as its longest entry. */
+		column-gap: 2rem;
 	}
 	.weeks.dated {
 		grid-template-columns: 9.75rem max-content max-content 1fr 1.5rem;
@@ -242,7 +242,7 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		row-gap: 0.55rem;
+		row-gap: 1.1rem;
 	}
 
 	/* A lecture: label and title on its first line, then its materials and any open list under the title. */
@@ -253,13 +253,14 @@
 		font-weight: var(--ui-weight);
 	}
 
-	/* Dates: the same light Geologica as the rest of the row, a step smaller than the titles. */
+	/* Dates in italic, as on the week pages, at the label's size. */
 	.date {
 		grid-column: 1;
 		grid-row: 1;
 		font-family: var(--font-body);
 		font-size: 0.9rem;
-		color: var(--muted);
+		font-style: italic;
+		color: var(--ink);
 		white-space: nowrap;
 	}
 
@@ -284,14 +285,14 @@
 	}
 
 	/* A lecture's materials, on the title's left edge: quiet words in the label font, grey ink, each with
-	   one glyph saying what it does (an up-right arrow opens a document, a chevron opens a list). Red only on
+	   one mark saying what it does (the outbound icon opens a new tab, a chevron opens a list). Red only on
 	   hover, like every link. */
 	.mats {
 		display: flex;
 		flex-wrap: wrap;
 		column-gap: 1.25rem;
-		row-gap: 0.25rem;
-		margin-top: 0.3rem;
+		row-gap: 0.5rem;
+		margin-top: 0.5rem;
 		position: relative;
 		z-index: 1;
 	}
@@ -305,7 +306,7 @@
 		border: 0;
 		background: none;
 		font-family: var(--font-label);
-		font-size: 0.6875rem;
+		font-size: 0.75rem;
 		font-weight: var(--label-regular);
 		text-transform: uppercase;
 		letter-spacing: var(--label-tracking);
@@ -340,9 +341,10 @@
 		outline-offset: 3px;
 		border-radius: 2px;
 	}
-	/* Fingers: each takes at least 44px square around its letters, reaching into the empty space around it. */
+	/* Fingers: each takes at least 44px square around its letters, reaching into the empty space around it
+	   (::before; ::after is the outbound icon). */
 	@media (pointer: coarse) {
-		.mat::after {
+		.mat::before {
 			content: '';
 			position: absolute;
 			left: 50%;
@@ -371,22 +373,10 @@
 	.list li:last-child {
 		margin-bottom: 0;
 	}
-	/* Links as in the references (Notion, Anthropic, Thinking Machines): no hue at rest, the underline marks
-	   the link; here it carries the site's color, and the text turns cardinal on hover (Chris). */
-	.list a {
-		color: var(--ink);
-		text-decoration: underline;
-		text-decoration-color: var(--link-underline);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		transition:
-			color 150ms ease,
-			text-decoration-color 150ms ease;
-	}
-	.list a:hover,
-	.list a:focus-visible {
-		color: var(--cardinal);
-		text-decoration-color: currentColor;
+	/* Its links take the site's link style (app.css); authors in the site's one bold weight, as on the
+	   materials pages. */
+	.list strong {
+		font-weight: 500;
 	}
 
 	.arrow {
@@ -444,7 +434,7 @@
 			margin-top: 0.15rem;
 		}
 		.mats {
-			margin-top: 0.35rem;
+			margin-top: 0.5rem;
 		}
 		/* Span the week heading and its lectures, so the arrow sits centered on the whole row. */
 		.arrow {
@@ -457,8 +447,7 @@
 		.linked,
 		.arrow,
 		.mat,
-		.mat :global(.chev),
-		.list a {
+		.mat :global(.chev) {
 			transition: none;
 		}
 	}

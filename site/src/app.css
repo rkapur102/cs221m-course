@@ -159,21 +159,42 @@ textarea {
 	font: inherit;
 }
 
-a {
+/* One link style for every text link on the site, after the references (Notion, Anthropic, Thinking
+   Machines: no hue at rest, the underline marks the link, and the link changes on hover). At rest: ink
+   text with a light cardinal underline (the site's color lives in the line). On hover or focus: the text
+   and its underline turn cardinal (Chris: red for hover and active). Zero specificity, so buttons, pills,
+   the navigator and other controls keep their own look. */
+:where(a) {
+	color: var(--ink);
+	text-decoration-line: underline;
+	text-decoration-color: var(--link-underline);
+	text-decoration-thickness: 1px;
+	text-underline-offset: var(--link-offset);
+	transition:
+		color 150ms ease,
+		text-decoration-color 150ms ease;
+}
+:where(a:hover, a:focus-visible) {
 	color: var(--cardinal);
+	text-decoration-color: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+	:where(a) {
+		transition: none;
+	}
 }
 
-/* Links in running text that leave the site (Chris: a specific outbound icon, to tell leaving the page
-   from staying on it) carry a small arrow-out-of-box after them, in the link's own color. Links to the
-   site's own pages and hosted PDFs (relative addresses) carry none; buttons, pills and staff names draw
-   their own. */
-:where(.prose, .lede, .logistics, .faq, .readings, .supplemental, .contact, .site-footer .text) a[href^='http']::after {
-	content: '';
-	display: inline-block;
-	width: 0.72em;
-	height: 0.72em;
+/* Every link that opens in a new tab (another site, a notebook in Colab, a hosted PDF: Chris's outbound
+   icon, to tell leaving the page from staying on it) carries a small arrow-out-of-box after it, in the
+   link's own color, in running text and in the schedule's materials alike. Links that stay in this tab
+   (the site's pages, email) carry none; buttons, pills and staff names draw their own. */
+:where(.prose, .lede, .logistics, .faq, .readings, .supplemental, .contact, .site-footer .text, .mats, .list) a[target='_blank']::after {
+	/* An inline box holding a word joiner (no break before it), so the icon always stays on the line of
+	   the link's last word; its left padding is the icon's width. */
+	content: '\2060';
+	display: inline;
+	padding-left: 0.72em;
 	margin-left: 0.22em;
-	vertical-align: -0.02em;
 	background: currentColor;
 	-webkit-mask: var(--outbound-icon) center / contain no-repeat;
 	mask: var(--outbound-icon) center / contain no-repeat;

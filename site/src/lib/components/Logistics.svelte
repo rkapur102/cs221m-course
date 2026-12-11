@@ -70,14 +70,8 @@
 		margin-bottom: 0;
 	}
 
+	/* The site's link style (app.css); long addresses may break. */
 	a {
-		color: var(--cardinal);
-		text-decoration-color: var(--link-underline);
-		text-underline-offset: var(--link-offset);
 		overflow-wrap: anywhere;
-	}
-
-	a:hover {
-		text-decoration-color: currentColor;
 	}
 </style>
