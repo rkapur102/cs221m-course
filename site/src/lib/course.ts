@@ -52,6 +52,11 @@ export function lectureLabel(lec: Lecture): string {
 	return lec.label ?? `Lecture ${lec.num}`;
 }
 
+/** Where a lecture sits on its materials page (or the Extras page), for the navigator's contents. */
+export function lectureAnchor(lec: Lecture): string {
+	return lec.label ? lec.label.toLowerCase().replace(/\s+/g, '-') : `lecture-${lec.num}`;
+}
+
 /** The period that closes a citation, unless its title already ends in . ? or ! */
 export function citeEnd(title: string): string {
 	return /[.?!]$/.test(title.trim()) ? '' : '.';
@@ -269,7 +274,7 @@ export const guestRows: ScheduleRow[] = [
 export const extras: Lecture[] = [
 		{
 			num: 0,
-			label: 'Notebook',
+			label: 'Extra 1',
 			title: 'Pragmatic inference and Rational Speech Acts',
 			date: 'Extra',
 			notebooks: [{ file: 'extra_rsa_pragmatics.ipynb' }],
@@ -283,7 +288,7 @@ export const extras: Lecture[] = [
 		},
 		{
 			num: 0,
-			label: 'Notebook',
+			label: 'Extra 2',
 			title: 'Sparse autoencoders',
 			date: 'Extra',
 			notebooks: [{ file: 'extra_sparse_autoencoders.ipynb' }],

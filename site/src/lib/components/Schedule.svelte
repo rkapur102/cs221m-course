@@ -71,7 +71,7 @@
      Under each lecture's title, on its left edge, its materials, always visible (Michael: materials in
      zero clicks): Slides and a single Notebook open their documents; Readings and Notebooks open a list in
      place. They sit above the row's link. -->
-{#snippet linkedWeek(name: string, to: string, lectures: Lecture[], dated: boolean, label?: string)}
+{#snippet linkedWeek(name: string, to: string, lectures: Lecture[], dated: boolean)}
 	<div class="row linked">
 		<a class="week row-link" data-tap href={to}>{name}</a>
 		<ul class="items">
@@ -79,8 +79,9 @@
 				{@const r = `readings:${lec.title}`}
 				{@const n = `notebooks:${lec.title}`}
 				<li>
-					{#if shown.showDates}<span class="date" aria-hidden={!dated}>{dated ? lec.date : ''}</span>{/if}
-					<span class="num">{label ?? lectureLabel(lec)}</span>
+					<!-- Extras have no dates: no empty slot (on phones it left a gap before the label). -->
+					{#if shown.showDates && dated}<span class="date">{lec.date}</span>{/if}
+					<span class="num">{lectureLabel(lec)}</span>
 					<span class="name">{lec.title}</span>
 					{#if lec.notebooks.length || lec.slides || lec.readings.length}
 						<span class="mats">
@@ -135,8 +136,8 @@
 			</li>
 		{/each}
 
-		<!-- "Extra", since each extra's NOTEBOOK sits right under it ("Notebook" said it twice). -->
-		<li>{@render linkedWeek('Extras', href('/extras'), extras, false, 'Extra')}</li>
+		<!-- Numbered like lectures (Extra 1, Extra 2), as on the Extras page and in the contents. -->
+		<li>{@render linkedWeek('Extras', href('/extras'), extras, false)}</li>
 	</ol>
 </div>
 

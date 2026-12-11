@@ -1,4 +1,4 @@
-import { guestParts, scheduleFor, scheduleWeekAnchor, weeks } from './course';
+import { extras, guestParts, lectureAnchor, lectureLabel, scheduleFor, scheduleWeekAnchor, weeks } from './course';
 import type { View } from './view.svelte.ts';
 
 export interface ContentsItem {
@@ -97,12 +97,12 @@ export function contentsFor(view: View): ContentsGroup[] {
 		byWeek.set(row.week, items);
 	}
 	for (const [n, items] of byWeek) groups.push({ heading: `Week ${n}`, href: `/#${scheduleWeekAnchor(n)}`, items });
+	// The wrap-up pages as headings, like the weeks' lead-ins; Extras lists its notebooks as a week lists lectures.
+	groups.push({ heading: 'Closing', href: '/closing', items: [] });
 	groups.push({
-		heading: 'Wrap-up',
-		items: [
-			{ href: '/closing', label: 'Closing' },
-			{ href: '/extras', label: 'Extras' }
-		]
+		heading: 'Extras',
+		href: '/extras',
+		items: extras.map((x) => ({ href: `/extras#${lectureAnchor(x)}`, label: x.title, tag: lectureLabel(x) }))
 	});
 	return groups;
 }

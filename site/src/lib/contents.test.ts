@@ -23,10 +23,10 @@ describe('contentsFor', () => {
 		expect(new Set(labels).size).toBe(labels.length);
 	});
 	it('continues the weeks with the guest and project sessions in the Course archive view only', () => {
-		expect(contentsFor('self').map((g) => g.heading)).toEqual(['Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Wrap-up']);
+		expect(contentsFor('self').map((g) => g.heading)).toEqual(['Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Closing', 'Extras']);
 		const groups = contentsFor('enrolled');
 		expect(groups.map((g) => g.heading)).toEqual([
-			'Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Wrap-up'
+			'Home', 'Week 1: Lead-In', 'Week 2: Lead-In', 'Week 3: Lead-In', 'Week 4: Lead-In', 'Week 5: Lead-In', 'Week 6', 'Week 7', 'Week 8', 'Week 9', 'Week 10', 'Closing', 'Extras'
 		]);
 		const week7 = groups.find((g) => g.heading === 'Week 7')!;
 		expect(week7.href).toBe('/#schedule-week-7');
@@ -40,8 +40,13 @@ describe('contentsFor', () => {
 			href: '/#schedule-week-10', label: 'Presentations', tag: 'Project'
 		});
 	});
-	it('ends with the wrap-up pages', () => {
-		expect(contentsFor('self').at(-1)!.items.map((i) => i.href)).toEqual(['/closing', '/extras']);
+	it('ends with the wrap-up pages, Extras listing its notebooks', () => {
+		const groups = contentsFor('self');
+		expect(groups.slice(-2).map((g) => g.href)).toEqual(['/closing', '/extras']);
+		expect(groups.at(-1)!.items).toEqual([
+			{ href: '/extras#extra-1', label: 'Pragmatic inference and Rational Speech Acts', tag: 'Extra 1' },
+			{ href: '/extras#extra-2', label: 'Sparse autoencoders', tag: 'Extra 2' }
+		]);
 	});
 	it('gives Logistics and the FAQ their parts in the Course archive view', () => {
 		const home = contentsFor('enrolled')[0].items;

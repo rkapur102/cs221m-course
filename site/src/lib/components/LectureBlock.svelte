@@ -1,13 +1,13 @@
 <script lang="ts">
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import { citeEnd, colabUrl, lectureLabel, slidesUrl, type Lecture } from '../course';
+	import { citeEnd, colabUrl, lectureAnchor, lectureLabel, slidesUrl, type Lecture } from '../course';
 	import { href, linkHref } from '../paths';
 
 	let { lecture }: { lecture: Lecture } = $props();
 </script>
 
-<!-- Anchor for the navigator's contents menu (extras notebooks have no lecture number). -->
-<section class="lecture" id={lecture.label ? undefined : `lecture-${lecture.num}`}>
+<!-- Anchor for the navigator's contents menu (lecture-7, extra-1). -->
+<section class="lecture" id={lectureAnchor(lecture)}>
 	<!-- As on the schedule: the cardinal label above the title. -->
 	<h2><span class="kicker">{lectureLabel(lecture)}</span> {lecture.title}</h2>
 
@@ -29,7 +29,7 @@
 
 	{#if lecture.readings.length > 0}
 		<div class="supplemental">
-			<h3>Readings</h3>
+			<h3>Suggested readings</h3>
 			<ul class="readings">
 				{#each lecture.readings as r}
 					<li>

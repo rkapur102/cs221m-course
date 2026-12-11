@@ -13,7 +13,7 @@ describe('course', () => {
 		expect(weeks.map((w) => w.lectures.map((l) => l.num))).toEqual([[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]]);
 	});
 	it('labels', () => {
-		expect(lectureLabel(extras[0])).toBe('Notebook');
+		expect(lectureLabel(extras[0])).toBe('Extra 1');
 		expect(lectureLabel(weeks[0].lectures[0])).toBe('Lecture 1');
 	});
 	it('slides flags', () => {
