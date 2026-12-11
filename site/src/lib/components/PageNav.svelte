@@ -115,11 +115,11 @@
 		return () => mq.removeEventListener('change', sync);
 	});
 
-	/* On the homepage on a phone, the bar waits until the reader scrolls a little (as Notion's does), so
+	/* On the homepage, on every screen, the bar waits until the reader scrolls a little (as Notion's does), so
 	   the first screen is the hero alone; back at the top it steps away again. */
 	const HOLD_UNTIL_REM = 3;
 	let nearTop = $state(true);
-	const held = $derived(phone && path === '/' && nearTop && !open);
+	const held = $derived(path === '/' && nearTop && !open);
 	function trackTop() {
 		nearTop = window.scrollY < HOLD_UNTIL_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
 	}

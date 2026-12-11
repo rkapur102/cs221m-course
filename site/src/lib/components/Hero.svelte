@@ -260,10 +260,9 @@
 			subEl.getBoundingClientRect().bottom - subLift - hero.getBoundingClientRect().top - subBelowBaseline - titleNow - subNow + subRoom;
 		// From the top of the cue's capitals to the bottom of the hero.
 		const tail = foot.getBoundingClientRect().height - cueCapInset;
-		// No room is kept for the floating navigator, on any screen: the plots fill the first screen down to
-		// the buttons, which may sit under the navigator until the glide down (desktop) or a short scroll
-		// (phones); its Next goes to Week 1, as Begin does. One room for every width, so the plots never
-		// shrink as the window widens.
+		// No room is kept for the floating navigator, on any screen: on the homepage it waits for a short
+		// scroll (PageNav), so the first screen is the hero alone, down to the buttons. One room for every
+		// width, so the plots never shrink as the window widens.
 		const room = vh - head - titleEnvelope(vw, rem) - tail - 2 * gap;
 
 		// Every size here changes in one direction with the screen: as it narrows the plots only shrink
