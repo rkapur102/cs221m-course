@@ -136,7 +136,7 @@
 			</li>
 		{/each}
 
-		<!-- Numbered like lectures (Extra 1, Extra 2), as on the Extras page and in the contents. -->
+		<!-- Numbered like lectures (Topic 1, Topic 2: a third word, as Week and Lecture are two), as on the Extras page and in the contents. -->
 		<li>{@render linkedWeek('Extras', href('/extras'), extras, false)}</li>
 	</ol>
 </div>

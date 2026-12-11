@@ -6,7 +6,7 @@
 	let { lecture }: { lecture: Lecture } = $props();
 </script>
 
-<!-- Anchor for the navigator's contents menu (lecture-7, extra-1). -->
+<!-- Anchor for the navigator's contents menu (lecture-7, topic-1). -->
 <section class="lecture" id={lectureAnchor(lecture)}>
 	<!-- As on the schedule: the cardinal label above the title. -->
 	<h2><span class="kicker">{lectureLabel(lecture)}</span> {lecture.title}</h2>

@@ -274,7 +274,7 @@ export const guestRows: ScheduleRow[] = [
 export const extras: Lecture[] = [
 		{
 			num: 0,
-			label: 'Extra 1',
+			label: 'Topic 1',
 			title: 'Pragmatic inference and Rational Speech Acts',
 			date: 'Extra',
 			notebooks: [{ file: 'extra_rsa_pragmatics.ipynb' }],
@@ -288,7 +288,7 @@ export const extras: Lecture[] = [
 		},
 		{
 			num: 0,
-			label: 'Extra 2',
+			label: 'Topic 2',
 			title: 'Sparse autoencoders',
 			date: 'Extra',
 			notebooks: [{ file: 'extra_sparse_autoencoders.ipynb' }],

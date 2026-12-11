@@ -44,8 +44,8 @@ describe('contentsFor', () => {
 		const groups = contentsFor('self');
 		expect(groups.slice(-2).map((g) => g.href)).toEqual(['/closing', '/extras']);
 		expect(groups.at(-1)!.items).toEqual([
-			{ href: '/extras#extra-1', label: 'Pragmatic inference and Rational Speech Acts', tag: 'Extra 1' },
-			{ href: '/extras#extra-2', label: 'Sparse autoencoders', tag: 'Extra 2' }
+			{ href: '/extras#topic-1', label: 'Pragmatic inference and Rational Speech Acts', tag: 'Topic 1' },
+			{ href: '/extras#topic-2', label: 'Sparse autoencoders', tag: 'Topic 2' }
 		]);
 	});
 	it('gives Logistics and the FAQ their parts in the Course archive view', () => {
