@@ -97,7 +97,14 @@
 		};
 		const timer = setTimeout(async () => {
 			const from = window.scrollY;
-			const to = Math.max(0, target.getBoundingClientRect().top + from - 16);
+			// The heading lands one section gap below the top edge, the room it has under the buttons, so
+			// the description arrives with space around it (a contents jump lands closer, at 1rem).
+			const sectionGap = parseFloat(getComputedStyle(target).getPropertyValue('--section-gap')) * parseFloat(getComputedStyle(document.documentElement).fontSize) || 48;
+			// Its laid-out position: the section may still be partway through fading up (a transform), which a
+			// measured box would include.
+			let top = 0;
+			for (let el: HTMLElement | null = target; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
+			const to = Math.max(0, top - sectionGap);
 			await animate(
 				SCROLL_MS,
 				(t) => {
@@ -528,7 +535,7 @@
 
 	<div class="foot">
 		<!-- Always laid out so the plots do not shift when the cues appear after the intro. A pair (Chris's
-		     primary and secondary buttons): Begin starts the course, Details scrolls down this page. -->
+		     primary and secondary buttons), stacked: Begin starts the course, Details scrolls down this page. -->
 		<PillLink class={cueClass} href={href('/week/1')} tabindex={started && !done ? -1 : 0}>Begin</PillLink>
 		<PillLink variant="secondary" icon={ArrowDown} bind:el={cueEl} class={cueClass} href="#about" tabindex={started && !done ? -1 : 0}>Details</PillLink>
 	</div>
@@ -697,10 +704,11 @@
 		flex: 0 0 auto;
 		/* The page's first section starts one section gap below the buttons. */
 		padding-bottom: var(--section-gap);
-		display: flex;
-		align-items: center;
+		/* Begin on top of Details, one column as wide as the wider pill, both stretched to it. */
+		display: grid;
+		grid-template-columns: max-content;
 		justify-content: center;
-		gap: 1.25rem;
+		gap: 0.75rem;
 	}
 
 	/* The look comes from .btn-primary / .btn-secondary (app.css); here only the intro's timing. */

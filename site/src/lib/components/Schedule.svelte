@@ -27,23 +27,14 @@
 	<span class="name">{title}</span>
 {/snippet}
 
-<!-- A week of the course (or Extras): the row links to its first page, and its Materials pill opens each
-     lecture's notebook, slides and readings right here, without leaving the page (Michael: materials in
-     one click). The link covers the row (::after); the pill and the materials sit above it. -->
+<!-- A week of the course (or Extras): the row links to its first page, and its Materials pill, under the
+     lectures, opens each lecture's notebook, slides and readings right here, without leaving the page
+     (Michael: materials in one click). The link covers the row (::after); the pill and the materials sit
+     above it. -->
 {#snippet linkedWeek(key: string, name: string, to: string, lectures: Lecture[], dated: boolean)}
 	{@const open = openMaterials[key] ?? false}
 	<div class="row linked">
-		<div class="side">
-			<a class="week row-link" data-tap href={to}>{name}</a>
-			<button
-				type="button"
-				class="tag materials-toggle"
-				aria-expanded={open}
-				aria-label={`${name} materials`}
-				onclick={() => (openMaterials[key] = !open)}
-				><span class="label">Materials</span><ChevronDown class="chev" size="0.83rem" strokeWidth={2} aria-hidden="true" /></button
-			>
-		</div>
+		<a class="week row-link" data-tap href={to}>{name}</a>
 		<ul class="items">
 			{#each lectures as lec (lec.title)}
 				<li>
@@ -80,6 +71,15 @@
 				</li>
 			{/each}
 		</ul>
+		<!-- Under the lectures it opens, on their left edge, at every width. -->
+		<button
+			type="button"
+			class="tag materials-toggle"
+			aria-expanded={open}
+			aria-label={`${name} materials`}
+			onclick={() => (openMaterials[key] = !open)}
+			><span class="label">Materials</span><ChevronDown class="chev" size="0.83rem" strokeWidth={2} aria-hidden="true" /></button
+		>
 		<span class="arrow" aria-hidden="true"><ArrowRight size="1.1em" strokeWidth={1.75} /></span>
 	</div>
 {/snippet}
@@ -202,15 +202,15 @@
 		background: rgba(196, 101, 45, 0.06);
 	}
 
-	/* The week's name with its Materials pill below it. */
-	.side {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.7rem;
+	/* The Materials pill: in the lectures' column, below them, on the "Lecture N" labels' left edge. */
+	.materials-toggle {
+		grid-column: 2;
+		grid-row: 2;
+		justify-self: start;
+		margin-top: 0.25rem;
 	}
 
-	.side .tag,
+	.materials-toggle,
 	.materials {
 		position: relative;
 		z-index: 1;
@@ -340,6 +340,9 @@
 	}
 
 	.arrow {
+		/* Centered on the whole row, its Materials pill included. */
+		grid-column: 3;
+		grid-row: 1 / span 2;
 		display: inline-flex;
 		align-self: center;
 		justify-self: end;
@@ -362,17 +365,15 @@
 			--row-pad: 0.5rem;
 		}
 
-		.week,
-		.side {
+		.week {
 			grid-column: 1;
 			grid-row: 1;
 		}
 
-		/* Phones: the pill beside the week's name. */
-		.side {
-			flex-direction: row;
-			align-items: center;
-			gap: 0.75rem;
+		/* Phones: the pill under the lectures, as on wide screens. */
+		.materials-toggle {
+			grid-column: 1;
+			grid-row: 3;
 		}
 
 		/* The materials take the row's full width, under the label and title. */
@@ -385,10 +386,10 @@
 			grid-row: 2;
 		}
 
-		/* Span the week heading and its items, so the arrow sits centered on the whole row. */
+		/* Span the week heading, its items and the pill, so the arrow sits centered on the whole row. */
 		.arrow {
 			grid-column: 2;
-			grid-row: 1 / span 2;
+			grid-row: 1 / span 3;
 		}
 
 		.dated .items li {
@@ -494,10 +495,13 @@
 		}
 	}
 	/* The Materials pill and the lecture pills stand on their own lines, not beside a name. */
-	.side .tag,
+	.materials-toggle,
 	.mat-buttons .tag {
 		margin: 0;
 		top: 0;
+	}
+	.materials-toggle {
+		margin-top: 0.25rem;
 	}
 
 	/* Too narrow for "Supplemental readings" on one line (most phones): the label takes two lines and the
