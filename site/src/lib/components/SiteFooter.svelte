@@ -5,13 +5,13 @@
 	import { href } from '../paths';
 
 	// Questions go to Rhea, Amir and Siri directly, in place of the Spring 2026 staff list (Amir's ask).
-	const contacts = ['rhea.k@stanford.edu', 'amirzur@stanford.edu', 'svatsavaya@anthropic.com'];
+	const contacts = ['rheak@stanford.edu', 'amirzur@stanford.edu', 'svatsavaya@anthropic.com'];
 </script>
 
 {#snippet questions()}
 	<p>
 		Questions? Please email
-		{#each contacts as c, i}<a href="mailto:{c}">{c}</a>{i < contacts.length - 2 ? ', ' : i === contacts.length - 2 ? ', or ' : ''}{/each}.
+		{#each contacts as c, i}<a href="mailto:{c}">{c}</a>{i < contacts.length - 2 ? ', ' : i === contacts.length - 2 ? ', and ' : ''}{/each}.
 	</p>
 {/snippet}
 

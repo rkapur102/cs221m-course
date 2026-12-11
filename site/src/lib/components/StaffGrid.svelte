@@ -2,6 +2,8 @@
 	// The Stanford S with a white tree, as in the tab icon.
 	import stanfordBadge from '../../../../images/stanford_s_white_tree.png';
 	import goodfireBadge from '../../../../images/goodfire_logo.PNG';
+	// Anthropic's symbol, from Simple Icons (simple-icons 16.40.0, its brand color #191919).
+	import anthropicBadge from '../../../../images/anthropic_logo.svg';
 	import icard from '../../../../images/thomas_icard.png';
 	import geiger from '../../../../images/atticus_geiger.jpg';
 	import zur from '../../../../images/amir_zur.jpg';
@@ -12,7 +14,7 @@
 	import kapur from '../../../../images/rhea_kapur.jpg';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 
-	type Org = 'Stanford' | 'Goodfire';
+	type Org = 'Stanford' | 'Goodfire' | 'Anthropic';
 	interface Member {
 		name: string;
 		role: string;
@@ -42,14 +44,15 @@
 		{
 			name: 'Siri Vatsavaya',
 			role: 'Course Manager',
-			org: 'Goodfire',
+			// Now at Anthropic.
+			org: 'Anthropic',
 			photo: vatsavaya,
 			position: 'center 30%',
 			url: 'https://www.linkedin.com/in/srihita-vatsavaya-40a53579/'
 		}
 	];
 
-	const badges: Record<Org, string> = { Stanford: stanfordBadge, Goodfire: goodfireBadge };
+	const badges: Record<Org, string> = { Stanford: stanfordBadge, Goodfire: goodfireBadge, Anthropic: anthropicBadge };
 </script>
 
 <ul class="staff">
