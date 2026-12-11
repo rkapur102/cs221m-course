@@ -117,6 +117,9 @@
 }
 
 html {
+	/* Italics come only from the font's own slant axis, capped at 5 degrees (@font-face above). Without this,
+	   the browser added a steeper fake slant of its own on top, so italics leaned far more than 5 degrees. */
+	font-synthesis-style: none;
 	background: var(--bg);
 	/* No grey box on tap (iOS): controls show the site's own feedback instead (the soft orange fill,
 	   tap.ts). */
