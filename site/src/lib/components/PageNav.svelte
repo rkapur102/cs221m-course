@@ -101,6 +101,24 @@
 	});
 	const inView = (h: string) => pageOf(h) === path && decodeURIComponent(h.split('#')[1] ?? '') === activeId;
 
+	/* The bar names where the reader is, as the contents mark it: the page, then the section in view once one
+	   is (Home: "Schedule", "Office hours"; a week's materials: "Week 4: Lecture 8"; Extras: "Extras: Topic 2";
+	   a guest week on the schedule: "Week 6"). */
+	const here = $derived.by(() => {
+		if (activeId === null) return null;
+		for (const g of groups) {
+			for (const item of g.items) {
+				for (const x of [item, ...(item.children ?? [])]) {
+					if (!inView(x.href)) continue;
+					if (path === '/') return x.tag ? g.heading : x === item ? (item.short ?? item.label) : x.label;
+					const page = current?.label.split(':')[0];
+					return page && x.tag ? `${page}: ${x.tag}` : x.label;
+				}
+			}
+		}
+		return null;
+	});
+
 	let open = $state(false);
 	let dock: HTMLDivElement | undefined = $state();
 	let card: HTMLDivElement | undefined = $state();
@@ -252,7 +270,7 @@
 
 		<button class="current" aria-expanded={open} aria-controls="contents" onclick={toggle}>
 			<List size="0.86rem" strokeWidth={1.75} aria-hidden="true" />
-			<span class="label">{current?.label ?? (path === '/' ? 'Home' : 'Contents')}</span>
+			<span class="label">{here ?? current?.label ?? (path === '/' ? 'Home' : 'Contents')}</span>
 		</button>
 
 		{#if nav.next}
@@ -343,6 +361,7 @@
 										class="item"
 										href={href(item.href)}
 										aria-current={item.href === path ? 'page' : inView(item.href) ? 'location' : undefined}
+										class:here={item.href === path && activeId === null}
 										onclick={() => pick(item.href)}
 									>
 										<span class="tag">{item.tag ?? ''}</span>
@@ -614,12 +633,14 @@
 		font-weight: var(--ui-weight);
 		white-space: nowrap;
 	}
+	/* A page's own row is marked until one of its sections is (Materials, then the lecture in view), as the
+	   week's heading is. */
 	.item[aria-current='location'],
-	.item[aria-current='page'] {
+	.item.here {
 		color: var(--cardinal);
 	}
 	.item[aria-current='location'] .text,
-	.item[aria-current='page'] .text {
+	.item.here .text {
 		font-weight: 500;
 	}
 

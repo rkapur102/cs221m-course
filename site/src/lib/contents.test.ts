@@ -8,10 +8,11 @@ describe('contentsFor', () => {
 			'/#about', '/#schedule', '/#staff', '/#logistics', '/#faq'
 		]);
 	});
-	it('week headings open the lead-in and list the real lectures', () => {
+	it('week headings open the lead-in, then list Materials and the real lectures', () => {
 		const week2 = contentsFor('self').find((g) => g.heading === 'Week 2: Lead-In')!;
 		expect(week2.href).toBe('/week/2');
 		expect(week2.items).toEqual([
+			{ href: '/week/2/materials', label: 'Materials' },
 			{ href: '/week/2/materials#lecture-3', label: 'Behavioral analysis and input attribution', tag: 'Lecture 3' },
 			{ href: '/notebooks/behavioral-analysis', label: 'Notebook' },
 			{ href: '/week/2/materials#lecture-4', label: 'Probes for decoding activations', tag: 'Lecture 4' },
@@ -27,9 +28,8 @@ describe('contentsFor', () => {
 		const items = contentsFor('enrolled').flatMap((g) => g.items);
 		const labels = items.map((i) => i.label);
 		expect(labels).not.toContain('Lead-In');
-		expect(labels).not.toContain('Materials');
-		// Only the notebook rows under their lectures share a name.
-		const named = labels.filter((l) => l !== 'Notebook');
+		// Only each week's Materials row and the notebook rows under their lectures share a name.
+		const named = labels.filter((l) => l !== 'Notebook' && l !== 'Materials');
 		expect(new Set(named).size).toBe(named.length);
 	});
 	it('continues the weeks with the guest and project sessions in the Course archive view only', () => {

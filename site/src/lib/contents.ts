@@ -83,10 +83,15 @@ export function contentsFor(view: View): ContentsGroup[] {
 			// Named for the page it opens, as the navigator's bar names it.
 			heading: `Week ${w.n}: Lead-In`,
 			href: `/week/${w.n}`,
-			items: w.lectures.flatMap((l) => [
-				{ href: `/week/${w.n}/materials#lecture-${l.num}`, label: l.title, tag: `Lecture ${l.num}` },
-				...notebookRows(l)
-			])
+			// In the course's order: the lead-in (the heading), its Materials page, then each lecture on that page
+			// with its notebooks under it.
+			items: [
+				{ href: `/week/${w.n}/materials`, label: 'Materials' },
+				...w.lectures.flatMap((l) => [
+					{ href: `/week/${w.n}/materials#lecture-${l.num}`, label: l.title, tag: `Lecture ${l.num}` },
+					...notebookRows(l)
+				])
+			]
 		});
 	}
 	// Course archive view: the guest weeks continue the course's own week numbering, as on the schedule. Each week
