@@ -62,10 +62,10 @@
 
 	/**
 	 * Every row the same height (the grid lines behind fall evenly between rows): as tall as the tallest
-	 * person (photo, name and role, however many lines each takes), plus the cell's padding. In each row the
-	 * tallest person is centered in their cell and the others' photos line up with theirs, so photos stay
-	 * level across a row and every block of text reads as centered in its box. Measured, since only the
-	 * page knows where a name or role breaks; without it (before the script runs) the CSS fallback holds.
+	 * person (photo, name and role, however many lines each takes), plus the cell's padding. Each person,
+	 * from the top of the photo to the end of the role, is centered up and down in their own cell (Rhea).
+	 * Measured, since only the page knows where a name or role breaks; without it (before the script runs)
+	 * the CSS fallback holds.
 	 */
 	function centerRows(ul: HTMLUListElement) {
 		const items = [...ul.children] as HTMLElement[];
@@ -80,17 +80,15 @@
 			const pad = parseFloat(getComputedStyle(ul).getPropertyValue('--cell-pad')) * parseFloat(getComputedStyle(document.documentElement).fontSize);
 			const row = tallest + 2 * pad;
 			ul.style.setProperty('--row', `${row}px`);
-			// Group by grid row (the same top), then center each row's tallest.
-			const rows = new Map<number, number[]>();
-			items.forEach((li, i) => rows.set(li.offsetTop, [...(rows.get(li.offsetTop) ?? []), i]));
-			for (const members of rows.values()) {
-				const top = (row - Math.max(...members.map((i) => heights[i]))) / 2;
-				for (const i of members) items[i].style.paddingTop = `${top}px`;
-			}
+			items.forEach((li, i) => (li.style.paddingTop = `${(row - heights[i]) / 2}px`));
 		};
 		layout();
-		const observer = new ResizeObserver(layout);
+		// Again whenever the grid or any name or role changes size: the window, a font arriving late, a reload
+		// of the page's styles. (The grid alone is not enough: rows hold their height while the text inside
+		// grows.)
+		const observer = new ResizeObserver(() => requestAnimationFrame(layout));
 		observer.observe(ul);
+		for (const el of ul.querySelectorAll('.name, .role')) observer.observe(el);
 		document.fonts?.ready.then(layout);
 		return { destroy: () => observer.disconnect() };
 	}
