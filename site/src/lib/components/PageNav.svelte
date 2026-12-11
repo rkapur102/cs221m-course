@@ -246,7 +246,8 @@
 				{/if}
 			</a>
 		{:else}
-			<span class="arrow off" aria-hidden="true"><ArrowGlyph side="back" /></span>
+			<!-- Nothing comes before home: the page's logo mark, greyed, since home is where you are. -->
+			<span class="arrow off" aria-hidden="true">{@render homeMark(1)}</span>
 		{/if}
 
 		<button class="current" aria-expanded={open} aria-controls="contents" onclick={toggle}>
