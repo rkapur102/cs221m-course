@@ -26,9 +26,10 @@
 	font-family: 'Geologica';
 	src: url('/fonts/Geologica-Variable.woff2') format('woff2');
 	font-weight: 100 900;
-	/* Its slant axis goes to 12 degrees, which reads as a mechanical lean; capped at 5, every italic on the
-	   site (emphasis, reading titles, dates) comes out at 5 degrees, a gentle, natural italic. */
-	font-style: oblique 0deg 5deg;
+	/* Its slant axis goes to 12 degrees. Capped at 8, every italic on the site (emphasis, reading titles,
+	   dates) leans 8 degrees, as geometric and humanist sans italics do (measured from their fonts: Futura
+	   7, Avenir 8, Gill Sans 8; neo-grotesques run 10 to 12, serif italics 12 to 17). */
+	font-style: oblique 0deg 8deg;
 	font-display: block;
 }
 
@@ -117,7 +118,7 @@
 }
 
 html {
-	/* Italics come only from the font's own slant axis, capped at 5 degrees (@font-face above). Without this,
+	/* Italics come only from the font's own slant axis, capped at 8 degrees (@font-face above). Without this,
 	   the browser added a steeper fake slant of its own on top, so italics leaned far more than 5 degrees. */
 	font-synthesis-style: none;
 	background: var(--bg);
