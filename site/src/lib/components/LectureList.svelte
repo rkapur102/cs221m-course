@@ -65,7 +65,8 @@
 	.date {
 		margin-left: 0.5em;
 		font-style: italic;
-		color: var(--ink);
+		/* The quieter ink, as the schedule's dates. */
+		color: var(--ink-soft);
 	}
 
 	.title {

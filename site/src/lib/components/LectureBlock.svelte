@@ -92,7 +92,7 @@
 		text-transform: uppercase;
 		letter-spacing: var(--label-tracking);
 		line-height: 1;
-		color: rgba(26, 26, 26, 0.6);
+		color: var(--ink-soft);
 	}
 
 	.readings {

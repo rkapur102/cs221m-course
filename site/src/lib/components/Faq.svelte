@@ -112,7 +112,7 @@
 		display: flex;
 		align-items: center;
 		height: 1lh;
-		color: rgba(26, 26, 26, 0.6);
+		color: var(--ink-soft);
 		transition: color 150ms ease;
 	}
 	.mark :global(svg) {

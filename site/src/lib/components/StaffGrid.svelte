@@ -228,8 +228,8 @@
 		top: 50%;
 		transform: translateY(-50%);
 		margin-left: 0.3em;
-		color: var(--cardinal);
-		opacity: 0.45;
+		/* The quieter ink at rest, as every small icon; red with the name on hover. */
+		color: var(--ink-soft);
 	}
 	.photo {
 		display: block;
@@ -248,7 +248,7 @@
 		text-underline-offset: var(--link-offset);
 	}
 	li:has(a:focus-visible) .name :global(.link-icon) {
-		opacity: 0.85;
+		color: var(--cardinal);
 	}
 	li:has(a:focus-visible) .headshot {
 		outline-color: var(--link-underline);
@@ -263,7 +263,7 @@
 			text-underline-offset: var(--link-offset);
 		}
 		li:has(a:hover) .name :global(.link-icon) {
-			opacity: 0.85;
+			color: var(--cardinal);
 		}
 		li:has(a:hover) .headshot {
 			outline-color: var(--link-underline);

@@ -258,7 +258,7 @@
 		font-weight: 400;
 	}
 
-	/* Dates in italic, as on the week pages, at the label's size, in a quieter ink. */
+	/* Dates in italic, as on the week pages, at the label's size, in the quieter ink. */
 	.date {
 		grid-column: 1;
 		grid-row: 1;
@@ -266,7 +266,7 @@
 		font-size: 0.875rem;
 		font-style: italic;
 		font-weight: var(--ui-weight);
-		color: rgba(26, 26, 26, 0.6);
+		color: var(--ink-soft);
 		white-space: nowrap;
 	}
 
@@ -317,7 +317,7 @@
 		text-transform: uppercase;
 		letter-spacing: var(--label-tracking);
 		line-height: 1;
-		color: rgba(26, 26, 26, 0.6);
+		color: var(--ink-soft);
 		white-space: nowrap;
 		text-decoration: none;
 		cursor: pointer;
@@ -396,11 +396,11 @@
 		align-self: start;
 		height: 1lh;
 		justify-self: end;
-		color: var(--gf-orange);
-		opacity: 0.45;
+		/* The quieter ink at rest, as every small icon; red on hover, as the materials. */
+		color: var(--ink-soft);
 		transition:
 			transform 160ms ease,
-			opacity 160ms ease;
+			color 160ms ease;
 	}
 
 	/* Weeks away from the pointer (proximity.ts) lighten by color, not opacity, so the labels stay a red. */
@@ -419,7 +419,7 @@
 
 	.linked:has(.row-link:hover) .arrow,
 	.linked:has(.row-link:focus-visible) .arrow {
-		opacity: 1;
+		color: var(--cardinal);
 		transform: translateX(3px);
 	}
 

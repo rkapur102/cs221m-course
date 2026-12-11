@@ -42,6 +42,8 @@
 	/* Secondary text uses the same black as body text (no gray). */
 	--muted: #1a1a1a;
 	/* Quiet text in the third font ("Sponsored by" in the footer): ink at 80%. */
+	/* The one quieter ink (Rhea: no lighter grey anywhere): "Sponsored by", dates, the schedule's materials,
+	   the Suggested readings label, and every small icon at rest. */
 	--ink-soft: rgba(26, 26, 26, 0.8);
 	/* The outbound-link icon (Lucide's external-link, as on the buttons), for links in text (below). */
 	--outbound-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");
@@ -223,7 +225,6 @@ textarea {
 	background: currentColor;
 	-webkit-mask: var(--outbound-icon) center / contain no-repeat;
 	mask: var(--outbound-icon) center / contain no-repeat;
-	opacity: 0.75;
 }
 
 /* Returning enrolled visitors: hold the prerendered self-paced page back until the view has switched. */
