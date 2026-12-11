@@ -209,6 +209,24 @@
 
 <svelte:window {onkeydown} {onpointerdown} onscroll={spy} onresize={spy} onwheel={unpin} ontouchmove={unpin} onkeydowncapture={unpin} />
 
+<!-- Wherever an arrow leads home: the site's logo mark, drawn like the top bar's (its trajectory), at the
+     arrow's size, redrawing on hover as the arrows do. -->
+{#snippet homeMark(draw: number)}
+	<span class="home-mark">
+		<Trajectory
+			storyIds={[courseStoryId]}
+			{draw}
+			centerDrawn
+			fitCircle={0.36}
+			simplify={3}
+			showCloud={false}
+			showLabels={false}
+			gradients={[pathGradients[0]]}
+			lineScale={1.1}
+		/>
+	</span>
+{/snippet}
+
 <div class="dock" class:held bind:this={dock}>
 	<nav class="pill" aria-label="Course pages" inert={open}>
 		{#if nav.back}
@@ -220,7 +238,12 @@
 				onmouseenter={() => trace('back')}
 				onfocus={() => trace('back')}
 			>
-				<ArrowGlyph side="back" draw={backDraw} />
+				{#if nav.back.href === '/'}
+					<!-- The course starts from home (Week 1's lead-in): the logo mark, as Extras' Next. -->
+					{@render homeMark(backDraw)}
+				{:else}
+					<ArrowGlyph side="back" draw={backDraw} />
+				{/if}
 			</a>
 		{:else}
 			<span class="arrow off" aria-hidden="true"><ArrowGlyph side="back" /></span>
@@ -241,21 +264,8 @@
 				onfocus={() => trace('next')}
 			>
 				{#if nav.next.href === '/'}
-					<!-- The course ends back home (Extras): the site's logo mark, drawn like the top bar's
-					     (its trajectory), at the arrow's size, redrawing on hover as the arrows do. -->
-					<span class="home-mark">
-						<Trajectory
-							storyIds={[courseStoryId]}
-							draw={nextDraw}
-							centerDrawn
-							fitCircle={0.36}
-							simplify={3}
-							showCloud={false}
-							showLabels={false}
-							gradients={[pathGradients[0]]}
-							lineScale={1.1}
-						/>
-					</span>
+					<!-- The course ends back home (Extras): the logo mark. -->
+					{@render homeMark(nextDraw)}
 				{:else}
 					<ArrowGlyph side="next" draw={nextDraw} />
 				{/if}
