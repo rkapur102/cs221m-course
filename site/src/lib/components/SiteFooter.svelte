@@ -4,8 +4,16 @@
 	import { setView, viewState } from '../view.svelte.ts';
 	import { href } from '../paths';
 
-	const email = 'cs221m-spr2526-staff@lists.stanford.edu';
+	// Questions go to Rhea, Amir and Siri directly, in place of the Spring 2026 staff list (Amir's ask).
+	const contacts = ['rhea.k@stanford.edu', 'amirzur@stanford.edu', 'svatsavaya@anthropic.com'];
 </script>
+
+{#snippet questions()}
+	<p>
+		Questions? Please email
+		{#each contacts as c, i}<a href="mailto:{c}">{c}</a>{i < contacts.length - 2 ? ', ' : i === contacts.length - 2 ? ', or ' : ''}{/each}.
+	</p>
+{/snippet}
 
 <footer class="site-footer">
 	<div class="inner">
@@ -18,7 +26,7 @@
 					<a href={href('/#schedule')} onclick={() => setView('self')}>Return to the self-paced course</a>.
 				</p>
 				<p>You can access the <a href="https://github.com/rkapur102/cs221m-course" target="_blank" rel="noopener">course materials on GitHub</a>.</p>
-				<p>Questions? Email the course staff at <a href="mailto:{email}">{email}</a>.</p>
+				{@render questions()}
 			{:else}
 				<p>
 					Based on the
@@ -26,7 +34,7 @@
 					<a href={href('/#schedule')} onclick={() => setView('enrolled')}>Spring 2026 course offering</a>.
 					You can access the <a href="https://github.com/rkapur102/cs221m-course" target="_blank" rel="noopener">course materials on GitHub</a>.
 				</p>
-				<p>Questions? Email the course staff at <a href="mailto:{email}">{email}</a>.</p>
+				{@render questions()}
 			{/if}
 			<p class="credit">
 				Story trajectory visual theme adapted from Goodfire’s
