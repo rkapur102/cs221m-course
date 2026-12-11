@@ -26,10 +26,10 @@
 	font-family: 'Geologica';
 	src: url('/fonts/Geologica-Variable.woff2') format('woff2');
 	font-weight: 100 900;
-	/* Its slant axis goes to 12 degrees. Capped at 10, every italic on the site (emphasis, reading titles,
-	   dates) leans 10 degrees, as Avenir Next, Seravek and Trebuchet do (measured from their fonts; Futura,
-	   Avenir and Gill Sans lean 7 to 8, neo-grotesques 12, serif italics 12 to 17). Rhea's pick after 8. */
-	font-style: oblique 0deg 10deg;
+	/* Its full slant axis: every italic on the site (emphasis, reading titles, dates) leans 12 degrees, the
+	   font's own italic, as Helvetica, SF Pro and Optima lean (measured from their fonts; Avenir Next and
+	   Seravek lean 10, Futura, Avenir and Gill Sans 7 to 8, serif italics 12 to 17). Rhea, after 8 and 10. */
+	font-style: oblique 0deg 12deg;
 	font-display: block;
 }
 
@@ -118,7 +118,7 @@
 }
 
 html {
-	/* Italics come only from the font's own slant axis, capped at 10 degrees (@font-face above). Without this,
+	/* Italics come only from the font's own slant axis, up to 12 degrees (@font-face above). Without this,
 	   the browser added a steeper fake slant of its own on top, so italics leaned far more than 5 degrees. */
 	font-synthesis-style: none;
 	background: var(--bg);
