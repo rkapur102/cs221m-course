@@ -14,7 +14,7 @@
 	import ArrowGlyph from './ArrowGlyph.svelte';
 	import Trajectory from '../trajectory/Trajectory.svelte';
 	import { pathGradients } from '../trajectory/palette';
-	import { courseStoryId } from '../course';
+	import { logo } from '../logo.svelte';
 	import DownGlyph from './DownGlyph.svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { prefersReducedMotion } from '../trajectory/animate';
@@ -209,12 +209,12 @@
 
 <svelte:window {onkeydown} {onpointerdown} onscroll={spy} onresize={spy} onwheel={unpin} ontouchmove={unpin} onkeydowncapture={unpin} />
 
-<!-- Wherever an arrow leads home: the site's logo mark, drawn like the top bar's (its trajectory), at the
-     arrow's size, redrawing on hover as the arrows do. -->
+<!-- Wherever an arrow leads home: the page's own logo mark, the same trajectory as the top bar's (logo.svelte.ts),
+     at the arrow's size, redrawing on hover as the arrows do. -->
 {#snippet homeMark(draw: number)}
 	<span class="home-mark">
 		<Trajectory
-			storyIds={[courseStoryId]}
+			storyIds={[logo.storyId]}
 			{draw}
 			centerDrawn
 			fitCircle={0.36}

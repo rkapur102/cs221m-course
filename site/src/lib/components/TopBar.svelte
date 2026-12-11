@@ -1,7 +1,13 @@
 <script lang="ts">
 	import TrajectoryLogo from './TrajectoryLogo.svelte';
+	import { logo } from '../logo.svelte';
 
 	let { storyId }: { storyId: string } = $props();
+
+	// The navigator's home mark draws this same trajectory (PageNav).
+	$effect.pre(() => {
+		logo.storyId = storyId;
+	});
 </script>
 
 <nav class="topbar" aria-label="Site">
