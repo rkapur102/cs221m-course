@@ -54,7 +54,7 @@
 						<pre><code>{@html block.html}</code></pre>
 						{#if block.more}
 							<details class="more">
-								<summary>Show {lines(block.more)} more lines</summary>
+								<summary><span class="closed">Show {lines(block.more)} more lines</span><span class="opened">Show fewer lines</span></summary>
 								<pre><code>{@html block.more}</code></pre>
 							</details>
 						{/if}
@@ -66,7 +66,7 @@
 								<pre class="text" class:quiet={out.tone === 'quiet'} class:wrap={out.wrap}>{out.head}</pre>
 								{#if out.more}
 									<details class="more">
-										<summary>Show {lines(out.more)} more lines</summary>
+										<summary><span class="closed">Show {lines(out.more)} more lines</span><span class="opened">Show fewer lines</span></summary>
 										<pre class="text" class:quiet={out.tone === 'quiet'} class:wrap={out.wrap}>{out.more}</pre>
 									</details>
 								{/if}
@@ -181,6 +181,17 @@
 
 	.cell {
 		margin: 0.4rem 0 1.9rem;
+	}
+
+	/* The notebook starts the same distance under the header whatever it opens on. */
+	.nb > .md:first-child > :global(:first-child) {
+		margin-top: 0;
+	}
+
+	/* Inline math too wide for a phone's line scrolls in its own line, as display math does. */
+	.md :global(:is(p, li):has(> mjx-container:not([display]))) {
+		overflow-x: auto;
+		overflow-y: hidden;
 	}
 
 	/* ---- The notebook's own text ---- */
@@ -419,9 +430,21 @@
 		font-size: 0.875rem;
 	}
 
+	/* Example boxes the notebook's helpers draw hang like the code panel, their border under its edge. */
+	.out.text > .html:not(:has(table)) {
+		margin-inline: -1.15rem;
+	}
+
+	/* A table keeps its shape on every screen: cells stay on one line and a narrow screen scrolls the box. */
+	.html :global(:is(th, td)) {
+		white-space: nowrap;
+	}
+
 	/* Long printouts, warnings and errors fold away, in the label font, as the pills. */
+	/* Tall enough to tap (about 2rem), drawn where the line was. */
 	.more summary {
-		margin-top: 0.4rem;
+		margin-top: 0.15rem;
+		padding-block: 0.5em;
 		font-family: var(--font-label);
 		font-size: 0.75rem;
 		font-weight: var(--label-regular);
@@ -437,6 +460,11 @@
 	}
 
 	.more[open] summary {
-		margin-bottom: 0.4rem;
+		margin-bottom: 0.15rem;
+	}
+
+	.more[open] > summary .closed,
+	.more:not([open]) > summary .opened {
+		display: none;
 	}
 </style>

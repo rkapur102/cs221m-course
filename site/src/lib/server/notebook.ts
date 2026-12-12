@@ -218,11 +218,8 @@ function renderMarkdown(src: string, ctx: Ctx): string {
 		return `${rule}<h${Math.min(lvl, 4)} id="${id}">${label}</h${Math.min(lvl, 4)}>`;
 	});
 	html = figures(html, ctx);
-	// Tables scroll inside their own box; one of four columns or more steps out a little.
-	html = html.replace(/<table>([\s\S]*?)<\/table>/g, (t, inner: string) => {
-		const cols = (inner.match(/<tr>([\s\S]*?)<\/tr>/)?.[1].match(/<t[hd]\b/g) ?? []).length;
-		return `<div class="table ${cols >= 4 ? 'wide' : 'text'}">${t}</div>`;
-	});
+	// Tables scroll inside their own box; one whose content needs more than the text's width steps out a little.
+	html = html.replace(/<table>[\s\S]*?<\/table>/g, (t) => `<div class="table ${tableTier(t) === 'text' ? 'text' : 'wide'}">${t}</div>`);
 	// Keycap digits in running text ("section 2️⃣") read as plain numbers, as the site sets them.
 	html = html.replace(/([0-9#*])\uFE0F?\u20E3/g, '$1');
 	// Links that leave the site open in a new tab, as everywhere else on it.
@@ -334,10 +331,14 @@ function pngSize(buf: Buffer): { width: number; height: number } {
 /**
  * How far an HTML output steps out: a table by the width its widest row needs (about 7.5px a character at the
  * page's 14px table type, plus each cell's padding), so a small table stays on the text's edge and only a wide
- * one steps out; other HTML (examples laid out by the notebook's own helpers) a step out.
+ * one steps out; other HTML (examples laid out by the notebook's own helpers) stays under its code.
  */
 function htmlTier(html: string): Tier {
-	if (!/<table\b/.test(html)) return 'wide';
+	return /<table\b/.test(html) ? tableTier(html) : 'text';
+}
+
+/** A table's width from its longest cell in each column (math counts as its placeholder, a few characters). */
+function tableTier(html: string): Tier {
 	const strip = (c: string) => c.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').trim();
 	const widths: number[] = [];
 	for (const row of html.match(/<tr[\s\S]*?<\/tr>/g) ?? []) {

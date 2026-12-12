@@ -19,7 +19,10 @@
 	const scale = $derived(native ? Math.min(1, room / native.w) : 1);
 
 	$effect(() => {
-		if (!matchMedia('(hover: hover) and (pointer: fine)').matches && src) return;
+		// On a touch screen a chart without a saved picture still draws, but as a still image, so a finger on it
+		// scrolls the page.
+		const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+		if (!fine && src) return;
 		let gone = false;
 		const ro = new ResizeObserver(() => (room = frame.parentElement!.clientWidth));
 		ro.observe(frame.parentElement!);
@@ -44,11 +47,11 @@
 					// As Colab draws it, at the notebook's size; where the column is narrower the whole chart,
 					// type included, is scaled down together (as its saved image is), so the plot is never crushed.
 					native = { w: own.width, h: own.height };
-					await Plotly.newPlot(box, fig.data, { ...own, ...style, autosize: false }, { displayModeBar: false, scrollZoom: false });
+					await Plotly.newPlot(box, fig.data, { ...own, ...style, autosize: false }, { displayModeBar: false, scrollZoom: false, staticPlot: !fine });
 				} else {
 					// No size set: the column's width, at the saved image's proportions.
 					const h = width && height ? Math.round((room * height) / width) : (own.height ?? 450);
-					await Plotly.newPlot(box, fig.data, { ...own, ...style, width: undefined, autosize: true, height: h }, { displayModeBar: false, responsive: true, scrollZoom: false });
+					await Plotly.newPlot(box, fig.data, { ...own, ...style, width: undefined, autosize: true, height: h }, { displayModeBar: false, responsive: true, scrollZoom: false, staticPlot: !fine });
 				}
 				live = true;
 			},
