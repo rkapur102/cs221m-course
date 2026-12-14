@@ -38,7 +38,12 @@
 					landed = landedY > 0;
 				} catch (e) {}
 				if (landed) document.documentElement.dataset.landed = '';
-				var still = !location.hash && !landed && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				// Once a visit: after the first time in a session the homepage shows drawn, with no intro.
+				var seen = false;
+				try {
+					seen = sessionStorage.getItem('cs221m-intro-seen') === '1';
+				} catch (e) {}
+				var still = !location.hash && !landed && !seen && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 				if (here === home && still) {
 					document.documentElement.dataset.intro = 'playing';
 					setTimeout(function () {
@@ -61,7 +66,7 @@
 		<link href="/cs221m-course/_app/immutable/chunks/DclECHGd.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/DrVIFMI7.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/C3-hE2Gq.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/entry/app.ByrOe6us.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/entry/app.D7kRu-Qc.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/nodes/0.CdHLgw2c.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/XKyaHtl9.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/BIa6X1S1.js" rel="modulepreload">
@@ -76,17 +81,17 @@
 		<div style="display: contents">
 			<script>
 				{
-					__sveltekit_1yribti = {
+					__sveltekit_mkiglt = {
 						base: "/cs221m-course",
-						version: "1797279430154",
+						version: "1797280021757",
 						assets: "/cs221m-course"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/cs221m-course/_app/immutable/entry/start.HvMBimdn.js").then(async (kit) => {
-						kit.init(__sveltekit_1yribti);
-						const app = await import("/cs221m-course/_app/immutable/entry/app.ByrOe6us.js");
+						kit.init(__sveltekit_mkiglt);
+						const app = await import("/cs221m-course/_app/immutable/entry/app.D7kRu-Qc.js");
 						kit.start(app, element);
 					});
 				}
