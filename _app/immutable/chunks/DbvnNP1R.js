@@ -234,12 +234,16 @@ var e=({status:e,message:t})=>`<!doctype html>
 						<a href="mailto:svatsavaya@anthropic.com">svatsavaya@anthropic.com</a>.
 					</p>
 					<p>
-						The trajectory visuals come from Goodfire’s
+						Trajectory visuals come from Goodfire’s
 						“<a href="https://www.goodfire.com/research/stories-in-space" target="_blank" rel="noopener">Meandering on Manifolds</a>”
 						(<a href="https://arxiv.org/abs/2605.12412" target="_blank" rel="noopener">Bigelow et al., 2026</a>). Each line follows a
-						language model’s activations as it reads a story, and each dot is a sentence from one of those stories, colored by the
-						emotion it was rated as expressing most. Navigation style inspired by
-						Notion’s “<a href="https://www.notion.com/a-new-shape-for-work#why-factories-matter" target="_blank" rel="noopener">A new shape for work</a>.”
+						language model’s activations as it reads a story. Each dot is a sentence from one of these stories, colored by the emotion
+						it was rated as expressing most.
+					</p>
+					<p>
+						Navigation style inspired by Notion’s
+						“<a href="https://www.notion.com/a-new-shape-for-work#why-factories-matter" target="_blank" rel="noopener">A new shape for work</a>”
+						and Anthropic’s <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noopener">Claude Fable 5.2 and Mythos 5.2 announcement</a>.
 					</p>
 					<p>Special thanks to <a href="https://x.com/reathchris" target="_blank" rel="noopener">Chris Reath</a> for design feedback.</p>
 				</div>
