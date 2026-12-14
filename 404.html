@@ -38,12 +38,7 @@
 					landed = landedY > 0;
 				} catch (e) {}
 				if (landed) document.documentElement.dataset.landed = '';
-				// Once a visit: after the first time in a session the homepage shows drawn, with no intro.
-				var seen = false;
-				try {
-					seen = sessionStorage.getItem('cs221m-intro-seen') === '1';
-				} catch (e) {}
-				var still = !location.hash && !landed && !seen && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+				var still = !location.hash && !landed && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 				if (here === home && still) {
 					document.documentElement.dataset.intro = 'playing';
 					setTimeout(function () {
@@ -66,13 +61,13 @@
 		<link href="/cs221m-course/_app/immutable/chunks/DclECHGd.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/DrVIFMI7.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/C3-hE2Gq.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/entry/app.D7kRu-Qc.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/nodes/0.CdHLgw2c.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/entry/app.BE_iYvkq.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/nodes/0.DbID3k1q.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/XKyaHtl9.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/chunks/BIa6X1S1.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/chunks/CHuFy3mS.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/C9u5yejD.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/D_Cqk-Li.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/qmiFME5i.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/chunks/CbUJbn17.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/chunks/CYyl7b0A.js" rel="modulepreload">
 		
 		<link href="/cs221m-course/_app/immutable/assets/logo.BH4PHRAb.css" rel="stylesheet">
 		<link href="/cs221m-course/_app/immutable/assets/0.Cfy8Xfyo.css" rel="stylesheet">
@@ -81,17 +76,17 @@
 		<div style="display: contents">
 			<script>
 				{
-					__sveltekit_mkiglt = {
+					__sveltekit_121iv7c = {
 						base: "/cs221m-course",
-						version: "1797280021757",
+						version: "1797280506369",
 						assets: "/cs221m-course"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/cs221m-course/_app/immutable/entry/start.HvMBimdn.js").then(async (kit) => {
-						kit.init(__sveltekit_mkiglt);
-						const app = await import("/cs221m-course/_app/immutable/entry/app.D7kRu-Qc.js");
+						kit.init(__sveltekit_121iv7c);
+						const app = await import("/cs221m-course/_app/immutable/entry/app.BE_iYvkq.js");
 						kit.start(app, element);
 					});
 				}
