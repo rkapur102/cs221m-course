@@ -6,15 +6,15 @@ In this course, we will provide a broad and deep introduction to interpretabilit
 
 We'll open the first week of the course with an overview of the questions that drive mechanistic interpretability, and a discussion on how different questions address different levels of explanations. Then, we'll start with the first notebook of the course, which will provide a technical review of language models, to establish the background we'll need to introduce the methods in this course.
 
-**Lecture 1: Introduction**
+### Lecture 1: Introduction
 
 We'll open the course on a broad picture of mechanistic interpretability, bridging between questions in the cognitive sciences to questions about AI systems. This lecture will give an overview of recent research in the field, and exciting questions to ask!
 
-**Lecture 2: Review of language models**
+### Lecture 2: Review of language models
 
 The second half of this first week will provide an interactive review of language models. By visualizing the individual components that make up a transformer, we'll set ourselves up for the questions we'll pursue in this course, such as how these components contribute to the internal processes of language models.
 
-Learning Goals
+**Learning goals**
 
 * **Autoregressive nature of LMs**: language models predict tokens one at a time.
 * **The transformer architecture**: the basics of the current popular architecture for language models, including MLP and attention.
@@ -25,23 +25,23 @@ We've spent this last week dissecting a simple language model. Given tokens prod
 
 ## What we'll cover this week
 
-This week, we'll start from the outside and work our way inwards. The first lecture will give an overview of *behavioral analysis*: what we can (and can't) learn from a language models just by prompting it. The foundations of behavioral analysis (especially constructing and interpreting minimal pairs) will carry over as we start "opening the black box". In our second lecture of this week, we'll start doing exactly that, and start asking ourselves what we can (and can't) learn purely from measuring the internal activations of language models as they process different inputs.
+This week, we'll start from the outside and work our way inwards. The first lecture will give an overview of *behavioral analysis*: what we can (and can't) learn from a language models just by prompting it. The foundations of behavioral analysis (especially constructing and interpreting minimal pairs) will carry over as we start "opening the black box." In our second lecture of this week, we'll start doing exactly that, and start asking ourselves what we can (and can't) learn purely from measuring the internal activations of language models as they process different inputs.
 
-**Lecture 3: Behavioral analysis and input attribution**
+### Lecture 3: Behavioral analysis and input attribution
 
 How can we be sure that a model really learned a concept, and didn't just happen to see the answer somewhere on the internet during training? In this notebook, we'll show how just by carefully constructing inputs, we can get a sense of how language models solve problems. As we'll see, we can often catch models in the act of memorizing the answers to hard questions!
 
-Learning Goals
+**Learning goals**
 
 * Construct minimal contrasting pairs that assess robustness of the model.
 * Run a model on these pairs and measure the accuracy gap between originals and perturbations.
 * Interpret the results to identify which examples are likely memorized from pre-training data or just happen to get right.
 
-**Lecture 4: Probes for decoding activations**
+### Lecture 4: Probes for decoding activations
 
 At last, it's time for us to open the black box, and start understanding what language models do under the hood. We'll start by investigating what language models encode in their representations. Then, we'll test whether the information encoded by these activations is actually used: can we intervene on a language model's activations to predictably change which language it's speaking in? 
 
-Learning Goals
+**Learning goals**
 
 * **Linear probing**: decoding neural activations with linear transformations.
 * **Relationship between probing & steering**: how we turn our ability to predict into a way to control behavior (and why it doesn't always work!).
@@ -54,15 +54,15 @@ Last week was our first time opening the black box! First, we saw how even witho
 
 This week is our first foray into causal methods for understanding language models! We'll start with an overview of causal methods for mechanistic interpretability, and then go into more technical details by looking into the different sorts of interventions we can perform on the internals of language models.
 
-**Lecture 5: Causal methods for interpretability**
+### Lecture 5: Causal methods for interpretability
 
 In this lecture, we'll provide an overview on causal methods that will guide the rest of our course. We'll discuss *causal mediation*, *causal abstraction*, and *counterfactuals*, which we'll go into in more depth in the coming weeks!
 
-**Lecture 6: Interventions for steering activations**
+### Lecture 6: Interventions for steering activations
 
 In this notebook, we'll survey different interventions we can perform on neural networks and what we can learn from them. By performing interventions on neural networks, we can simulate *counterfactual* behavior (what *would've* happened had something been different) and start answering questions in the form of, *why* did a language model do the thing it did?
 
-Learning Goals
+**Learning goals**
 
 * **Ablations**: structured modifications for removing information in the model.
 * **Interchange interventions**: swapping activations between different inputs for identifying causally relevant components.
@@ -75,22 +75,22 @@ Last week's overview laid out the concepts we'll be focusing on for the rest of 
 
 This week, we'll go into related frameworks of causal analysis, *causal mediation* and *causal abstraction*. Causal mediation helps us understand *what's* important: by testing which components have a causal effect on a model's answer, we can find where the relevant pieces of information are stored. Causal abstraction helps us understand *how* these pieces fit together, and what information each piece stores, by aligning components of neural networks with variables in a high-level algorithm.
 
-**Lecture 7: Causal mediation analysis**
+### Lecture 7: Causal mediation analysis
 
-Where do language models store pieces of information, such as the fact that Paris is in France? To answer this question, we can test which components of the language model *mediate* the answer to the question, "Where is Paris?". By tracing the flow of information from the input to the output, we can identify which parts of the neural network are responsible for the overall computation.
+Where do language models store pieces of information, such as the fact that Paris is in France? To answer this question, we can test which components of the language model *mediate* the answer to the question, "Where is Paris?" By tracing the flow of information from the input to the output, we can identify which parts of the neural network are responsible for the overall computation.
 
-Learning Goals
+**Learning goals**
 
 * **Causal mediation analysis**: intervening on each model component to measure its causal effect on model output.
 * **Tracing information flow**: how to read and interpret plots that trace the flow of information in the model when processing a specific input.
 * **Entity binding**: an initial glimpse into how models track state and compute relations between two entities in context.
 * **Composition of interventions**: how applying interventions from multiple sources can help us identify more fine-grained concepts in the model's activations.
 
-**Lecture 8: Theory of causal abstraction**
+### Lecture 8: Theory of causal abstraction
 
 The second part of this week will be our first introduction into *causal abstraction*, a closely related framework to causal mediation, that seeks to understand *how* different components of the language model shape its final answer. We'll build up a theoretical connection between algorithms, causal graphs, and neural networks, and establish a fundamental approach to testing whether a neural network implements a particular algorithm. 
 
-Learning Goals
+**Learning goals**
 
 * **Algorithms as causal models**: understand algorithms as causal models with variables, values, and mechanisms
 * **Neural networks as causal models**: understand neural networks as causal models with variables, values, and mechanisms
@@ -104,11 +104,11 @@ Last week, we systematically explored interchange interventions. *Causal mediati
 
 To close our the course, we'll go a little deeper into causal abstraction, and give examples of using this framework in practice. Lecture 9 on **counterfactual design** provides guidance on how to choose pairs that most effectively test a variable; we want to find pairs that change both the variable we care about as well as the counterfactual output of the model, and which cannot be explained equally well by a competing variable. In Lecture 10, we'll see how we can drop the assumption that neurons perfectly implement variables. Neurons in language models are often **polysemantic** (referrring to several unrelated concepts), so **distributed alignment search (DAS)** looks for variables along learned directions in activation space, and we will use it to test whether an intervention can change one attribute of an entity, like the country of Paris, while leaving the others intact.
 
-**Lecture 9: Designing counterfactuals**
+### Lecture 9: Designing counterfactuals
 
 A big part of interpretability (as well as any science) is scientific interpretation! In this lecture, we'll go into how to design an interchange-intervention experiment, and set ourselves up to interpret the results before we launch anything. Since causal abstraction enables us to encode our hypotheses as causal graphs that make explicit *counterfactual* predictions about the output of a model after an intervention, we can carefully construct a *counterfactual dataset* that includes the exact predictions we make for different variables in the algorithm. In this lecture, we'll go through several examples of setting up causal abstraction experiments that avoid confounds (or "interpretability illusions") from the get-go.
 
-Learning Goals
+**Learning goals**
 
 * Describe a task in terms of **causal variables** and **structural relationships**
 * Explain the role of a **counterfactual dataset** in an interchange-intervention experiment
@@ -116,11 +116,11 @@ Learning Goals
 * Check a dataset at the **causal-model level** before running neural interventions
 * Interpret an **IIA heatmap** as evidence about where a variable may be represented in the network
 
-**Lecture 10: Automated causal interpretability**
+### Lecture 10: Automated causal interpretability
 
 Our last lecture in this release is on *abstraction under translation*. This lecture will revisit the theoretical foundations of causal abstraction, and introduce *Distributed Alignment Search (DAS)*, an effective supervised search for implementations of algorithms in a neural network. We'll have two notebooks for this last lecture: one that lays out the theory on a worked-out toy example, and a second one that will show us how DAS can help disentangle concepts stored in the residual stream of a model (e.g., disentangling the fact that Paris is in France from the fact that people there speak French). DAS is a useful and nuanced tool, and we hope that the lectures hitherto helped build up towards a deeper understanding of this supervised interpretability method!
 
-Learning Goals
+**Learning goals**
 
 * Understand **translations between causal models** at a theoretical level
 * Connect translations to the overarching theory of causal abstraction
@@ -129,7 +129,7 @@ Learning Goals
 
 We hope that you enjoyed going through the material for the Spring 2026 edition of CS 221M (and that you learned one or two things along the way!). We hope that we added to your foundational understanding of the science of understanding neural networks, and our interactive examples allowed you to explore new ideas and inspired you to pursue your own questions in the field.
 
-In the Spring 2026 offering of the course, we continued with guest lectures. In lieu of these lectures, we've started a list of "guest notebooks", or interactive lessons for you to explore that go into different ideas in interpretability. You're encouraged to explore these extra lectures, and maybe even write one of your own! Click on the next page to look at notebooks on **interpreting pragmatic inferences** in language models and an overview on **sparse autoencoders (SAEs)**.
+In the Spring 2026 offering of the course, we continued with guest lectures. In lieu of these lectures, we've started a list of "guest notebooks," or interactive lessons for you to explore that go into different ideas in interpretability. You're encouraged to explore these extra lectures, and maybe even write one of your own! Click on the next page to look at notebooks on **interpreting pragmatic inferences** in language models and an overview on **sparse autoencoders (SAEs)**.
 
 Thank you for going through the course materials, and good luck with your future educational ventures!
 
