@@ -199,7 +199,9 @@ var e=({status:e,message:t})=>`<!doctype html>
 				display: inline;
 				padding-left: 0.72em;
 				margin-left: 0.22em;
-				background: currentColor;
+				/* Painted only in the icon's own square: Safari masks an inline box only within its mask image, so a
+				   fill across the whole box shows as black bars above and below the icon. */
+				background: linear-gradient(currentColor, currentColor) center / 0.72em 0.72em no-repeat;
 				-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
 				mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
 			}
@@ -213,7 +215,7 @@ var e=({status:e,message:t})=>`<!doctype html>
 			<header>
 				<p class="code caps">Error `+e+`</p>
 				<h1 id="title">Something went wrong</h1>
-				<p class="line" id="line">This page couldn't load. Try again in a moment, or start from the homepage.</p>
+				<p class="line" id="line">This page couldn't load. Try again in a moment, or return to the course home.</p>
 			</header>
 			<p class="cta">
 				<a class="pill caps home" href="/"
@@ -281,7 +283,7 @@ var e=({status:e,message:t})=>`<!doctype html>
 			if ('`+e+`' === '404') {
 				document.title = 'Page not found | CS 221M';
 				document.getElementById('title').textContent = 'Page not found';
-				document.getElementById('line').textContent = "This page doesn't exist, or it has moved. The course starts from the homepage.";
+				document.getElementById('line').textContent = "This page doesn't exist, or it has moved. You can return to the course home.";
 			}
 		<\/script>
 	</body>
