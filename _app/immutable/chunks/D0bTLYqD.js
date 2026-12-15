@@ -56,7 +56,7 @@ var e=({status:e,message:t})=>`<!doctype html>
 				flex-direction: column;
 				color: var(--ink);
 				font-family: 'Geologica', system-ui, sans-serif;
-				font-weight: 280;
+				font-weight: 350;
 				line-height: 1.55;
 				-webkit-font-smoothing: antialiased;
 			}
@@ -238,11 +238,10 @@ var e=({status:e,message:t})=>`<!doctype html>
 						<a href="mailto:svatsavaya@anthropic.com">svatsavaya@anthropic.com</a>.
 					</p>
 					<p>
-						Trajectory visuals come from Goodfire’s
+						Trajectory visuals are adapted from Goodfire’s
 						“<a href="https://www.goodfire.com/research/stories-in-space" target="_blank" rel="noopener">Meandering on Manifolds</a>”
-						(<a href="https://arxiv.org/abs/2605.12412" target="_blank" rel="noopener">Bigelow et al., 2026</a>). Each line follows a
-						language model’s activations as it reads a story. Each dot is a sentence from one of these stories, colored by the emotion
-						it was rated as expressing most.
+						(<a href="https://arxiv.org/abs/2605.12412" target="_blank" rel="noopener">Bigelow et al., 2026</a>). Each line shows the
+						activations of a language model as it reads a short story.
 					</p>
 					<p>
 						Navigation style inspired by Notion’s

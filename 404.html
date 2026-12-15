@@ -12,6 +12,12 @@
 			// (hooks.server.ts), whose first compile of a page outlasts the wait and leaves it blank.
 			var hideUntilReady = true;
 			try {
+				// A link to a part only the archive has (/#faq, /#logistics-syllabus) opens the archive view,
+				// which the self-paced homepage would otherwise leave the link with nothing to land on.
+				var homePath = new URL('/cs221m-course/', location.href).pathname.replace(/\/$/, '');
+				if (location.pathname.replace(/\/$/, '') === homePath && /^#(logistics|faq)(-|$)/.test(location.hash)) {
+					sessionStorage.setItem('cs221m-view', 'enrolled');
+				}
 				if (hideUntilReady && sessionStorage.getItem('cs221m-view') === 'enrolled') {
 					document.documentElement.dataset.view = 'enrolled';
 					setTimeout(function () {
@@ -61,8 +67,8 @@
 		<link href="/cs221m-course/_app/immutable/chunks/DclECHGd.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/DrVIFMI7.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/C3-hE2Gq.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/entry/app.Dm-tXF15.js" rel="modulepreload">
-		<link href="/cs221m-course/_app/immutable/nodes/0.DsiJEBP_.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/entry/app.C_EsGie-.js" rel="modulepreload">
+		<link href="/cs221m-course/_app/immutable/nodes/0.DqoKVBdC.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/XKyaHtl9.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/D2TVv2md.js" rel="modulepreload">
 		<link href="/cs221m-course/_app/immutable/chunks/Do9EPoFM.js" rel="modulepreload">
@@ -70,23 +76,23 @@
 		<link href="/cs221m-course/_app/immutable/chunks/DTG18jRU.js" rel="modulepreload">
 		
 		<link href="/cs221m-course/_app/immutable/assets/logo.BH4PHRAb.css" rel="stylesheet">
-		<link href="/cs221m-course/_app/immutable/assets/0.DqumvUID.css" rel="stylesheet">
+		<link href="/cs221m-course/_app/immutable/assets/0.WB6mz1qO.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">
 			<script>
 				{
-					__sveltekit_1hh1zw9 = {
+					__sveltekit_1xid6wm = {
 						base: "/cs221m-course",
-						version: "1797377866249",
+						version: "1797378566938",
 						assets: "/cs221m-course"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("/cs221m-course/_app/immutable/entry/start.HvMBimdn.js").then(async (kit) => {
-						kit.init(__sveltekit_1hh1zw9);
-						const app = await import("/cs221m-course/_app/immutable/entry/app.Dm-tXF15.js");
+						kit.init(__sveltekit_1xid6wm);
+						const app = await import("/cs221m-course/_app/immutable/entry/app.C_EsGie-.js");
 						kit.start(app, element);
 					});
 				}

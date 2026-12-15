@@ -12,6 +12,12 @@
 			// (hooks.server.ts), whose first compile of a page outlasts the wait and leaves it blank.
 			var hideUntilReady = true;
 			try {
+				// A link to a part only the archive has (/#faq, /#logistics-syllabus) opens the archive view,
+				// which the self-paced homepage would otherwise leave the link with nothing to land on.
+				var homePath = new URL('../', location.href).pathname.replace(/\/$/, '');
+				if (location.pathname.replace(/\/$/, '') === homePath && /^#(logistics|faq)(-|$)/.test(location.hash)) {
+					sessionStorage.setItem('cs221m-view', 'enrolled');
+				}
 				if (hideUntilReady && sessionStorage.getItem('cs221m-view') === 'enrolled') {
 					document.documentElement.dataset.view = 'enrolled';
 					setTimeout(function () {
@@ -61,39 +67,39 @@
 		<link href="../_app/immutable/chunks/DclECHGd.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DrVIFMI7.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/C3-hE2Gq.js" rel="modulepreload">
-		<link href="../_app/immutable/entry/app.Dm-tXF15.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/0.DsiJEBP_.js" rel="modulepreload">
+		<link href="../_app/immutable/entry/app.C_EsGie-.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/0.DqoKVBdC.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/XKyaHtl9.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/D2TVv2md.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Do9EPoFM.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/qmiFME5i.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DTG18jRU.js" rel="modulepreload">
-		<link href="../_app/immutable/nodes/6.Q0cmrqaZ.js" rel="modulepreload">
+		<link href="../_app/immutable/nodes/6.zblUiWGy.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/Cqt_mtmA.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/Ag2nXKhj.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/BoKUnG2R.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/n_qPOstR.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/DDsWuTEl.js" rel="modulepreload">
 		<link href="../_app/immutable/chunks/DW5wmriJ.js" rel="modulepreload">
-		<link href="../_app/immutable/chunks/DuoUJAYC.js" rel="modulepreload">
+		<link href="../_app/immutable/chunks/CspHPgOq.js" rel="modulepreload">
 		<!--12qhfyh--><!--[0--><meta name="robots" content="noindex, nofollow"/><!--]--> <meta property="og:site_name" content="CS 221M: Mechanistic Interpretability"/> <meta property="og:type" content="website"/> <meta property="og:image" content="https://cs221m.github.io/og.png"/> <meta property="og:image:width" content="1200"/> <meta property="og:image:height" content="630"/> <meta property="og:image:alt" content="A story's trajectory through a language model's activations, drawn over a cloud of colored points"/> <meta name="twitter:card" content="summary_large_image"/> <!--[--><link rel="preload" href="/cs221m-course/fonts/Playfair-Variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/><link rel="preload" href="/cs221m-course/fonts/Geologica-Variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/><link rel="preload" href="/cs221m-course/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin="anonymous"/><!--]--><!----><!--rkhiic--><!----><title>Week 5 | CS 221M</title>
 		<link href="../_app/immutable/assets/logo.BH4PHRAb.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/0.DqumvUID.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/PillLink.BKAfaY86.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/bridging.BlXHGES2.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/0.WB6mz1qO.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/PillLink.BPLoGOLY.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/bridging.BLzlC5M4.css" rel="stylesheet">
 		<link href="../_app/immutable/assets/NextStep.Dw9m-A9k.css" rel="stylesheet">
-		<link href="../_app/immutable/assets/6.DAMbFzia.css" rel="stylesheet">
+		<link href="../_app/immutable/assets/6._AKMmLWV.css" rel="stylesheet">
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="page svelte-12qhfyh with-nav"><!--[--><!--[-1--><!--[--><nav class="topbar svelte-yic9pk" aria-label="Site"><a class="logo svelte-1q7z2ti" data-tap="" href="/cs221m-course/" aria-label="CS 221M home"><div class="trajectory  svelte-wji27q"><canvas aria-hidden="true" class="svelte-wji27q"></canvas></div><!----></a><!----> <!--[-1--><!--]--> <!--[-1--><!--]--> <span class="term measure svelte-yic9pk" aria-hidden="true">Materials from Spring 2026</span> <span class="term measure svelte-yic9pk" aria-hidden="true">Spring 2026</span></nav><!----> <main class="svelte-11inauf"><header class="svelte-11inauf"><h1 class="svelte-rkhiic">Week 5</h1> <ul class="lectures svelte-4guale"><!--[--><li class="svelte-4guale"><span class="meta svelte-4guale"><!--[-1--><!--]--><span class="num svelte-4guale">Lecture 9</span></span> <span class="title svelte-4guale">Designing counterfactuals</span></li><li class="svelte-4guale"><span class="meta svelte-4guale"><!--[-1--><!--]--><span class="num svelte-4guale">Lecture 10</span></span> <span class="title svelte-4guale">Automated causal interpretability</span></li><!--]--></ul><!----><!----></header> <div class="stage-wrap svelte-11inauf"><div class="stage svelte-11inauf" aria-hidden="true"><div class="trajectory  svelte-wji27q"><canvas aria-hidden="true" class="svelte-wji27q"></canvas></div><!----></div> <nav class="visually-hidden svelte-11inauf" aria-label="Weeks"><!--[--><a href="/cs221m-course/" class="svelte-11inauf">Home</a><a href="/cs221m-course/week/1" class="svelte-11inauf">Week 1</a><a href="/cs221m-course/week/2" class="svelte-11inauf">Week 2</a><a href="/cs221m-course/week/3" class="svelte-11inauf">Week 3</a><a href="/cs221m-course/week/4" class="svelte-11inauf">Week 4</a><a href="/cs221m-course/closing" class="svelte-11inauf">Closing</a><!--]--></nav> <p class="caption svelte-11inauf">Adapted from Goodfire’s <a href="https://www.goodfire.com/research/stories-in-space" target="_blank" rel="noopener" class="svelte-11inauf">work on story trajectories</a>, this plot shows the activations of a language model as it reads a short story. <!--[-1-->You can click through the path to navigate to different weeks in the course.<!--]--></p></div> <div class="essay svelte-11inauf"><div class="prose svelte-1szor9z"><!----><h2 id="what-we-did-last-week">What we did last week</h2>
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><div class="page svelte-12qhfyh with-nav"><!--[--><!--[-1--><!--[--><nav class="topbar svelte-yic9pk" aria-label="Site"><a class="logo svelte-1q7z2ti" data-tap="" href="/cs221m-course/" aria-label="CS 221M home"><div class="trajectory  svelte-wji27q"><canvas aria-hidden="true" class="svelte-wji27q"></canvas></div><!----></a><!----> <!--[-1--><!--]--> <!--[-1--><!--]--> <span class="term measure svelte-yic9pk" aria-hidden="true">Materials from Spring 2026</span> <span class="term measure svelte-yic9pk" aria-hidden="true">Spring 2026</span></nav><!----> <main class="svelte-11inauf"><header class="svelte-11inauf"><h1 class="svelte-rkhiic">Week 5</h1> <ul class="lectures svelte-4guale"><!--[--><li class="svelte-4guale"><span class="meta svelte-4guale"><!--[-1--><!--]--><span class="num svelte-4guale">Lecture 9</span></span> <span class="title svelte-4guale">Designing counterfactuals</span></li><li class="svelte-4guale"><span class="meta svelte-4guale"><!--[-1--><!--]--><span class="num svelte-4guale">Lecture 10</span></span> <span class="title svelte-4guale">Automated causal interpretability</span></li><!--]--></ul><!----><!----></header> <div class="stage-wrap svelte-11inauf"><div class="stage svelte-11inauf" aria-hidden="true"><div class="trajectory  svelte-wji27q"><canvas aria-hidden="true" class="svelte-wji27q"></canvas></div><!----></div> <nav class="week-links svelte-11inauf" aria-label="Weeks"><!--[--><a href="/cs221m-course/" class="svelte-11inauf">Home</a><a href="/cs221m-course/week/1" class="svelte-11inauf">Week 1</a><a href="/cs221m-course/week/2" class="svelte-11inauf">Week 2</a><a href="/cs221m-course/week/3" class="svelte-11inauf">Week 3</a><a href="/cs221m-course/week/4" class="svelte-11inauf">Week 4</a><a href="/cs221m-course/closing" class="svelte-11inauf">Closing</a><!--]--></nav> <p class="caption svelte-11inauf">Adapted from Goodfire’s <a href="https://www.goodfire.com/research/stories-in-space" target="_blank" rel="noopener" class="svelte-11inauf">work on story trajectories</a>, this plot shows the activations of a language model as it reads a short story. <!--[-1-->You can click through the path to navigate to different weeks in the course.<!--]--></p></div> <div class="essay svelte-11inauf"><div class="prose svelte-1szor9z"><!----><h2 id="what-we-did-last-week">What we did last week</h2>
 <p>Last week, we systematically explored interchange interventions. <em>Causal mediation analysis</em> asks how much of a model’s behavior flows through one internal component (the <em>mediator</em>). Mediation tells us <em>where</em> information flows, and Lecture 8 shifted our focus to what <em>role</em> information plays. <em>Causal abstraction</em> describes both a step-by-step algorithm and a neural network as <em>causal models</em>: directed acyclic graphs whose nodes are variables, each getting its value from a <em>mechanism</em> (a function of its parents). Intervening to fix one variable changes everything downstream, which gives us a way to compare the two. </p>
 <h2 id="what-well-cover-this-week">What we&#39;ll cover this week</h2>
-<p>To close our the course, we&#39;ll go a little deeper into causal abstraction, and give examples of using this framework in practice. Lecture 9 on <strong>counterfactual design</strong> provides guidance on how to choose pairs that most effectively test a variable; we want to find pairs that change both the variable we care about as well as the counterfactual output of the model, and which cannot be explained equally well by a competing variable. In Lecture 10, we&#39;ll see how we can drop the assumption that neurons perfectly implement variables. Neurons in language models are often <strong>polysemantic</strong> (referrring to several unrelated concepts), so <strong>distributed alignment search (DAS)</strong> looks for variables along learned directions in activation space, and we will use it to test whether an intervention can change one attribute of an entity, like the country of Paris, while leaving the others intact.</p>
+<p>To close out the course, we&#39;ll go a little deeper into causal abstraction, and give examples of using this framework in practice. Lecture 9 on <strong>counterfactual design</strong> provides guidance on how to choose pairs that most effectively test a variable; we want to find pairs that change both the variable we care about as well as the counterfactual output of the model, and which cannot be explained equally well by a competing variable. In Lecture 10, we&#39;ll see how we can drop the assumption that neurons perfectly implement variables. Neurons in language models are often <strong>polysemantic</strong> (referring to several unrelated concepts), so <strong>distributed alignment search (DAS)</strong> looks for variables along learned directions in activation space, and we will use it to test whether an intervention can change one attribute of an entity, like the country of Paris, while leaving the others intact.</p>
 <h3>Lecture 9: Designing counterfactuals</h3>
 <p>A big part of interpretability (as well as any science) is scientific interpretation! In this lecture, we&#39;ll go into how to design an interchange-intervention experiment, and set ourselves up to interpret the results before we launch anything. Since causal abstraction enables us to encode our hypotheses as causal graphs that make explicit <em>counterfactual</em> predictions about the output of a model after an intervention, we can carefully construct a <em>counterfactual dataset</em> that includes the exact predictions we make for different variables in the algorithm. In this lecture, we&#39;ll go through several examples of setting up causal abstraction experiments that avoid confounds (or &quot;interpretability illusions&quot;) from the get-go.</p>
 <p><strong>Learning goals</strong></p>
 <ul>
 <li>Describe a task in terms of <strong>causal variables</strong> and <strong>structural relationships</strong></li>
 <li>Explain the role of a <strong>counterfactual dataset</strong> in an interchange-intervention experiment</li>
-<li>Distinguish between the three dataset roles (<V>_targeted, <V>_isolated, and random) and know what each is evidence for</li>
+<li>Distinguish between the three dataset roles (<code>&lt;V&gt;_targeted</code>, <code>&lt;V&gt;_isolated</code>, and <code>random</code>) and know what each is evidence for</li>
 <li>Check a dataset at the <strong>causal-model level</strong> before running neural interventions</li>
 <li>Interpret an <strong>IIA heatmap</strong> as evidence about where a variable may be represented in the network</li>
 </ul>
@@ -115,17 +121,17 @@
 			
 			<script>
 				{
-					__sveltekit_1hh1zw9 = {
+					__sveltekit_1xid6wm = {
 						base: new URL("..", location).pathname.slice(0, -1),
-						version: "1797377866249",
+						version: "1797378566938",
 						assets: "/cs221m-course"
 					};
 
 					const element = document.currentScript.parentElement;
 
 					import("../_app/immutable/entry/start.HvMBimdn.js").then(async (kit) => {
-						kit.init(__sveltekit_1hh1zw9);
-						const app = await import("../_app/immutable/entry/app.Dm-tXF15.js");
+						kit.init(__sveltekit_1xid6wm);
+						const app = await import("../_app/immutable/entry/app.C_EsGie-.js");
 						kit.start(app, element, {
 							node_ids: [0, 6],
 							data: [null,null],
