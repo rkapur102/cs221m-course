@@ -13,10 +13,11 @@ var e=({status:e,message:t})=>`<!doctype html>
 		<title>Something went wrong | CS 221M</title>
 		<style>
 			@font-face {
-				font-family: 'Forum';
+				font-family: 'Playfair';
 				src:
-					url('/fonts/Forum-Regular.woff2') format('woff2'),
-					url('/cs221m-course/fonts/Forum-Regular.woff2') format('woff2');
+					url('/fonts/Playfair-Variable.woff2') format('woff2'),
+					url('/cs221m-course/fonts/Playfair-Variable.woff2') format('woff2');
+				font-weight: 300 900;
 				font-display: block;
 			}
 			@font-face {
@@ -110,8 +111,9 @@ var e=({status:e,message:t})=>`<!doctype html>
 			}
 			h1 {
 				margin: 0;
-				font-family: 'Forum', Georgia, serif;
-				font-weight: 400;
+				font-family: 'Playfair', Georgia, serif;
+				font-weight: 600;
+				font-variant-numeric: lining-nums;
 				line-height: 1.15;
 				letter-spacing: -0.01em;
 				font-size: clamp(2.6rem, 7vw, 4rem);
@@ -215,7 +217,7 @@ var e=({status:e,message:t})=>`<!doctype html>
 			<header>
 				<p class="code caps">Error `+e+`</p>
 				<h1 id="title">Something went wrong</h1>
-				<p class="line" id="line">This page couldn't load. Try again in a moment, or return to the course home.</p>
+				<p class="line" id="line">This page couldn't load. Try again in a moment.</p>
 			</header>
 			<p class="cta">
 				<a class="pill caps home" href="/"
@@ -283,7 +285,7 @@ var e=({status:e,message:t})=>`<!doctype html>
 			if ('`+e+`' === '404') {
 				document.title = 'Page not found | CS 221M';
 				document.getElementById('title').textContent = 'Page not found';
-				document.getElementById('line').textContent = "This page doesn't exist, or it has moved. You can return to the course home.";
+				document.getElementById('line').textContent = "This page doesn't exist, or it has moved.";
 			}
 		<\/script>
 	</body>
