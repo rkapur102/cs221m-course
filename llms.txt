@@ -1,0 +1,139 @@
+# CS 221M: Mechanistic Interpretability
+
+> Stanford's course on mechanistic interpretability of language models, first taught in Spring 2026 and
+> now open for self-paced learning. Five weeks of lectures with slides, exercise notebooks and suggested
+> readings, from probing and steering to causal mediation, causal abstraction and automated causal
+> interpretability.
+
+AI agents are welcome to read and cite any page of this site.
+
+- Every page is plain HTML with its full text, so it reads without JavaScript.
+- Each notebook page is a read-only copy of the notebook with its saved outputs. The Colab link opens the
+  same notebook to run on a free GPU.
+- The notebooks and slides are also on GitHub: https://github.com/rkapur102/cs221m-course
+
+## Start here
+
+- [Homepage](https://rkapur102.github.io/cs221m-course/): course overview, schedule, staff and FAQ
+- [Sitemap](https://rkapur102.github.io/cs221m-course/sitemap.xml): every page
+
+## Week 1
+
+- [Lead-in](https://rkapur102.github.io/cs221m-course/week/1): an introduction to the course and its first week
+- [Materials](https://rkapur102.github.io/cs221m-course/week/1/materials): this week's lectures on one page
+- **Lecture 1: Introduction**
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/01_slides.pdf)
+- **Lecture 2: Review of language models**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/review-of-lms) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/02_review_of_lms.ipynb)
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/02_slides.pdf)
+  - Suggested readings:
+    - Rush et al. (2018), [The Annotated Transformer](https://nlp.seas.harvard.edu/annotated-transformer/)
+    - Elhage et al. (2021), [A Mathematical Framework for Transformer Circuits](https://transformer-circuits.pub/2021/framework/index.html)
+
+## Week 2
+
+- [Lead-in](https://rkapur102.github.io/cs221m-course/week/2): what the course has covered so far and where this week goes
+- [Materials](https://rkapur102.github.io/cs221m-course/week/2/materials): this week's lectures on one page
+- **Lecture 3: Behavioral analysis and input attribution**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/behavioral-analysis) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/03_behavioral_analysis.ipynb)
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/03_slides.pdf)
+  - Suggested readings:
+    - McCoy et al. (2019), [Right for the Wrong Reasons: Diagnosing Syntactic Heuristics in Natural Language Inference](https://rkapur102.github.io/cs221m-course/materials/papers/mccoy2019-right-for-wrong-reasons.pdf)
+    - Jia & Liang (2017), [Adversarial Examples for Evaluating Reading Comprehension Systems](https://rkapur102.github.io/cs221m-course/materials/papers/jia2017-adversarial-reading-comprehension.pdf)
+    - Zheng et al. (2024), [Large Language Models Are Not Robust Multiple Choice Selectors](https://rkapur102.github.io/cs221m-course/materials/papers/zheng2024-multiple-choice-selectors.pdf)
+    - Mirzadeh et al. (2025), [GSM-Symbolic: Understanding the Limitations of Mathematical Reasoning in Large Language Models](https://rkapur102.github.io/cs221m-course/materials/papers/mirzadeh2025-gsm-symbolic.pdf)
+    - Sundararajan et al. (2017), [Axiomatic Attribution for Deep Networks](https://rkapur102.github.io/cs221m-course/materials/papers/sundararajan2017-integrated-gradients.pdf)
+- **Lecture 4: Probes for decoding activations**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/probes) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/04_probes.ipynb)
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/04_slides.pdf)
+  - Suggested readings:
+    - Wendler et al. (2024), [Do Llamas Work in English? On the Latent Language of Multilingual Transformers](https://rkapur102.github.io/cs221m-course/materials/papers/wendler2024-llamas-english.pdf)
+    - Tenney et al. (2019), [BERT Rediscovers the Classical NLP Pipeline](https://rkapur102.github.io/cs221m-course/materials/papers/tenney2019-bert-pipeline.pdf)
+    - Marks & Tegmark (2024), [The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets](https://rkapur102.github.io/cs221m-course/materials/papers/marks2024-geometry-of-truth.pdf)
+
+## Week 3
+
+- [Lead-in](https://rkapur102.github.io/cs221m-course/week/3): what the course has covered so far and where this week goes
+- [Materials](https://rkapur102.github.io/cs221m-course/week/3/materials): this week's lectures on one page
+- **Lecture 5: Causal methods for interpretability**
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/05_slides.pdf)
+  - Suggested readings:
+    - Vig et al. (2020), [Investigating Gender Bias in Language Models Using Causal Mediation Analysis](https://rkapur102.github.io/cs221m-course/materials/papers/vig2020-gender-bias.pdf)
+    - Geiger et al. (2021), [Causal Abstractions of Neural Networks](https://rkapur102.github.io/cs221m-course/materials/papers/geiger2021-causal-abstractions.pdf)
+- **Lecture 6: Interventions for steering activations**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/interventions) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/06_interventions.ipynb)
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/06_slides.pdf)
+  - Suggested readings:
+    - Ravfogel et al. (2020), [Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection](https://rkapur102.github.io/cs221m-course/materials/papers/ravfogel2020-null-it-out.pdf)
+    - Geva et al. (2023), [Dissecting Recall of Factual Associations in Auto-Regressive Language Models](https://rkapur102.github.io/cs221m-course/materials/papers/geva2023-dissecting-recall.pdf)
+    - Meng et al. (2022), [Locating and Editing Factual Associations in GPT](https://rkapur102.github.io/cs221m-course/materials/papers/meng2022-locating-editing.pdf)
+    - Wu et al. (2024), [ReFT: Representation Finetuning for Language Models](https://rkapur102.github.io/cs221m-course/materials/papers/wu2024-reft.pdf)
+
+## Week 4
+
+- [Lead-in](https://rkapur102.github.io/cs221m-course/week/4): what the course has covered so far and where this week goes
+- [Materials](https://rkapur102.github.io/cs221m-course/week/4/materials): this week's lectures on one page
+- **Lecture 7: Causal mediation analysis**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/causal-mediation-analysis) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/07_causal_mediation_analysis.ipynb)
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/07_slides.pdf)
+  - Suggested readings:
+    - Vig et al. (2020), [Investigating Gender Bias in Language Models Using Causal Mediation Analysis](https://rkapur102.github.io/cs221m-course/materials/papers/vig2020-gender-bias.pdf)
+    - Wang et al. (2023), [Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 Small](https://rkapur102.github.io/cs221m-course/materials/papers/wang2023-ioi-circuit.pdf)
+    - Mueller et al. (2026), [The Quest for the Right Mediator: Surveying Mechanistic Interpretability for NLP Through the Lens of Causal Mediation Analysis](https://rkapur102.github.io/cs221m-course/materials/papers/mueller2026-quest-right-mediator.pdf)
+    - Finlayson et al. (2021), [Causal Analysis of Syntactic Agreement Mechanisms in Neural Language Models](https://rkapur102.github.io/cs221m-course/materials/papers/finlayson2021-syntactic-agreement.pdf)
+    - Yamakoshi et al. (2023), [Causal interventions expose implicit situation models for commonsense language understanding](https://rkapur102.github.io/cs221m-course/materials/papers/yamakoshi2023-situation-models.pdf)
+    - Li et al. (2025), [(How) Do Language Models Track State?](https://rkapur102.github.io/cs221m-course/materials/papers/li2025-track-state.pdf)
+    - Boguraev et al. (2025), [Causal Interventions Reveal Shared Structure Across English Filler-Gap Constructions](https://rkapur102.github.io/cs221m-course/materials/papers/boguraev2025-filler-gap.pdf)
+- **Lecture 8: Theory of causal abstraction**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/causal-abstraction-i) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/08_causal_abstraction_i.ipynb)
+  - Suggested readings:
+    - Rubenstein et al. (2017), [Causal Consistency of Structural Equation Models](https://rkapur102.github.io/cs221m-course/materials/papers/rubenstein2017-causal-consistency.pdf)
+    - Beckers et al. (2019), [Approximate Causal Abstraction](https://rkapur102.github.io/cs221m-course/materials/papers/beckers2019-approximate-abstraction.pdf)
+    - Geiger et al. (2021), [Causal Abstractions of Neural Networks](https://rkapur102.github.io/cs221m-course/materials/papers/geiger2021-causal-abstractions.pdf)
+    - Geiger et al. (2025), [Causal Abstraction: A Theoretical Foundation for Mechanistic Interpretability](https://rkapur102.github.io/cs221m-course/materials/papers/geiger2025-causal-abstraction-foundation.pdf)
+    - Geiger et al. (2020), [Relational Reasoning and Generalization Using Non-Symbolic Neural Networks](https://rkapur102.github.io/cs221m-course/materials/papers/geiger2020-relational-reasoning.pdf)
+    - Geiger et al. (2026), [How Causal Abstraction Underpins Computational Explanation](https://rkapur102.github.io/cs221m-course/materials/papers/geiger2026-computational-explanation.pdf)
+
+## Week 5
+
+- [Lead-in](https://rkapur102.github.io/cs221m-course/week/5): what the course has covered so far and where this week goes
+- [Materials](https://rkapur102.github.io/cs221m-course/week/5/materials): this week's lectures on one page
+- **Lecture 9: Designing counterfactuals**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/counterfactual-design) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/09_counterfactual_design.ipynb)
+  - [Slides (PDF)](https://rkapur102.github.io/cs221m-course/materials/09_slides.pdf)
+  - Suggested readings:
+    - Mueller et al. (2025), [MIB: A Mechanistic Interpretability Benchmark](https://rkapur102.github.io/cs221m-course/materials/papers/mueller2025-mib.pdf)
+    - Prakash et al. (2026), [Language Models Use Lookbacks to Track Beliefs](https://rkapur102.github.io/cs221m-course/materials/papers/prakash2026-lookbacks.pdf)
+    - Gur-Arieh et al. (2026), [Mixing Mechanisms: How Language Models Retrieve Bound Entities In-Context](https://rkapur102.github.io/cs221m-course/materials/papers/gurarieh2026-mixing-mechanisms.pdf)
+- **Lecture 10: Automated causal interpretability**
+  - [Notebook: Abstraction Under Translation](https://rkapur102.github.io/cs221m-course/notebooks/causal-abstraction-ii) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/10_causal_abstraction_ii.ipynb)
+  - [Notebook: Localizing and Disentangling High-Level Concepts](https://rkapur102.github.io/cs221m-course/notebooks/automated-causal-interpretability) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/10_automated_causal_interpretability.ipynb)
+  - Suggested readings:
+    - Davies et al. (2023), [Discovering Variable Binding Circuitry with Desiderata](https://rkapur102.github.io/cs221m-course/materials/papers/davies2023-variable-binding.pdf)
+    - De Cao et al. (2020), [How do Decisions Emerge across Layers in Neural Models? Interpretation with Differentiable Masking](https://rkapur102.github.io/cs221m-course/materials/papers/decao2020-differentiable-masking.pdf)
+    - De Cao et al. (2022), [Sparse Interventions in Language Models with Differentiable Masking](https://rkapur102.github.io/cs221m-course/materials/papers/decao2022-sparse-interventions.pdf)
+    - Geiger et al. (2024), [Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations](https://rkapur102.github.io/cs221m-course/materials/papers/geiger2024-das.pdf)
+    - Wu et al. (2023), [Interpretability at Scale: Identifying Causal Mechanisms in Alpaca](https://rkapur102.github.io/cs221m-course/materials/papers/wu2023-boundless-das.pdf)
+    - Huang et al. (2024), [RAVEL: Evaluating Interpretability Methods on Disentangling Language Model Representations](https://rkapur102.github.io/cs221m-course/materials/papers/huang2024-ravel.pdf)
+
+## Extras
+
+- [Extras](https://rkapur102.github.io/cs221m-course/extras): special topics beyond the five weeks
+- **Topic 1: Pragmatic inference and Rational Speech Acts**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/rsa-pragmatics) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/extra_rsa_pragmatics.ipynb)
+  - Suggested readings:
+    - Frank & Goodman (2012), [Predicting Pragmatic Reasoning in Language Games](https://rkapur102.github.io/cs221m-course/materials/papers/frank2012-pragmatic-reasoning.pdf)
+    - Goodman & Frank (2016), [Pragmatic Language Interpretation as Probabilistic Inference](https://rkapur102.github.io/cs221m-course/materials/papers/goodman2016-pragmatic-interpretation.pdf)
+    - Scontras et al. (2021), [A Practical Introduction to the Rational Speech Act Modeling Framework](https://rkapur102.github.io/cs221m-course/materials/papers/scontras2021-rsa-introduction.pdf)
+    - Geiger et al. (2021), [Causal Abstractions of Neural Networks](https://rkapur102.github.io/cs221m-course/materials/papers/geiger2021-causal-abstractions.pdf)
+- **Topic 2: Sparse autoencoders**
+  - [Notebook](https://rkapur102.github.io/cs221m-course/notebooks/sparse-autoencoders) (read on the site) · [open in Colab](https://colab.research.google.com/github/rkapur102/cs221m-course/blob/main/extra_sparse_autoencoders.ipynb)
+  - Suggested readings:
+    - Gurnee et al. (2023), [Finding Neurons in a Haystack: Case Studies with Sparse Probing](https://rkapur102.github.io/cs221m-course/materials/papers/gurnee2023-neurons-haystack.pdf)
+    - Bricken et al. (2023), [Towards Monosemanticity: Decomposing Language Models With Dictionary Learning](https://transformer-circuits.pub/2023/monosemantic-features)
+    - Cunningham et al. (2024), [Sparse Autoencoders Find Highly Interpretable Features in Language Models](https://rkapur102.github.io/cs221m-course/materials/papers/cunningham2024-sparse-autoencoders.pdf)
+    - Templeton et al. (2024), [Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet](https://transformer-circuits.pub/2024/scaling-monosemanticity/)
+
+## Closing
+
+- [Closing](https://rkapur102.github.io/cs221m-course/closing): a thank-you, and pointers to the extra notebooks
