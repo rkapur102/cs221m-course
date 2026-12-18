@@ -4,6 +4,10 @@ Stanford University, Spring 2026
 
 Course website: [https://cs221m.stanford.edu/](https://cs221m.stanford.edu/)
 
+## Optional video lessons
+
+Select **Watch introduction** on the homepage for a short overview. On the materials pages, **Watch lecture** opens an inline player with chapters, captions and a searchable transcript. The ten lessons and two extras are independent study aids with original diagrams and synthetic narration. Opening a player loads media from the contributor’s GitHub Pages site. [Download the videos and captions](https://github.com/Zollicoff/cs221m-course/releases/tag/companion-series-v1).
+
 ## Website
 
 The course website is a SvelteKit site in `site/`. To run it locally:
