@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CompanionVideo from '#lib/components/CompanionVideo.svelte';
 	import Emails from '#lib/components/Emails.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
@@ -98,6 +99,9 @@
 
 <main>
 	<section id="about" class="section" use:reveal>
+		<div class="col">
+			<CompanionVideo id="00" title="Course overview" />
+		</div>
 		<h2 class="col">Course description</h2>
 		<p class="lede col">
 			What is the internal structure of modern neural networks and how can we study it? This course
