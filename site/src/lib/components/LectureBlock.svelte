@@ -5,6 +5,14 @@
 	import { hug } from '../hug';
 
 	let { lecture }: { lecture: Lecture } = $props();
+
+	const videoId = $derived.by(() => {
+		if (lecture.num >= 1 && lecture.num <= 10) return String(lecture.num).padStart(2, '0');
+		switch (lecture.notebooks[0]?.file) {
+			case 'extra_rsa_pragmatics.ipynb': return 'A';
+			case 'extra_sparse_autoencoders.ipynb': return 'B';
+		}
+	});
 </script>
 
 <!-- Anchor for the navigator's contents menu (lecture-7, topic-1). -->
@@ -23,6 +31,11 @@
 		{#if lecture.slides}
 			<a class="btn-quiet" href={href(slidesUrl(lecture.num))} target="_blank" rel="noopener">
 				<span class="label">Slides</span>
+			</a>
+		{/if}
+		{#if videoId}
+			<a class="btn-quiet" href="https://zollicoff.github.io/cs221m-course/#{videoId}" target="_blank" rel="noopener noreferrer">
+				<span class="label">Unofficial video companion</span>
 			</a>
 		{/if}
 	</div>
