@@ -1,0 +1,342 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:06.400
+A student gets every geography question right. Do they know the geography, or have they seen the answer sheet?
+
+2
+00:00:06.400 --> 00:00:14.528
+This is the central problem of behavioral evaluation. We observe answers on a finite set and want to generalize beyond it.
+
+3
+00:00:14.528 --> 00:00:20.245
+Define the task by a distribution of inputs and a rule that specifies acceptable outputs.
+
+4
+00:00:20.245 --> 00:00:29.653
+A test score estimates performance under a sampling process. Competence might mean success throughout the domain, or implementing the intended procedure.
+
+5
+00:00:29.653 --> 00:00:33.941
+Even a perfect score on a benchmark may leave those stronger claims open.
+
+6
+00:00:33.941 --> 00:00:40.512
+For a replication project, write down which of these claims you actually want to support before choosing your test.
+
+7
+00:00:40.512 --> 00:00:48.363
+A benchmark can organize research around a measurable challenge. Progress raises scores, and researchers build harder tests.
+
+8
+00:00:48.363 --> 00:00:55.040
+Once scores influence which models get selected, details of the benchmark become part of the development process.
+
+9
+00:00:55.040 --> 00:01:00.245
+Take natural language inference. The premise says a violinist was thanked by a conductor.
+
+10
+00:01:00.245 --> 00:01:05.323
+The hypothesis says the violinist thanked the conductor. Does the second statement follow?
+
+11
+00:01:05.323 --> 00:01:11.061
+No. Every important word appears in both sentences, but the direction of the action changed.
+
+12
+00:01:11.061 --> 00:01:18.123
+A shortcut based on lexical overlap could score well if many positive examples happen to share vocabulary.
+
+13
+00:01:18.123 --> 00:01:24.459
+Hold the premise fixed. Compare the reversed hypothesis to one saying the conductor thanked the violinist.
+
+14
+00:01:24.459 --> 00:01:30.091
+One is entailed. The other is compatible with the premise, but the premise does not establish it.
+
+15
+00:01:30.091 --> 00:01:34.315
+That difference matters. Lack of entailment need not imply contradiction.
+
+16
+00:01:34.315 --> 00:01:42.229
+Balance the construction across labels. Otherwise a new shortcut, such as always rejecting passive sentences, can pass.
+
+17
+00:01:42.229 --> 00:01:51.275
+The diagnostic work by McCoy and colleagues asks whether systems follow syntactic structure when familiar heuristics give misleading answers.
+
+18
+00:01:51.275 --> 00:01:56.011
+Start with a question about three boxes of four pencils. There are twelve pencils.
+
+19
+00:01:56.011 --> 00:02:02.517
+Recolor the boxes. The expected count remains twelve. This tests invariance to a background property.
+
+20
+00:02:02.517 --> 00:02:09.941
+Change the number of boxes to five. The expected answer becomes twenty. This tests sensitivity to a causal input.
+
+21
+00:02:09.941 --> 00:02:17.728
+A model that always says twelve passes every color test. A model that changes its answer at random can look sensitive.
+
+22
+00:02:17.728 --> 00:02:24.171
+Require the correct relation and the correct content. Record failures separately for the two kinds of edits.
+
+23
+00:02:24.171 --> 00:02:29.995
+Suppose a passage reports that Rina reached Milan on Friday. We ask for her arrival day.
+
+24
+00:02:29.995 --> 00:02:36.672
+Append a sentence about Sam reaching Turin on Monday. A reader following the right event should still say Friday.
+
+25
+00:02:36.672 --> 00:02:42.752
+The added sentence shares the arrival pattern and supplies another plausible answer of the right type.
+
+26
+00:02:42.752 --> 00:02:47.680
+This is the idea behind the reading comprehension stress tests of Jia and Liang.
+
+27
+00:02:47.680 --> 00:02:54.016
+To scale it up, define slots for people, places, and answer types. Fill them with distinct values.
+
+28
+00:02:54.016 --> 00:03:01.952
+Review each generated item for contradictions, ambiguous references, and accidental alternative answers before scoring.
+
+29
+00:03:01.952 --> 00:03:08.203
+In arithmetic word problems, identify the primitive quantities and the computation that relates them.
+
+30
+00:03:08.203 --> 00:03:14.304
+Write a generator that samples the numbers, computes the solution, and renders the question from a template.
+
+31
+00:03:14.304 --> 00:03:21.728
+Keep units consistent. Avoid fractional people, impossible event orders, and options that collapse to the same number.
+
+32
+00:03:21.728 --> 00:03:27.147
+A second generator can vary irrelevant names or add facts that are true but unnecessary.
+
+33
+00:03:27.147 --> 00:03:35.723
+The symbolic variants studied by Mirzadeh and colleagues separate familiarity with a problem's wording from robustness to its ingredients.
+
+34
+00:03:35.723 --> 00:03:43.531
+Compare distributions over many substitutions. A single unusually hard number can confound a conclusion about reasoning.
+
+35
+00:03:43.531 --> 00:03:49.035
+The same logic extends to vision. Imagine two scenes containing a cup and a bowl.
+
+36
+00:03:49.035 --> 00:03:57.056
+Exchange their colors without changing the objects. Now make two captions using the same words with the color assignments reversed.
+
+37
+00:03:57.056 --> 00:04:04.928
+Matching isolated words to visible objects is no longer enough. The system must bind properties to the correct objects.
+
+38
+00:04:04.928 --> 00:04:12.117
+In a paired test like Winoground, compare each image against both captions and each caption against both images.
+
+39
+00:04:12.117 --> 00:04:18.133
+Requiring all comparisons to succeed reveals mistakes that one directional accuracy can hide.
+
+40
+00:04:18.133 --> 00:04:25.003
+The notebook tests a Phi three instruction model on multiple choice mathematics questions from M M L U.
+
+41
+00:04:25.003 --> 00:04:32.256
+A five shot prompt shows five solved examples before the test question. Keep demonstrations separate from the test set.
+
+42
+00:04:32.256 --> 00:04:38.123
+Build a prompt in the same format for each item. Score the allowed labels at the answer position.
+
+43
+00:04:38.123 --> 00:04:45.632
+Check tokenization first. A label that spans several tokens needs a sequence score rather than a single logit.
+
+44
+00:04:45.632 --> 00:04:51.413
+The stored run gets two hundred twenty one of four hundred seventy correct, about forty seven percent.
+
+45
+00:04:51.413 --> 00:04:59.285
+With four equally likely choices, uniform guessing averages twenty five percent. Break the score down by subject as well.
+
+46
+00:04:59.285 --> 00:05:05.835
+Shuffle the options within each question. Keep the text of the correct answer fixed and recompute its label.
+
+47
+00:05:05.835 --> 00:05:10.315
+For example, the old second choice moves to fourth in the ordering shown here.
+
+48
+00:05:10.315 --> 00:05:16.416
+An implementation that compares the prediction with the old letter would count some correct answers as errors.
+
+49
+00:05:16.416 --> 00:05:22.517
+Repeat the shuffle with different seeds. Compute the mean and spread of accuracy across permutations.
+
+50
+00:05:22.517 --> 00:05:29.920
+The notebook reports a decline of one point seven percentage points, with a trial standard deviation of about one point.
+
+51
+00:05:29.920 --> 00:05:37.621
+A small net change can hide many flips in both directions. Count correct to wrong and wrong to correct transitions separately.
+
+52
+00:05:37.621 --> 00:05:44.960
+Replace letters by numbers. Update the demonstrations, the answer format and the list of scored continuations together.
+
+53
+00:05:44.960 --> 00:05:51.829
+Inspect the token lengths of the new labels. If some are longer, the evaluation protocol itself has changed.
+
+54
+00:05:51.829 --> 00:05:59.083
+For each item store the semantic choice, its displayed position and the model's prediction before and after relabeling.
+
+55
+00:05:59.083 --> 00:06:06.955
+Compare the paired results by subject. A sensitivity to presentation is evidence about this prompt format and this model.
+
+56
+00:06:06.955 --> 00:06:11.499
+It does not establish that the model lacks the underlying mathematical skill.
+
+57
+00:06:11.499 --> 00:06:17.707
+The next experiment starts from five questions the model answered correctly. The selection rule matters.
+
+58
+00:06:17.707 --> 00:06:24.789
+Each question generates five new versions. The stored score falls from five out of five to ten out of twenty five.
+
+59
+00:06:24.789 --> 00:06:30.997
+That is a sixty percentage point drop within this selected sample. It is not a population estimate.
+
+60
+00:06:30.997 --> 00:06:39.616
+For a reflection across the diagonal, swap each point's coordinates. Change a different point from the one varied by the original generator.
+
+61
+00:06:39.616 --> 00:06:46.379
+Recompute the entire answer, regenerate plausible distractors and make sure the correct option is unique.
+
+62
+00:06:46.379 --> 00:06:53.781
+If a particular edit causes failure, ask whether it increased the arithmetic difficulty as well as changing the answer.
+
+63
+00:06:53.781 --> 00:07:01.504
+Replace one wrong option with the original correct answer, excluding cases where it remains correct or creates a duplicate.
+
+64
+00:07:01.504 --> 00:07:08.651
+Count three outcomes. The model can solve the new instance, revert to the old value, or choose another distractor.
+
+65
+00:07:08.651 --> 00:07:16.928
+Across twenty four usable variants, the notebook reports roughly thirty eight percent old answers and twenty five percent new correct answers.
+
+66
+00:07:16.928 --> 00:07:23.712
+One distance problem attracted the old value in every variant. Familiarity is a plausible explanation.
+
+67
+00:07:23.712 --> 00:07:33.099
+Option plausibility and systematic calculation errors are alternatives. This experiment alone cannot establish that an item was in training.
+
+68
+00:07:33.099 --> 00:07:40.779
+Behavioral edits measure changes between chosen inputs. A gradient describes sensitivity to a tiny local change.
+
+69
+00:07:40.779 --> 00:07:47.968
+Choose a scalar output, such as a difference between two answer logits. Different choices can give different attributions.
+
+70
+00:07:47.968 --> 00:07:54.795
+For a linear score, three times the first feature minus twice the second, the gradient is three and negative two.
+
+71
+00:07:54.795 --> 00:08:00.299
+At four and one, multiplying each input by its gradient gives twelve and negative two.
+
+72
+00:08:00.299 --> 00:08:07.317
+Their sum equals ten, the score difference from the zero baseline. With a different baseline use the feature displacement.
+
+73
+00:08:07.317 --> 00:08:16.363
+For text, derivatives operate on continuous embeddings. Discrete token identifiers are labels, not a meaningful numerical axis.
+
+74
+00:08:16.363 --> 00:08:20.160
+Now let a score rise with its input until one, then stay flat.
+
+75
+00:08:20.160 --> 00:08:25.579
+Moving from zero to two changes the score by one. The derivative at two is zero.
+
+76
+00:08:25.579 --> 00:08:32.747
+Input times gradient therefore assigns zero at the endpoint. The important change happened earlier on the path.
+
+77
+00:08:32.747 --> 00:08:37.973
+Sensitivity asks that a sole changed feature receive credit if it changes the output.
+
+78
+00:08:37.973 --> 00:08:46.293
+Implementation invariance asks equivalent functions to receive the same attributions, even if their internal implementations differ.
+
+79
+00:08:46.293 --> 00:08:51.563
+Integrated gradients samples points along the straight line from the baseline to the input.
+
+80
+00:08:51.563 --> 00:08:59.008
+At each point compute the gradient of the same scalar score. Average each component and multiply by its displacement.
+
+81
+00:08:59.008 --> 00:09:03.829
+In our capped example the slope is one over the first half and zero over the second.
+
+82
+00:09:03.829 --> 00:09:09.675
+The average is a half. Multiplying by the distance of two returns the missing unit of credit.
+
+83
+00:09:09.675 --> 00:09:18.421
+Under standard regularity conditions the attributions sum to the endpoint difference. This follows by integrating the derivative along the path.
+
+84
+00:09:18.421 --> 00:09:24.309
+Numerically, increase the step count and check the residual. Try a second meaningful baseline.
+
+85
+00:09:24.309 --> 00:09:32.160
+Attribution suggests which inputs deserve controlled tests. It does not identify the hidden circuit. That takes us to probes.
+

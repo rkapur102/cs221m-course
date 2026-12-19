@@ -1,0 +1,320 @@
+1
+00:00:00,000 --> 00:00:05,611
+A landmark identifies a country. Change the landmark and the predicted country changes.
+
+2
+00:00:05,611 --> 00:00:11,136
+At what point does the model move information about the landmark to the place where it predicts the answer?
+
+3
+00:00:11,136 --> 00:00:17,323
+The notebook compares two towers, one in France and one in Japan. The question frame stays fixed.
+
+4
+00:00:17,323 --> 00:00:23,104
+Before intervening, verify that the clean model favors the appropriate candidate for each tower.
+
+5
+00:00:23,104 --> 00:00:31,019
+Inspect the tokenization of both prompts and both answers. Misaligned positions can turn a swap into a different experiment.
+
+6
+00:00:31,019 --> 00:00:38,400
+Take the residual vector at each layer and position. Apply final normalization and the vocabulary projection.
+
+7
+00:00:38,400 --> 00:00:43,691
+In the stored logit lens example the French answer emerges near layer twenty seven.
+
+8
+00:00:43,691 --> 00:00:50,923
+A related city becomes visible at an earlier token around the same depth. That coincidence is worth investigating.
+
+9
+00:00:50,923 --> 00:00:58,283
+Compare the corresponding map for the Japanese landmark. Look at the relative scores of both answers across the two prompts.
+
+10
+00:00:58,283 --> 00:01:08,053
+A representation may be decodable long before it affects the final output. Conversely, a component can matter before a vocabulary lens can read it.
+
+11
+00:01:08,053 --> 00:01:12,021
+Treat the lens as a way to choose a hypothesis for a causal test.
+
+12
+00:01:12,021 --> 00:01:19,936
+Use the same candidate ordering in both contexts. Take the logarithm of the probability of France minus that of Japan.
+
+13
+00:01:19,936 --> 00:01:27,104
+If both answers are single tokens, the shared log normalization term cancels. The logit difference is enough.
+
+14
+00:01:27,104 --> 00:01:32,011
+For example, probabilities of point six and point two yield odds of three to one.
+
+15
+00:01:32,011 --> 00:01:38,539
+Reversing them gives one to three. The signed score changes by twice the natural logarithm of three.
+
+16
+00:01:38,539 --> 00:01:44,917
+Probabilities of all other tokens need not sum to zero. The odds compare only our two candidates.
+
+17
+00:01:44,917 --> 00:01:49,845
+For longer answers, compute a sequence score with the correct intermediate prefixes.
+
+18
+00:01:49,845 --> 00:01:56,352
+Call the original context the base and the alternative the source. Our sign convention follows the notebook.
+
+19
+00:01:56,352 --> 00:02:00,747
+Subtract the clean source score from the clean base score for the total contrast.
+
+20
+00:02:00,747 --> 00:02:05,269
+Now keep the base input and replace one internal state with its source value.
+
+21
+00:02:05,269 --> 00:02:12,437
+Subtract this hybrid score from the clean base. A positive result means the patch shifted preference toward Japan.
+
+22
+00:02:12,437 --> 00:02:18,133
+The remaining contrast compares the hybrid to the source with that mediator fixed at its source value.
+
+23
+00:02:18,133 --> 00:02:24,747
+These two terms add to the total for this ordering. A different reference intervention can produce different terms.
+
+24
+00:02:24,747 --> 00:02:32,341
+Cache the source states in layer order. For every token of interest, select one layer and copy only that token's vector.
+
+25
+00:02:32,341 --> 00:02:39,211
+Use a fresh base computation each time. Otherwise the second measurement includes effects from the first patch.
+
+26
+00:02:39,211 --> 00:02:44,459
+Score the final position and store the change in a table. Label the axes explicitly.
+
+27
+00:02:44,459 --> 00:02:51,008
+A row of the table can scan positions at fixed depth. A column can follow one position through the network.
+
+28
+00:02:51,008 --> 00:02:59,179
+Include a base into base swap. Any appreciable change there suggests a problem with indexing, randomness or intervention timing.
+
+29
+00:02:59,179 --> 00:03:05,856
+A source into base patch of the complete final state should reproduce the source readout when the final states differ.
+
+30
+00:03:05,856 --> 00:03:12,725
+At the embedding stage, identical tokens at matching positions have identical representations in this setup.
+
+31
+00:03:12,725 --> 00:03:19,253
+Swapping an unchanged embedding does nothing. Only the edited region can supply an initial difference.
+
+32
+00:03:19,253 --> 00:03:25,653
+At the opposite end, the final residual state at the prediction position feeds the vocabulary decoder.
+
+33
+00:03:25,653 --> 00:03:31,883
+That endpoint matters almost by construction. The interesting question is how information gets there.
+
+34
+00:03:31,883 --> 00:03:40,736
+The stored example identifies a strong transfer around layer twenty six, broadly consistent with the lens observation one layer later.
+
+35
+00:03:40,736 --> 00:03:47,755
+A block input and its output can have adjacent indices. Record the precise hook before comparing layer numbers.
+
+36
+00:03:47,755 --> 00:03:55,947
+The first experiment changed which entity the prompt described. Now keep the French landmark and request its city instead of its country.
+
+37
+00:03:55,947 --> 00:04:01,109
+Make the source differ at the attribute word. Compare France with Paris in both contexts.
+
+38
+00:04:01,109 --> 00:04:07,125
+If we continued to score France against Japan, we might miss a perfectly successful shift toward the city.
+
+39
+00:04:07,125 --> 00:04:13,035
+Perform the same residual sweep and mark where the attribute first influences the answer position.
+
+40
+00:04:13,035 --> 00:04:20,160
+Compare the timing with the entity sweep. The network might determine what to retrieve before it retrieves a particular fact.
+
+41
+00:04:20,160 --> 00:04:26,261
+A residual stream patch carries the accumulated work of many components. Can we narrow down the route?
+
+42
+00:04:26,261 --> 00:04:33,429
+Take the attention result before the output projection. Reshape its final dimension into head index and head width.
+
+43
+00:04:33,429 --> 00:04:41,408
+Save the source slice for one head and one destination. Replace only that slice in the base, then apply the normal projection.
+
+44
+00:04:41,408 --> 00:04:44,992
+Repeat across heads and layers with the same log odds measure.
+
+45
+00:04:44,992 --> 00:04:49,813
+In the course example a large effect concentrates at layer twenty six, head ten.
+
+46
+00:04:49,813 --> 00:04:59,691
+The result is specific to the tested contrast. Wang and colleagues studied related sparsity across a larger indirect object identification task.
+
+47
+00:04:59,691 --> 00:05:09,056
+Inspect the attention pattern of the candidate head. Identify the destination using the token labels rather than assuming a plot orientation.
+
+48
+00:05:09,056 --> 00:05:15,648
+At the preposition in the notebook example, the head places much of its attention on the distinguishing landmark token.
+
+49
+00:05:15,648 --> 00:05:21,344
+Examine another head at that position. A different attention pattern is a useful comparison.
+
+50
+00:05:21,344 --> 00:05:27,723
+But weight alone omits the value vector, the output projection and how later components use the update.
+
+51
+00:05:27,723 --> 00:05:35,957
+For exercise two, repeat the head sweep on the city versus country pair. Don't assume the entity head will also transmit the attribute.
+
+52
+00:05:35,957 --> 00:05:42,400
+Report the location, effect size, and whether a selective patch reproduces the intended answer change.
+
+53
+00:05:42,400 --> 00:05:49,291
+A direct link from a name to a fact may work for familiar landmarks. Stories require a model to update a state.
+
+54
+00:05:49,291 --> 00:05:55,328
+Imagine pouring cocoa into a mug, moving the mug to a shelf, and asking what drink is on the shelf.
+
+55
+00:05:55,328 --> 00:06:00,171
+In the source, pour broth instead. Keep the container and its destination fixed.
+
+56
+00:06:00,171 --> 00:06:07,893
+Compare the two answer scores and patch successive mentions of the container, including mentions that are identical across prompts.
+
+57
+00:06:07,893 --> 00:06:14,101
+Those tokens have the same spelling but can have different hidden states because the preceding stories differ.
+
+58
+00:06:14,101 --> 00:06:22,059
+The notebook finds an intermediate concentration around the container phrase. It is a candidate carrier of the current contents.
+
+59
+00:06:22,059 --> 00:06:27,157
+Consider two students. Lina returned the atlas to Bea because she had finished using it.
+
+60
+00:06:27,157 --> 00:06:32,299
+Now change the reason. Lina returned the atlas to Bea because she needed it for class.
+
+61
+00:06:32,299 --> 00:06:38,635
+The likely referent moves from the borrower to the recipient, even though the names and their order have stayed fixed.
+
+62
+00:06:38,635 --> 00:06:44,565
+This is a Winograd style contrast. Background knowledge about borrowing helps resolve the pronoun.
+
+63
+00:06:44,565 --> 00:06:53,589
+For exercise three, first verify that the unpatched model distinguishes the scenarios. Then patch the final state as a positive control.
+
+64
+00:06:53,589 --> 00:07:01,995
+Test intermediate tokens around the reason and pronoun. Replace the names in a second pair to separate the role from a memorized name.
+
+65
+00:07:01,995 --> 00:07:10,187
+Return to the towers. We now have two distinct contrasts. One changes the landmark. The other changes the requested attribute.
+
+66
+00:07:10,187 --> 00:07:17,056
+Cache both sources independently. Choose intervention sites from the earlier sweeps before testing the combination.
+
+67
+00:07:17,056 --> 00:07:24,587
+Run four conditions. Start with neither edit, then each edit individually, then both in one forward computation.
+
+68
+00:07:24,587 --> 00:07:30,453
+The stored example uses an early range from layers zero through five for the city request.
+
+69
+00:07:30,453 --> 00:07:36,853
+A later intervention around layers twenty four through twenty seven supplies the other landmark information.
+
+70
+00:07:36,853 --> 00:07:42,613
+The selected sites matter. A late overwrite of the entire stream could erase an earlier edit.
+
+71
+00:07:42,613 --> 00:07:50,272
+The clean answer is France. The landmark intervention alone gives Japan. The attribute intervention alone gives Paris.
+
+72
+00:07:50,272 --> 00:07:56,053
+If those patches simply force their separate answers, combining them might leave one answer dominant.
+
+73
+00:07:56,053 --> 00:08:01,131
+Instead the course run gives Tokyo. That is the city associated with the new landmark.
+
+74
+00:08:01,131 --> 00:08:10,005
+Neither source had Tokyo as its desired completion. The combined output supports a compositional account over simple answer forcing.
+
+75
+00:08:10,005 --> 00:08:17,045
+Check all four scores, not just the winning token. Repeat with new entities and attributes and vary the patch windows.
+
+76
+00:08:17,045 --> 00:08:24,448
+Replacing a state can be sufficient to redirect one computation while another route also carries similar information.
+
+77
+00:08:24,448 --> 00:08:29,653
+To argue necessity, design an appropriate disruption and check compensating paths.
+
+78
+00:08:29,653 --> 00:08:37,525
+A minimal pair isolates only the difference you built into it. The best map in the world cannot repair a confounded contrast.
+
+79
+00:08:37,525 --> 00:08:46,656
+A full search multiplies layers, positions, heads, and examples. Cache sources and batch compatible interventions without mixing their states.
+
+80
+00:08:46,656 --> 00:08:55,232
+We have traced information through one computation. The next step is to define exactly when a proposed algorithm explains a network.
+

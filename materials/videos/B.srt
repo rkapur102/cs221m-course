@@ -1,0 +1,368 @@
+1
+00:00:00,000 --> 00:00:08,085
+A hidden unit turns on when a model reads a French paragraph. Does it detect French, or one phrase that happens to be common in French?
+
+2
+00:00:08,085 --> 00:00:13,483
+To answer, we need to see when it activates, what it writes, and what changes if we intervene.
+
+3
+00:00:13,483 --> 00:00:20,181
+The extra notebook uses a small Pythia language model and looks inside the feed forward block of layer three.
+
+4
+00:00:20,181 --> 00:00:26,197
+Start with the vector after the nonlinear activation and before the projection back into the residual stream.
+
+5
+00:00:26,197 --> 00:00:34,048
+One stored example has shape one by twenty two by two thousand forty eight. The axes are batch, token position and neuron.
+
+6
+00:00:34,048 --> 00:00:38,379
+Fix neuron six hundred and nine and follow its value across positions.
+
+7
+00:00:38,379 --> 00:00:44,437
+Create a row for each token, with its original index, decoded text and scalar activation.
+
+8
+00:00:44,437 --> 00:00:52,800
+The nonlinear function here is a Gaussian error linear unit. Small negative outputs are possible, unlike an ordinary rectifier.
+
+9
+00:00:52,800 --> 00:01:01,568
+Use a consistent scale to highlight large positive responses. Rescaling each sentence separately can make weak responses look strong.
+
+10
+00:01:01,568 --> 00:01:09,717
+Some characters span multiple token pieces. The notebook joins pieces for display. Keep the original indices for analysis.
+
+11
+00:01:09,717 --> 00:01:16,629
+For exercise one, try an English account of a French city, a French account of another country, and a list of names.
+
+12
+00:01:16,629 --> 00:01:23,712
+If the neuron follows the language rather than the topic, the French description should usually win. Record exceptions.
+
+13
+00:01:23,712 --> 00:01:29,685
+Handwritten examples reflect our guesses. A corpus can reveal contexts we would never have tried.
+
+14
+00:01:29,685 --> 00:01:38,581
+The notebook records ten thousand sequences, each with a hundred twenty eight tokens. That gives one million two hundred eighty thousand positions.
+
+15
+00:01:38,581 --> 00:01:45,856
+Process batches, save their token identifiers and the corresponding activation rows, and keep the sequence boundaries.
+
+16
+00:01:45,856 --> 00:01:53,728
+For a given neuron, rank positions by activation. Retrieve a window of surrounding text for each high scoring position.
+
+17
+00:01:53,728 --> 00:02:00,341
+Deduplicate repeated passages. Otherwise the top ten examples might be ten copies of one document.
+
+18
+00:02:00,341 --> 00:02:09,003
+Exercise two asks whether the strongest examples support the French hypothesis. Look for both recurring patterns and clear exceptions.
+
+19
+00:02:09,003 --> 00:02:14,613
+A neuron can respond to one pattern while writing information useful for a different prediction.
+
+20
+00:02:14,613 --> 00:02:20,992
+Look at its column in the feed forward output matrix, using the appropriate convention for the stored weights.
+
+21
+00:02:20,992 --> 00:02:28,779
+A unit increase in activation adds that direction to the residual stream. Project the direction into vocabulary space.
+
+22
+00:02:28,779 --> 00:02:37,440
+Sort from largest to smallest to find tokens whose scores would rise under this linear approximation. Inspect the negative end too.
+
+23
+00:02:37,440 --> 00:02:44,672
+The notebook finds French text among the high activation examples and French token pieces among the promoted outputs.
+
+24
+00:02:44,672 --> 00:02:51,627
+This is a lens. Later layers and normalization can alter the actual effect, so we need a behavioral measurement.
+
+25
+00:02:51,627 --> 00:02:56,533
+Exercise three asks what evidence would make the language interpretation stronger.
+
+26
+00:02:56,533 --> 00:03:04,853
+Collect multilingual passages. Compare activation distributions on French and non French tokens using unseen documents.
+
+27
+00:03:04,853 --> 00:03:12,171
+Then focus on tokens shared by the languages. Does the same token elicit different responses in different contexts?
+
+28
+00:03:12,171 --> 00:03:18,720
+For a causal check, set the neuron to zero and recompute average negative log probability by language.
+
+29
+00:03:18,720 --> 00:03:26,379
+The validation by Gurnee and colleagues reports a larger loss increase for French and much smaller changes for other languages.
+
+30
+00:03:26,379 --> 00:03:32,715
+This supports a selective contribution. It does not mean this one unit accounts for every aspect of French.
+
+31
+00:03:32,715 --> 00:03:40,843
+For exercise four, choose several other indices in the same layer. Run the same top example and vocabulary analysis.
+
+32
+00:03:40,843 --> 00:03:49,739
+Some may have one coherent theme. Others respond to apparently unrelated contexts. This second pattern is called polysemanticity.
+
+33
+00:03:49,739 --> 00:03:56,885
+An apparent mixture might reflect a common feature we have missed. State alternative explanations and test them.
+
+34
+00:03:56,885 --> 00:04:05,781
+A person can invent a story about almost any handful of examples. Reserve a separate set to judge whether the story predicts new activations.
+
+35
+00:04:05,781 --> 00:04:11,499
+We now have a reason to look for meaningful directions that do not coincide with single neurons.
+
+36
+00:04:11,499 --> 00:04:19,392
+Imagine trying to represent three properties in a two dimensional plane. Three mutually perpendicular directions cannot fit.
+
+37
+00:04:19,392 --> 00:04:26,005
+But three arrows pointing in different directions can still be useful if only one property is active at a time.
+
+38
+00:04:26,005 --> 00:04:32,341
+With several active properties the vectors add, and a readout for one can pick up contributions from another.
+
+39
+00:04:32,341 --> 00:04:37,653
+That interference is the price of sharing dimensions. Sparsity can make the trade worthwhile.
+
+40
+00:04:37,653 --> 00:04:45,909
+The superposition hypothesis proposes that networks use overlapping directions to represent many infrequently active features.
+
+41
+00:04:45,909 --> 00:04:55,317
+The linear representation hypothesis motivates looking for these features as directions. Neither assumption guarantees a unique decomposition.
+
+42
+00:04:55,317 --> 00:05:01,867
+A sparse autoencoder learns a larger set of candidate features from the original activation vectors.
+
+43
+00:05:01,867 --> 00:05:08,267
+The notebook uses two thousand forty eight input dimensions and eight thousand one hundred ninety two latent features.
+
+44
+00:05:08,267 --> 00:05:16,224
+Subtract the decoder bias, apply the encoder matrix, add its bias, and rectify. This yields nonnegative coefficients.
+
+45
+00:05:16,224 --> 00:05:22,987
+Multiply the coefficients by the decoder dictionary, then add the decoder bias back to reconstruct the input.
+
+46
+00:05:22,987 --> 00:05:30,837
+Each active coefficient scales one decoder direction. A small number of them can jointly approximate a complicated pattern.
+
+47
+00:05:30,837 --> 00:05:38,944
+The dictionary is four times wider than the original space. Without a constraint, that extra freedom could simply make copying easier.
+
+48
+00:05:38,944 --> 00:05:45,344
+The reconstruction term averages squared differences between the original and reconstructed activations.
+
+49
+00:05:45,344 --> 00:05:53,301
+Divide by the variance around the batch mean for a scale relative measure. A constant batch would require a numerical safeguard.
+
+50
+00:05:53,301 --> 00:06:01,664
+The sparsity term adds the nonnegative feature values weighted by the lengths of their decoder vectors, then averages across examples.
+
+51
+00:06:01,664 --> 00:06:09,259
+Why include decoder lengths? Shrinking a coefficient and growing its decoder vector can leave the reconstruction unchanged.
+
+52
+00:06:09,259 --> 00:06:13,931
+Weighting by the norm prevents that rescaling from trivially reducing the penalty.
+
+53
+00:06:13,931 --> 00:06:23,573
+Lambda controls the trade. Separately report L zero, the average count of positive latents per example. It is a count, not the training penalty.
+
+54
+00:06:23,573 --> 00:06:29,589
+The original notebook flattens the recorded sequences into a matrix with one row per token.
+
+55
+00:06:29,589 --> 00:06:34,901
+The language model stays fixed. Only the dictionary and encoder parameters are updated.
+
+56
+00:06:34,901 --> 00:06:41,813
+The example uses Adam, a short linear warmup for the first five percent of steps, and cosine decay thereafter.
+
+57
+00:06:41,813 --> 00:06:49,579
+For each batch the code encodes, reconstructs, computes both losses, clears old gradients and updates the autoencoder.
+
+58
+00:06:49,579 --> 00:06:54,421
+We are reading the saved experiment. No new training run is needed for this walkthrough.
+
+59
+00:06:54,421 --> 00:07:01,675
+At the beginning the stored count is about four thousand active features. At the end the reported average is seventy seven.
+
+60
+00:07:01,675 --> 00:07:10,485
+The final normalized reconstruction term is about point two three. It measures activation error, not the fraction of language ability lost.
+
+61
+00:07:10,485 --> 00:07:16,053
+Encode the corpus in batches and count positive activations separately for each latent.
+
+62
+00:07:16,053 --> 00:07:22,944
+Divide the counts by the number of positions. Keep the strongest contexts for each feature while processing the stream.
+
+63
+00:07:22,944 --> 00:07:29,429
+The stored run finds six hundred twenty two features that never activate, about eight percent of the dictionary.
+
+64
+00:07:29,429 --> 00:07:36,448
+That leaves seven thousand five hundred seventy active features. A rare feature can still be missed in a finite corpus.
+
+65
+00:07:36,448 --> 00:07:44,811
+Select a random active feature and examine its best examples. Then check modest activations and apparent false positives.
+
+66
+00:07:44,811 --> 00:07:50,997
+Sampling only features with especially attractive descriptions would bias our assessment of the dictionary.
+
+67
+00:07:50,997 --> 00:07:59,125
+The bonus exercise compares dictionary size and sparsity pressure. Predict what each change should do before reading a training curve.
+
+68
+00:07:59,125 --> 00:08:05,376
+A stronger penalty can encourage fewer active features at the cost of larger reconstruction error.
+
+69
+00:08:05,376 --> 00:08:14,955
+A wider dictionary can provide more specialized directions. It can also leave more unused features if the data or optimization are insufficient.
+
+70
+00:08:14,955 --> 00:08:23,808
+Compare several settings at a similar active count and a fixed data budget. Include held out reconstruction and effects on the original model.
+
+71
+00:08:23,808 --> 00:08:30,379
+A useful comparison is a curve of achievable error against sparsity, rather than a single favored setting.
+
+72
+00:08:30,379 --> 00:08:35,861
+How could we test whether learned features are easier to interpret than individual neurons?
+
+73
+00:08:35,861 --> 00:08:41,067
+One evaluator reads activating examples and writes a rule describing the feature.
+
+74
+00:08:41,067 --> 00:08:49,579
+A second receives that description and predicts activations on held out passages. Compare its predictions to the real responses.
+
+75
+00:08:49,579 --> 00:08:56,811
+Match the examples, activity frequencies, context lengths and evaluation budget across neurons and learned features.
+
+76
+00:08:56,811 --> 00:09:04,875
+An appealing description that fails on new data is weak evidence. A high prediction score still leaves causal use unresolved.
+
+77
+00:09:04,875 --> 00:09:10,699
+The notebook first adds a scaled direction for the original French neuron during greedy generation.
+
+78
+00:09:10,699 --> 00:09:18,613
+Apply the edit at the designated feed forward activation on each generation step. Hold the prompt and decoding rule fixed.
+
+79
+00:09:18,613 --> 00:09:25,696
+The clean continuation is in English. At strength twenty, French fragments appear, together with degraded text.
+
+80
+00:09:25,696 --> 00:09:32,757
+At sixty, the model repeats a single word. Counting French tokens alone would reward a poor continuation.
+
+81
+00:09:32,757 --> 00:09:40,629
+Measure language, fluency, repetition and whether the response is still about the prompt. Strength is part of the intervention.
+
+82
+00:09:40,629 --> 00:09:46,176
+For exercise five, inspect the decoder weights that write to coordinate six hundred and nine.
+
+83
+00:09:46,176 --> 00:09:54,219
+Select the latent with the largest positive coefficient there. Check its activating examples before calling it a language feature.
+
+84
+00:09:54,219 --> 00:09:59,637
+Now add its entire decoder direction instead of changing just the original coordinate.
+
+85
+00:09:59,637 --> 00:10:07,083
+Compare zero, moderate, and stronger edits. Normalize directions if you want to compare equal sized perturbations.
+
+86
+00:10:07,083 --> 00:10:15,872
+A feature that overlaps the French neuron may also write to many other coordinates. Compare both desired effects and collateral changes.
+
+87
+00:10:15,872 --> 00:10:23,808
+The final exercise moves beyond this small demonstration. Neuronpedia hosts dashboards for features in larger models.
+
+88
+00:10:23,808 --> 00:10:31,637
+Choose a Gemma model, a specific layer and a concept. Find one feature with a coherent theme and one with mixed examples.
+
+89
+00:10:31,637 --> 00:10:38,485
+Cover the automatic explanation, write your own prediction, then reveal the label and compare it with the evidence.
+
+90
+00:10:38,485 --> 00:10:48,555
+For programmatic analysis, the S A E Lens library loads pretrained dictionaries. Match the model version, hook location, normalization and width.
+
+91
+00:10:48,555 --> 00:10:56,341
+A dictionary trained on one layer's residual stream is not automatically valid for another layer's feed forward activations.
+
+92
+00:10:56,341 --> 00:11:05,600
+We finish where we started. A pattern suggests a hypothesis. New examples test the description. Targeted interventions test the causal claim.
+

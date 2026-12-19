@@ -1,0 +1,306 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.653
+Imagine a translation model that has read a request in German and must answer in Spanish.
+
+2
+00:00:05.653 --> 00:00:10.176
+At the instant before the answer, can we tell which language it is heading toward?
+
+3
+00:00:10.176 --> 00:00:16.277
+Choose a layer and save the vector at the last prompt token. Pair that vector with the requested language.
+
+4
+00:00:16.277 --> 00:00:21.931
+A probe is a rule for turning that hidden state into a prediction about a property we care about.
+
+5
+00:00:21.931 --> 00:00:30.997
+What it tells us depends on how the rule was chosen. We'll compare an existing readout, an unsupervised projection, and a supervised classifier.
+
+6
+00:00:30.997 --> 00:00:38.699
+The network already knows how to turn its final state into vocabulary scores. What happens if we apply that readout earlier?
+
+7
+00:00:38.699 --> 00:00:46.187
+Save the residual stream after each block. Select one position across all layers so that the comparison is meaningful.
+
+8
+00:00:46.187 --> 00:00:54.635
+Apply the appropriate final normalization, then the output matrix. Sort the scores, or normalize them to inspect probabilities.
+
+9
+00:00:54.635 --> 00:01:02.549
+Repeating this at every position produces a grid. Each cell asks what the final decoder would predict from that intermediate state.
+
+10
+00:01:02.549 --> 00:01:10.336
+This is the logit lens. A hidden vector from an early block may have very different statistics from the decoder's usual input.
+
+11
+00:01:10.336 --> 00:01:17.824
+An odd early prediction can reflect that mismatch. It does not necessarily mean the underlying information is absent.
+
+12
+00:01:17.824 --> 00:01:23.029
+The notebook inspects a translation whose source and target are both outside English.
+
+13
+00:01:23.029 --> 00:01:30.133
+At the final separator an English token meaning love briefly ranks highly before a target language fragment wins.
+
+14
+00:01:30.133 --> 00:01:39.541
+One interpretation is a shared intermediate representation with an English biased readout. Another is an actual English translation step.
+
+15
+00:01:39.541 --> 00:01:47.285
+Those accounts predict different responses to a selective intervention. A single highest ranked token cannot resolve them.
+
+16
+00:01:47.285 --> 00:01:56.224
+For the first exercise, vary the translation direction. Compare common words with rare ones, and try arithmetic and factual completion too.
+
+17
+00:01:56.224 --> 00:02:04.267
+Track several competing tokens at each layer. Include the rest of a multi piece answer before deciding that the prediction is wrong.
+
+18
+00:02:04.267 --> 00:02:08.107
+A family of related methods changes what is read out, or when.
+
+19
+00:02:08.107 --> 00:02:14.464
+A backward lens can trace the imprint of a gradient update on intermediate vocabulary predictions.
+
+20
+00:02:14.464 --> 00:02:21.675
+A future lens asks whether an intermediate state contains information about tokens beyond the immediate next one.
+
+21
+00:02:21.675 --> 00:02:27.989
+In diffusion models, intermediate representations can be inspected at different stages of processing.
+
+22
+00:02:27.989 --> 00:02:35.221
+Each lens needs a reference distribution or baseline. Compare it against what a simpler readout could already predict.
+
+23
+00:02:35.221 --> 00:02:40.299
+Suppose we have hundreds of vectors and no labels. We would like a two dimensional picture.
+
+24
+00:02:40.299 --> 00:02:48.469
+Put examples in rows and subtract each column's mean. A direction gives one coordinate by a dot product with each centered row.
+
+25
+00:02:48.469 --> 00:02:55.445
+Principal component analysis chooses the unit direction along which those coordinates have the largest variance.
+
+26
+00:02:55.445 --> 00:03:01.632
+Why unit length? Without that constraint we could double every coordinate and quadruple the variance for free.
+
+27
+00:03:01.632 --> 00:03:07.136
+The next direction maximizes the remaining variance while staying perpendicular to the first.
+
+28
+00:03:07.136 --> 00:03:14.389
+Compute them with a singular value decomposition. The leading right singular vectors give the axes in feature space.
+
+29
+00:03:14.389 --> 00:03:22.581
+Take points near a long diagonal. The first component follows the long direction, the second captures deviations across it.
+
+30
+00:03:22.581 --> 00:03:27.531
+Negating a component flips a picture without changing what the projection preserves.
+
+31
+00:03:27.531 --> 00:03:34.741
+A small but highly predictive direction can be discarded if larger variation comes from length or punctuation.
+
+32
+00:03:34.741 --> 00:03:41.611
+Report the fraction of variance retained and inspect a second projection before interpreting an apparent cluster.
+
+33
+00:03:41.611 --> 00:03:49.696
+A nonlinear map such as U MAP emphasizes local neighborhoods. Its global distances have a different interpretation.
+
+34
+00:03:49.696 --> 00:03:55.499
+The notebook uses sets of English animal names with requests for French or Spanish translations.
+
+35
+00:03:55.499 --> 00:04:03.349
+Save the same token position for both groups, concatenate the examples and fit two components without passing the language labels.
+
+36
+00:04:03.349 --> 00:04:10.901
+Add colors only after fitting. Separation suggests that something related to the language varies along these axes.
+
+37
+00:04:10.901 --> 00:04:15.851
+Now construct an English to Spanish request that might fall among the French examples.
+
+38
+00:04:15.851 --> 00:04:22.784
+Try changing the template or switching to a rare technical term. Project using the old mean and components.
+
+39
+00:04:22.784 --> 00:04:30.528
+Refitting with the new point changes the test. If it crosses the apparent boundary, check the model's actual translation too.
+
+40
+00:04:30.528 --> 00:04:34.432
+A plotting mistake and a generation mistake need not coincide.
+
+41
+00:04:34.432 --> 00:04:39.552
+Give each training state a binary label, for example English versus another language.
+
+42
+00:04:39.552 --> 00:04:47.275
+Logistic regression takes a weighted sum of the coordinates, adds an intercept, and converts the result into a probability.
+
+43
+00:04:47.275 --> 00:04:54.635
+Training adjusts the weights to penalize confident mistakes. Regularization discourages very large coefficients.
+
+44
+00:04:54.635 --> 00:05:01.419
+A score of zero defines the decision boundary. The weight vector points in the direction of increasing score.
+
+45
+00:05:01.419 --> 00:05:09.013
+The saved notebook run gets every training item right. In a high dimensional space that's a weak test of generalization.
+
+46
+00:05:09.013 --> 00:05:15.989
+Hold out both sentences and templates. Compare with a majority baseline and with labels shuffled before fitting.
+
+47
+00:05:15.989 --> 00:05:22.923
+Project the labeled examples onto two components. Train a second classifier on those two numbers per example.
+
+48
+00:05:22.923 --> 00:05:28.875
+To draw its boundary, solve for the second coordinate when the weighted sum plus the intercept is zero.
+
+49
+00:05:28.875 --> 00:05:35.765
+If the second coefficient vanishes, draw a vertical line instead. Color held out points by their actual labels.
+
+50
+00:05:35.765 --> 00:05:41.760
+Try a sentence consisting mostly of proper names, or a borrowed phrase shared across languages.
+
+51
+00:05:41.760 --> 00:05:49.952
+Save the misclassified input, the model's confidence and the intended label. Consider whether the label itself is ambiguous.
+
+52
+00:05:49.952 --> 00:05:55.904
+A two dimensional classifier is a different model from the original probe. Report which one failed.
+
+53
+00:05:55.904 --> 00:06:02.176
+Imagine predicting exam success from the number of assignments submitted and the average recorded grade.
+
+54
+00:06:02.176 --> 00:06:08.384
+Students who submit more work often earn higher grades. Both can also reflect prior preparation.
+
+55
+00:06:08.384 --> 00:06:14.251
+A classifier may discover that increasing the recorded grade would move a point across its boundary.
+
+56
+00:06:14.251 --> 00:06:21.589
+Changing a grade in a database changes the prediction immediately. It does not give the student any additional practice.
+
+57
+00:06:21.589 --> 00:06:27.541
+The probe was rewarded for separating groups, not for discovering which intervention would improve learning.
+
+58
+00:06:27.541 --> 00:06:33.109
+Even the shortest path across the boundary depends on the units in which the two axes are measured.
+
+59
+00:06:33.109 --> 00:06:40.555
+Instead of finding a separating boundary, compute the average state for each group and subtract the source mean from the target mean.
+
+60
+00:06:40.555 --> 00:06:44.565
+Adding that vector to the source mean lands exactly on the target mean.
+
+61
+00:06:44.565 --> 00:06:52.693
+For individual examples the spread and shape of the source distribution remain unchanged. The two distributions might still differ.
+
+62
+00:06:52.693 --> 00:07:01.184
+In the student example this shift can change both grades and assignment counts. It still does not identify a causal teaching strategy.
+
+63
+00:07:01.184 --> 00:07:07.776
+In a network, however, we can insert this vector into the actual forward computation and measure the consequence.
+
+64
+00:07:07.776 --> 00:07:13.877
+Use matched content in the two languages so that the average difference is less likely to encode topic.
+
+65
+00:07:13.877 --> 00:07:18.656
+Estimate the direction on a development set, then choose a new prompt for generation.
+
+66
+00:07:18.656 --> 00:07:25.397
+Record the clean continuation. During the second run add a scaled direction to the chosen residual states.
+
+67
+00:07:25.397 --> 00:07:33.163
+Specify whether the addition applies only at the end of the prompt or again during generation. Those are different interventions.
+
+68
+00:07:33.163 --> 00:07:38.709
+In the stored example an English recipe like completion switches to French after the edit.
+
+69
+00:07:38.709 --> 00:07:46.368
+Check whether it is still a coherent continuation about the same subject. A language switch alone may hide lost meaning.
+
+70
+00:07:46.368 --> 00:07:53.728
+The optional large model exercise uses remote tracing. We can design the experiment without submitting a job.
+
+71
+00:07:53.728 --> 00:08:00.960
+Pick a property such as tense. Construct present and past versions of the same statements and reserve unseen verbs.
+
+72
+00:08:00.960 --> 00:08:07.467
+For each strength, measure how often the output changes tense, preserves the subject, and remains grammatical.
+
+73
+00:08:07.467 --> 00:08:14.592
+Reverse the sign. Include a zero intervention and a random vector of equal length. Keep decoding settings fixed.
+
+74
+00:08:14.592 --> 00:08:22.165
+If steering fails, check token alignment, layer choice and whether the desired property is distributed over several positions.
+
+75
+00:08:22.165 --> 00:08:31.104
+We have separated three claims. Information is readable, an edit changes behavior, and the unedited model normally uses that information.
+
+76
+00:08:31.104 --> 00:08:36.288
+To reason about that last claim, we need a language for interventions and counterfactuals.
+

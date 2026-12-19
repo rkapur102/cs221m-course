@@ -1,0 +1,136 @@
+1
+00:00:00,000 --> 00:00:04,757
+A ferry leaves the island with seven passengers. Two get off, and three get on.
+
+2
+00:00:04,757 --> 00:00:08,704
+How many passengers are aboard now? Eight. Here's a harder question.
+
+3
+00:00:08,704 --> 00:00:11,520
+When a language model says eight, how did it get there?
+
+4
+00:00:11,520 --> 00:00:17,216
+It might keep a running total. Or it might collect all the changes and do the arithmetic at the end.
+
+5
+00:00:17,216 --> 00:00:22,677
+Those routes lead to the same answer. They make different predictions about what happens halfway through.
+
+6
+00:00:22,677 --> 00:00:28,480
+Welcome to this independent companion to Stanford's course on mechanistic interpretability.
+
+7
+00:00:28,480 --> 00:00:32,576
+Let's make the difference concrete. Stop after the two passengers leave.
+
+8
+00:00:32,576 --> 00:00:39,040
+A running total would already contain five. A list of events might contain seven and minus two separately.
+
+9
+00:00:39,040 --> 00:00:43,371
+Imagine we could replace the running total with four, then continue the story.
+
+10
+00:00:43,371 --> 00:00:47,744
+If the model uses that total, it should add three to four and answer seven.
+
+11
+00:00:47,744 --> 00:00:52,587
+We've turned a guess about a hidden computation into a prediction we could get wrong.
+
+12
+00:00:52,587 --> 00:00:58,475
+A changed answer alone would leave room for doubt. We might simply have damaged the computation.
+
+13
+00:00:58,475 --> 00:01:03,339
+So predict a specific answer. Then change something that should leave the answer alone.
+
+14
+00:01:03,339 --> 00:01:06,859
+Try a ferry with a different name, but the same passenger count.
+
+15
+00:01:06,859 --> 00:01:11,979
+If swapping information about its name also changes the total, we need a better test.
+
+16
+00:01:11,979 --> 00:01:19,467
+All the numbers in this demonstration are hypothetical. We'll distinguish worked examples from published observations throughout.
+
+17
+00:01:19,467 --> 00:01:26,997
+The first lecture asks what makes an explanation useful. The second opens up a transformer, one operation at a time.
+
+18
+00:01:26,997 --> 00:01:31,285
+Then we'll test a model from the outside, using carefully paired questions.
+
+19
+00:01:31,285 --> 00:01:35,083
+We'll also learn to read information from internal states with a probe.
+
+20
+00:01:35,083 --> 00:01:42,912
+Keep asking whether a successful prediction tells us what the network itself uses. That distinction drives the rest of the course.
+
+21
+00:01:42,912 --> 00:01:49,696
+Next we'll change internal states, trace effects through components, and compare a network to a proposed algorithm.
+
+22
+00:01:49,696 --> 00:01:56,629
+We'll design cases where plausible explanations disagree, then learn how to search for the variables inside a model.
+
+23
+00:01:56,629 --> 00:02:02,432
+Two additional lessons take these tools into conversation and into sparse representations.
+
+24
+00:02:02,432 --> 00:02:07,253
+You can watch in sequence or use the chapter markers to return to a derivation.
+
+25
+00:02:07,253 --> 00:02:13,568
+Keep the course website open beside the video. Follow the link to the notebook for each lesson that has one.
+
+26
+00:02:13,568 --> 00:02:18,709
+Read a cell, write down what you expect, and inspect its stored output before moving on.
+
+27
+00:02:18,709 --> 00:02:23,808
+For a plot, name both axes. Identify the comparison that could change your mind.
+
+28
+00:02:23,808 --> 00:02:30,101
+For an intervention, record the original input, the source of the new information, and the predicted result.
+
+29
+00:02:30,101 --> 00:02:38,208
+Some notebooks require substantial computing resources. The walkthroughs explain the reasoning without requiring you to train a model.
+
+30
+00:02:38,208 --> 00:02:44,544
+Choose a small behavior you find surprising. Write two explanations that agree on ordinary cases.
+
+31
+00:02:44,544 --> 00:02:50,432
+Keep a notebook of the examples that separate them, including the ones that undermine your favorite idea.
+
+32
+00:02:50,432 --> 00:02:57,920
+By the end you'll have the outline of a research project, with a question, a test, and a statement of what remains uncertain.
+
+33
+00:02:57,920 --> 00:03:05,451
+The linked materials are by Thomas Icard and the course team. This companion uses its own narration and diagrams.
+
+34
+00:03:05,451 --> 00:03:09,056
+Let's begin with two calculators that agree on every answer.
+

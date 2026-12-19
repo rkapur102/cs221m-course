@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CompanionVideo from '#lib/components/CompanionVideo.svelte';
 	import Emails from '#lib/components/Emails.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
@@ -98,6 +99,9 @@
 
 <main>
 	<section id="about" class="section" use:reveal>
+		<div class="col">
+			<CompanionVideo id="00" title="Course overview" />
+		</div>
 		<h2 class="col">Course description</h2>
 		<p class="lede col">
 			What is the internal structure of modern neural networks and how can we study it? This course
@@ -182,7 +186,7 @@
 			transform 700ms ease;
 	}
 
-	/* The hero already ends one gap below its Begin button; the first section starts right there. */
+	/* The hero supplies the gap between Begin and the course overview button. */
 	#about {
 		padding-top: 0;
 		scroll-margin-top: 1rem;
@@ -193,8 +197,13 @@
 		text-align: center;
 	}
 
+	#about :global(.video-actions) {
+		justify-content: center;
+	}
+
 	/* Its heading's box starts at the top of its capitals, so that gap is measured to the letters. */
 	#about h2 {
+		margin-top: 2rem;
 		text-box: trim-start cap alphabetic;
 	}
 

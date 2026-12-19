@@ -1,0 +1,296 @@
+1
+00:00:00,000 --> 00:00:06,229
+Suppose we can predict a profession from a hidden state. We might want to erase some associated information.
+
+2
+00:00:06,229 --> 00:00:13,483
+We might instead want to know which part of the state affects the next pronoun. Or we might simply want a different continuation.
+
+3
+00:00:13,483 --> 00:00:19,989
+Those are three experimental goals. They call for different replacement values and different success criteria.
+
+4
+00:00:19,989 --> 00:00:26,155
+We'll start with a measurement problem, open a small network whose weights we know, and end with a learned edit.
+
+5
+00:00:26,155 --> 00:00:35,456
+The notebook groups twelve professions according to stereotypes. Those labels describe a social association, not the people in those occupations.
+
+6
+00:00:35,456 --> 00:00:43,349
+Give each profession the same sentence frame. Score the two candidate pronoun continuations with their correct leading spaces.
+
+7
+00:00:43,349 --> 00:00:52,587
+For the first exercise, define a signed gap. Subtract the counter stereotypical probability from the stereotypical one within each prompt.
+
+8
+00:00:52,587 --> 00:00:58,539
+Average across prompts, weighting groups equally. Zero means no average preference under this measure.
+
+9
+00:00:58,539 --> 00:01:06,347
+Show the individual gaps too. Opposite biases can cancel, and both candidate tokens can have very little probability.
+
+10
+00:01:06,347 --> 00:01:14,837
+To check robustness, vary the wording and include neutral alternatives. This small binary example cannot establish broad fairness.
+
+11
+00:01:14,837 --> 00:01:21,600
+Save hidden vectors at the chosen position and layer. Fit a linear classifier to predict the stereotype group.
+
+12
+00:01:21,600 --> 00:01:27,808
+Its weight vector is perpendicular to the decision boundary. We can remove the component along that vector.
+
+13
+00:01:27,808 --> 00:01:33,760
+Take the dot product with the weight vector, divide by its squared length, and multiply by that vector.
+
+14
+00:01:33,760 --> 00:01:40,501
+Subtract the resulting projection from the original state. Its dot product with the weight vector is now zero.
+
+15
+00:01:40,501 --> 00:01:46,283
+For a state with coordinates three and four, removing the horizontal direction leaves zero and four.
+
+16
+00:01:46,283 --> 00:01:54,197
+An intercept can still supply a constant preference. It cannot distinguish two projected examples along the removed direction.
+
+17
+00:01:54,197 --> 00:02:02,240
+A second classifier may find another direction with nearly the same information. This motivates iterative nullspace projection.
+
+18
+00:02:02,240 --> 00:02:08,896
+Fit on the projected training states, collect the new predictor directions and project into their shared null space.
+
+19
+00:02:08,896 --> 00:02:15,787
+An orthonormal basis for their span makes the subtraction stable. Subtract the projection onto that whole span.
+
+20
+00:02:15,787 --> 00:02:23,680
+After each round measure held out accuracy against the appropriate chance baseline. Also measure how much of the state remains.
+
+21
+00:02:23,680 --> 00:02:32,747
+If you keep removing dimensions, you can destroy useful information. Test an unrelated task and a random subspace of matched dimension.
+
+22
+00:02:32,747 --> 00:02:39,637
+Failure of linear classifiers leaves open nonlinear codes and redundant information elsewhere in the network.
+
+23
+00:02:39,637 --> 00:02:44,117
+Exercise two asks whether erasure affects the behavior that motivated it.
+
+24
+00:02:44,117 --> 00:02:53,099
+The notebook collects vectors at layer five and the third position from the end. Check that this index selects the intended tokens in both batches.
+
+25
+00:02:53,099 --> 00:02:59,669
+Replace those states with the projected states at the same location, preserving shape, device and data type.
+
+26
+00:02:59,669 --> 00:03:07,584
+Run the remaining computation and recompute the original pronoun metric. Compare with the clean run and a no change patch.
+
+27
+00:03:07,584 --> 00:03:15,264
+The saved cell prints a mean of zero to two decimal places. The distributed exercise includes unfinished code.
+
+28
+00:03:15,264 --> 00:03:24,821
+Treat that line as a stored output, not as proof that a completed intervention eliminates bias. Check the actual replacement and individual scores.
+
+29
+00:03:24,821 --> 00:03:33,227
+Zero ablation substitutes zero for an activation or contribution. It can silence a route, or activate a special branch.
+
+30
+00:03:33,227 --> 00:03:40,203
+Mean ablation substitutes an average over a reference set. That set determines what is treated as ordinary.
+
+31
+00:03:40,203 --> 00:03:46,240
+Noise ablation perturbs a state. Its effect depends on the scale, distribution and random draw.
+
+32
+00:03:46,240 --> 00:03:55,797
+For an attention edge, deleting a probability and renormalizing redirects mass to other positions. Removing a value contribution need not do that.
+
+33
+00:03:55,797 --> 00:04:03,627
+Write down the replacement operation, the comparison population, and the intended causal question before interpreting a drop.
+
+34
+00:04:03,627 --> 00:04:10,069
+The toy network has two inputs, four first layer units, two second layer units, and a sum at the output.
+
+35
+00:04:10,069 --> 00:04:16,000
+The rectified linear function keeps positive numbers and replaces negative numbers by zero.
+
+36
+00:04:16,000 --> 00:04:22,592
+Two units record positive differences in opposite directions. Two carry the nonnegative inputs forward.
+
+37
+00:04:22,592 --> 00:04:29,909
+Use two and six. The first difference clips to zero, the second becomes four. The content units hold two and six.
+
+38
+00:04:29,909 --> 00:04:36,971
+The pattern of zeros now controls a choice. Replacing an activation with zero has a very specific meaning here.
+
+39
+00:04:36,971 --> 00:04:42,475
+The first gate subtracts a hundred times A from D and clips the result. Here that gives six.
+
+40
+00:04:42,475 --> 00:04:47,701
+The second subtracts a hundred times B from C. Two minus four hundred clips to zero.
+
+41
+00:04:47,701 --> 00:04:51,776
+Summing gives six. Reverse the inputs and the other path carries six.
+
+42
+00:04:51,776 --> 00:04:58,347
+This construction works when the inputs are positive and sufficiently separated for the losing path to shut off.
+
+43
+00:04:58,347 --> 00:05:05,536
+For exercise three, try a tie at four. Both differences vanish, so both gates stay open and the output is eight.
+
+44
+00:05:05,536 --> 00:05:13,813
+Try one hundred fifty and one hundred fifty one. The losing branch still contributes fifty. The actual sum is two hundred and one.
+
+45
+00:05:13,813 --> 00:05:18,336
+For exercise four, predict what will happen before zeroing a first layer unit.
+
+46
+00:05:18,336 --> 00:05:25,312
+On two and six, zeroing D removes the winning value. The other path is blocked, so the answer becomes zero.
+
+47
+00:05:25,312 --> 00:05:31,115
+On six and two, D already belongs to the blocked path. Removing it leaves the answer at six.
+
+48
+00:05:31,115 --> 00:05:38,816
+Now remove the positive comparison signal B on the original pair. Both paths open and the network returns eight.
+
+49
+00:05:38,816 --> 00:05:47,221
+Zero both comparison units and the circuit adds its two nonnegative contents. Zero both contents and it returns zero.
+
+50
+00:05:47,221 --> 00:05:54,517
+A knockout can change the function being computed. Calling every knockout a deletion of information would miss that fact.
+
+51
+00:05:54,517 --> 00:05:59,765
+Instead of inventing a replacement, run a second example. Cache its intermediate state.
+
+52
+00:05:59,765 --> 00:06:03,968
+The notebook uses one and three as the base and seven and two as the source.
+
+53
+00:06:03,968 --> 00:06:10,176
+Copy only the last two first layer coordinates. Leave the comparison units from the base untouched.
+
+54
+00:06:10,176 --> 00:06:14,827
+The base selector still chooses the second value. The second source value is two.
+
+55
+00:06:14,827 --> 00:06:20,224
+The stored intervention returns two, different from both ordinary outputs, three and seven.
+
+56
+00:06:20,224 --> 00:06:27,456
+Copying the entire first layer would have returned the source answer. Restricting the exchange reveals a division of labor.
+
+57
+00:06:27,456 --> 00:06:34,133
+Exercise five reverses the roles. Copy the comparison units from the source and keep the base contents.
+
+58
+00:06:34,133 --> 00:06:39,744
+The source comparison selects the first branch of the input pair. The first base number is one.
+
+59
+00:06:39,744 --> 00:06:48,277
+For exercise six, create a systematic way to select the smaller number. Exchange the two comparison signals within each example.
+
+60
+00:06:48,277 --> 00:06:52,693
+Equivalently, use the reversed input pair as the source for those two units.
+
+61
+00:06:52,693 --> 00:07:00,437
+For distinct small positive integers, the larger value is now blocked. The tie and large number problems still apply.
+
+62
+00:07:00,437 --> 00:07:08,203
+A source with an arbitrary comparison is not guaranteed to compute the minimum. Its selector must reverse the base decision.
+
+63
+00:07:08,203 --> 00:07:15,584
+Interchange uses an activation from another run. Representation fine tuning can learn the replacement instead.
+
+64
+00:07:15,584 --> 00:07:24,032
+Let the rows of R select a small set of orthogonal directions. Multiplying the hidden state by R reads its current coordinates.
+
+65
+00:07:24,032 --> 00:07:30,603
+An affine transformation predicts the desired coordinates. Subtract the current ones to get a correction.
+
+66
+00:07:30,603 --> 00:07:37,344
+Multiply by the transpose of R to lift that correction back to the full space, and add it to the original state.
+
+67
+00:07:37,344 --> 00:07:44,533
+Components perpendicular to the chosen subspace remain unchanged. The underlying language model weights stay fixed.
+
+68
+00:07:44,533 --> 00:07:52,213
+This differs from learning a low rank update to a weight matrix. The intervention is attached to a particular activation site.
+
+69
+00:07:52,213 --> 00:07:56,736
+The notebook configures a rank four intervention at the output of block fifteen.
+
+70
+00:07:56,736 --> 00:08:04,544
+The training data pair instructions with desired continuations. The objective favors those target tokens under the edit.
+
+71
+00:08:04,544 --> 00:08:12,053
+Only intervention parameters are optimized. We're reading the setup and its evaluation protocol without launching training.
+
+72
+00:08:12,053 --> 00:08:19,008
+At generation time the example computes sequence length minus one to identify the final prompt token.
+
+73
+00:08:19,008 --> 00:08:27,136
+Compare clean and edited answers to unseen instructions. Check target behavior, instruction following and fluency separately.
+
+74
+00:08:27,136 --> 00:08:35,179
+Erasure, exchange, and learned control now give us three different ways to act on a model. Next we'll measure where their effects travel.
+

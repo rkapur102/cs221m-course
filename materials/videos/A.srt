@@ -1,0 +1,284 @@
+1
+00:00:00,000 --> 00:00:04,992
+Set three objects on a counter. A green mug, a green bowl, and an orange mug.
+
+2
+00:00:04,992 --> 00:00:12,565
+One person sees the intended object. They may say exactly one word, chosen from green, orange, mug, and bowl.
+
+3
+00:00:12,565 --> 00:00:17,685
+Their partner has to point to an object. Both players know the rules and want to succeed.
+
+4
+00:00:17,685 --> 00:00:21,269
+If you hear bowl, the answer is immediate. What if you hear green?
+
+5
+00:00:21,269 --> 00:00:27,456
+There are two green objects. Before we calculate anything, imagine what you would have said if you meant the bowl.
+
+6
+00:00:27,456 --> 00:00:33,003
+The literal meaning of green allows both the mug and the bowl. It excludes the orange mug.
+
+7
+00:00:33,003 --> 00:00:37,205
+Yet someone who meant the green bowl could have said bowl, which would pick it out uniquely.
+
+8
+00:00:37,205 --> 00:00:44,373
+A person pointing to the green mug has no uniquely identifying word. Mug also describes the orange one.
+
+9
+00:00:44,373 --> 00:00:49,109
+This makes green a more understandable choice for the green mug than for the green bowl.
+
+10
+00:00:49,109 --> 00:00:57,664
+The rational speech act model turns this intuition into an explicit calculation. We'll follow the three stages used in the notebook.
+
+11
+00:00:57,664 --> 00:01:04,320
+Give each word a row and each object a column. Put one in a cell when the word applies and zero otherwise.
+
+12
+00:01:04,320 --> 00:01:08,672
+Green has entries one, one, zero. Orange has zero, zero, one.
+
+13
+00:01:08,672 --> 00:01:12,341
+Mug has one, zero, one. Bowl has zero, one, zero.
+
+14
+00:01:12,341 --> 00:01:19,509
+The table is a literal dictionary for this small world. It says nothing yet about what a cooperative speaker would choose.
+
+15
+00:01:19,509 --> 00:01:28,896
+Check each row and column. A word that identifies nothing or an object with no description needs a separate convention before normalization.
+
+16
+00:01:28,896 --> 00:01:36,064
+The literal listener starts with a prior over intended objects. Use equal prior probabilities for the three objects.
+
+17
+00:01:36,064 --> 00:01:40,992
+Multiply each object's prior by the truth value in the row for the word we heard.
+
+18
+00:01:40,992 --> 00:01:47,307
+Divide by the sum across that row. For green, two equal masses survive, so each gets one half.
+
+19
+00:01:47,307 --> 00:01:52,277
+For bowl all the probability lands on B. For mug, A and C each get one half.
+
+20
+00:01:52,277 --> 00:01:57,269
+This first listener ignores every word that the speaker could have said but did not say.
+
+21
+00:01:57,269 --> 00:02:04,224
+The speaker now reasons about that literal listener. Fix the intended object and compare the available words.
+
+22
+00:02:04,224 --> 00:02:09,408
+For the green bowl, saying green gives the literal listener a one half chance of selecting it.
+
+23
+00:02:09,408 --> 00:02:13,653
+Saying bowl gives a chance of one. The other two descriptions give zero.
+
+24
+00:02:13,653 --> 00:02:18,901
+In this simplified model the speaker samples proportionally to those success probabilities.
+
+25
+00:02:18,901 --> 00:02:25,365
+The sum is one and a half. Dividing gives a probability of one third for green and two thirds for bowl.
+
+26
+00:02:25,365 --> 00:02:32,939
+We changed the normalization direction. The listener compares objects for a word. The speaker compares words for an object.
+
+27
+00:02:32,939 --> 00:02:40,427
+For the green mug, both truthful words are ambiguous. Each gives the literal listener a success probability of one half.
+
+28
+00:02:40,427 --> 00:02:44,928
+After normalization the speaker chooses green and mug equally often.
+
+29
+00:02:44,928 --> 00:02:52,032
+For the orange mug, orange is unique while mug is ambiguous. Orange receives two thirds and mug one third.
+
+30
+00:02:52,032 --> 00:02:56,853
+Each speaker column sums to one. A row of this new table need not sum to one.
+
+31
+00:02:56,853 --> 00:03:02,187
+We can now ask how likely the word green would be if each possible object were the target.
+
+32
+00:03:02,187 --> 00:03:10,421
+The pragmatic listener uses the speaker probabilities as likelihoods. Multiply each by the prior probability of its object.
+
+33
+00:03:10,421 --> 00:03:17,035
+The common uniform prior cancels. We are left with one half for A, one third for B, and zero for C.
+
+34
+00:03:17,035 --> 00:03:22,197
+The sum is five sixths. Divide one half by five sixths and obtain three fifths.
+
+35
+00:03:22,197 --> 00:03:29,173
+Divide one third by five sixths and obtain two fifths. The result is sixty percent versus forty percent.
+
+36
+00:03:29,173 --> 00:03:36,768
+The ambiguous description favors the object with fewer good alternatives. It does not rule out the other green object.
+
+37
+00:03:36,768 --> 00:03:43,829
+The notebook's shapes example gives the same numbers because its pattern of overlapping descriptions is identical.
+
+38
+00:03:43,829 --> 00:03:50,464
+For a controlled exercise, hold the speaker table fixed but double the final listener's prior weight for the bowl.
+
+39
+00:03:50,464 --> 00:03:56,629
+The two unnormalized masses become one half and two thirds. The bowl now wins with four sevenths.
+
+40
+00:03:56,629 --> 00:04:02,880
+If the speaker also knew about a different literal listener prior, we would need to recompute the earlier stages.
+
+41
+00:04:02,880 --> 00:04:10,304
+A richer speaker model can include word costs and a parameter controlling how strongly it favors informative descriptions.
+
+42
+00:04:10,304 --> 00:04:15,424
+With equal costs and an exponent of one, the proportional rule we used is recovered.
+
+43
+00:04:15,424 --> 00:04:22,293
+These assumptions matter. A preference is evidence about the whole game, not a universal property of the word green.
+
+44
+00:04:22,293 --> 00:04:29,269
+The notebook turns the objects into named animals and asks a language model to complete a response with one of their names.
+
+45
+00:04:29,269 --> 00:04:34,347
+The descriptions are available to the speaker. The names are labels for the listener's answer.
+
+46
+00:04:34,347 --> 00:04:42,603
+Check that each candidate is a single token in this exact context, including whitespace. Otherwise score the full continuation.
+
+47
+00:04:42,603 --> 00:04:47,872
+Read logits at the final prompt position and normalize over the full vocabulary.
+
+48
+00:04:47,872 --> 00:04:55,915
+The stored run assigns roughly point four six, point zero one and point four zero to the three names for one ambiguous word.
+
+49
+00:04:55,915 --> 00:05:03,765
+These don't add to one. The model can generate many other tokens, including punctuation or another way to phrase the answer.
+
+50
+00:05:03,765 --> 00:05:09,099
+To compare only those names, divide each probability by the sum on the candidate set.
+
+51
+00:05:09,099 --> 00:05:17,120
+The notebook reports about point eight seven total candidate mass and a small conditional advantage for the pragmatically favored name.
+
+52
+00:05:17,120 --> 00:05:25,333
+Compute with full precision before rounding. Printed values can differ slightly from calculations using already rounded numbers.
+
+53
+00:05:25,333 --> 00:05:34,805
+A unique animal description gets almost all its mass on the corresponding name. Another ambiguous color produces a less tidy distribution.
+
+54
+00:05:34,805 --> 00:05:43,509
+Check both ranking and magnitude. A result near fifty two to forty six is a weaker preference than the idealized sixty to forty.
+
+55
+00:05:43,509 --> 00:05:48,523
+A few examples do not tell us whether a model reasoned about alternative utterances.
+
+56
+00:05:48,523 --> 00:05:55,435
+A lexical matching rule, a name preference and a pragmatic computation can sometimes select the same answer.
+
+57
+00:05:55,435 --> 00:06:02,453
+Counterbalance object order and name assignment. Test whether a preference follows an object when its label changes.
+
+58
+00:06:02,453 --> 00:06:06,912
+Then change the non green object from an orange mug to an orange bowl.
+
+59
+00:06:06,912 --> 00:06:13,717
+The literal support for green stays fixed. But now mug uniquely identifies A, while bowl is ambiguous.
+
+60
+00:06:13,717 --> 00:06:20,821
+A cooperative speaker has a new reason to avoid green when referring to A. The pragmatic preference should reverse.
+
+61
+00:06:20,821 --> 00:06:27,925
+This is a way to separate literal matching from sensitivity to alternatives without changing the word that was heard.
+
+62
+00:06:27,925 --> 00:06:35,733
+The notebook contrasts different descriptions in the same scene, then changes the scene while keeping a common candidate naming scheme.
+
+63
+00:06:35,733 --> 00:06:42,837
+Its intervention loop saves a source state and replaces a target state at the final position, testing every fifth layer.
+
+64
+00:06:42,837 --> 00:06:50,923
+For each depth, collect all candidate probabilities rather than just the winning name. Compare against both untouched distributions.
+
+65
+00:06:50,923 --> 00:06:58,859
+In one stored contrast the leading choice changes across prompts. A transfer near the final output could simply copy the answer.
+
+66
+00:06:58,859 --> 00:07:07,072
+To test a literal stage, choose cases differing in which objects fit. To test a speaker stage, change the available alternatives.
+
+67
+00:07:07,072 --> 00:07:15,029
+For the pragmatic listener, change the prior while preserving the speaker policy. Predict the hybrid outcome for each proposed stage.
+
+68
+00:07:15,029 --> 00:07:22,069
+The strongest result would be an intervention that produces the predicted new distribution on an unfamiliar arrangement.
+
+69
+00:07:22,069 --> 00:07:29,515
+Include controls where the proposed stage is unchanged. Copying a name should fail when the same object has a different label.
+
+70
+00:07:29,515 --> 00:07:38,539
+A smooth probability curve across depth suggests places to investigate. It does not by itself identify the three stages of reasoning.
+
+71
+00:07:38,539 --> 00:07:45,984
+The lesson is to specify what a speaker could have said, calculate the alternatives, and then test whether the model uses them.
+

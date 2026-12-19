@@ -2,6 +2,7 @@
 	import { notebookSlug } from '../notebooks';
 	import { citeEnd, extras, guestParts, lectureLabel, scheduleFor, scheduleWeekAnchor, slidesUrl, weeks, type Lecture, type Notebook, type Reading, type ScheduleRow } from '../course';
 	import { viewState } from '../view.svelte.ts';
+	import { lessonPath, videoId } from '../companion';
 	import { href, linkHref } from '../paths';
 	import { proximity } from '../proximity';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -83,6 +84,7 @@
 		<a class="week row-link" data-tap href={to}>{name}</a>
 		<ul class="items">
 			{#each lectures as lec (lec.title)}
+				{@const video = videoId(lec)}
 				{@const r = `readings:${lec.title}`}
 				{@const n = `notebooks:${lec.title}`}
 				<li>
@@ -90,18 +92,22 @@
 					{#if shown.showDates && dated}<span class="date">{lec.date}</span>{/if}
 					<span class="num">{lectureLabel(lec)}</span>
 					<span class="name">{lec.title}</span>
-					{#if lec.notebooks.length || lec.slides || lec.readings.length}
+					{#if lec.notebooks.length || lec.slides || lec.readings.length || video}
 						<span class="mats">
+							{#if lec.slides}{@render doc('Slides', href(slidesUrl(lec.num)), `Slides for ${lec.title}`, true, 'sl')}{/if}
 							{#if lec.notebooks.length > 1}
 								{@render disclosure(n, 'Notebook', `Notebooks for ${lec.title}`, 'nb', 's')}
 							{:else if lec.notebooks.length}
 								{@render doc('Notebook', href(`/notebooks/${notebookSlug(lec.notebooks[0].file)}`), `Notebook for ${lec.title}`, false, 'nb')}
 							{/if}
-							{#if lec.slides}{@render doc('Slides', href(slidesUrl(lec.num)), `Slides for ${lec.title}`, true, 'sl')}{/if}
+							{#if video}
+								{@render doc('▶ Watch lecture', href(lessonPath(video)), `Watch ${lec.title}`, false, 'watch')}
+							{/if}
 							{#if lec.readings.length}{@render disclosure(r, 'Readings', `Readings for ${lec.title}`, 'rd')}{/if}
 							<!-- A short dash in each column this lecture has nothing for, so the column reads "none". -->
-							{#if !lec.notebooks.length}<span class="none nb" aria-hidden="true"></span>{/if}
 							{#if !lec.slides}<span class="none sl" aria-hidden="true"></span>{/if}
+							{#if !lec.notebooks.length}<span class="none nb" aria-hidden="true"></span>{/if}
+							{#if !video}<span class="none watch" aria-hidden="true"></span>{/if}
 							{#if !lec.readings.length}<span class="none rd" aria-hidden="true"></span>{/if}
 						</span>
 					{/if}
@@ -167,7 +173,7 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns:
-			[week] 7.5rem [num] max-content [name] minmax(0, max-content) [nb] max-content [sl] max-content [rd]
+			[week] 7.5rem [num] max-content [name] minmax(0, max-content) [sl] max-content [nb] max-content [watch] max-content [rd]
 			max-content [arrow] minmax(1.5rem, 1fr) [end];
 		/* One gap between every two columns: label, title and each material are the same distance apart. */
 		column-gap: 2rem;
@@ -183,8 +189,8 @@
 	}
 	.weeks.dated {
 		grid-template-columns:
-			[week] 7.5rem [date] max-content [num] max-content [name] minmax(0, max-content) [nb] max-content [sl]
-			max-content [rd] max-content [arrow] minmax(1.5rem, 1fr) [end];
+			[week] 7.5rem [date] max-content [num] max-content [name] minmax(0, max-content) [sl] max-content [nb]
+			max-content [watch] max-content [rd] max-content [arrow] minmax(1.5rem, 1fr) [end];
 	}
 
 	.weeks > li,
@@ -337,11 +343,14 @@
 	.mats {
 		display: contents;
 	}
+	.mat.sl {
+		grid-column: sl;
+	}
 	.mat.nb {
 		grid-column: nb;
 	}
-	.mat.sl {
-		grid-column: sl;
+	.mat.watch {
+		grid-column: watch;
 	}
 	.mat.rd {
 		grid-column: rd;
@@ -365,24 +374,28 @@
 		content: '\200b';
 		text-box: trim-both cap alphabetic;
 	}
+	.none.sl {
+		grid-column: sl;
+	}
 	.none.nb {
 		grid-column: nb;
 	}
-	.none.sl {
-		grid-column: sl;
+	.none.watch {
+		grid-column: watch;
 	}
 	.none.rd {
 		grid-column: rd;
 	}
 
-	/* A guest week's project description, across all three. */
+	/* A guest week's project description, across the material columns. */
 	.mat.doc {
-		grid-column: nb / arrow;
+		grid-column: sl / arrow;
 	}
 	/* Each on its column's left edge, as everything else in the schedule; only the dash of an empty one is
 	   centered in it (above). */
-	.mat.nb,
 	.mat.sl,
+	.mat.nb,
+	.mat.watch,
 	.mat.rd,
 	.mat.doc {
 		grid-row: 1;
@@ -551,10 +564,9 @@
 		color: var(--cardinal);
 	}
 
-	/* Too narrow for the materials' own columns beside the longest title on one line (about 59.5rem, all
-	   the columns and gaps): the materials go under each title, on its left edge, as one row. Measured on
-	   the schedule's own width, so it holds at any window or text size. */
-	@container schedule (max-width: 59.5rem) {
+	/* Too narrow for the materials' own columns beside the longest title on one line (about 76rem with
+	   Watch lecture included): the materials go under each title, on its left edge, as one row. */
+	@container schedule (max-width: 76rem) {
 		.weeks {
 			grid-template-columns: [week] 7.5rem [num] max-content [name] minmax(0, 1fr) [arrow] 1.5rem [end];
 			column-gap: 2rem;
@@ -582,8 +594,9 @@
 			position: static;
 			margin-left: -0.2rem;
 		}
-		.mat.nb,
 		.mat.sl,
+		.mat.nb,
+		.mat.watch,
 		.mat.rd,
 		.mat.doc {
 			grid-column: auto;
@@ -598,9 +611,9 @@
 		}
 	}
 
-	/* With dates (the archive) a fourth column leaves the title too little room beside the materials (it
+	/* With dates (the archive) an extra column leaves the title too little room beside the materials (it
 	   wraps): materials under each title, as above, until the schedule is wider than any screen gives it. */
-	@container schedule (max-width: 66rem) {
+	@container schedule (max-width: 82rem) {
 		.weeks.dated {
 			grid-template-columns:
 				[week] 7.5rem [date] max-content [num] max-content [name] minmax(0, 1fr) [arrow] 1.5rem [end];
