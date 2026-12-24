@@ -255,7 +255,7 @@ textarea {
    in running text and in the schedule's materials alike. The site's own pages and hosted PDFs (relative
    addresses) carry none, and neither do reading lists, where it would repeat on every line; buttons,
    pills and staff names draw their own. */
-:where(.prose, .lede, .logistics, .faq, .contact, .site-footer .text, .mats, .caption) a[href^='http']::after {
+:where(.prose, .lede, .logistics, .faq, .site-footer .text, .mats, .caption) a[href^='http']::after {
 	/* An inline box holding a word joiner (no break before it), so the icon always stays on the line of
 	   the link's last word; its left padding is the icon's width. */
 	content: '\2060';

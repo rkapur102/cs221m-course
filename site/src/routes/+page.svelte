@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Emails from '#lib/components/Emails.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import { homeStoryIds } from '../lib/course';
@@ -122,11 +121,6 @@
 	     after them, so switching views only adds or removes sections at the end. -->
 	<section id="staff" class="section" use:reveal>
 		<h2>Staff</h2>
-		{#if viewState.current === 'enrolled'}
-			<p class="contact">
-				Please reach the staff at <Emails />.
-			</p>
-		{/if}
 		<StaffGrid />
 	</section>
 
@@ -228,10 +222,8 @@
 		}
 	}
 
-	/* "Staff" and the email line start where the leftmost photo does (each photo is centered in its
-	   column). */
-	#staff > h2,
-	#staff > .contact {
+	/* "Staff" starts where the leftmost photo does (each photo is centered in its column). */
+	#staff > h2 {
 		padding-left: calc((var(--col) - var(--staff-photo)) / 2);
 	}
 
@@ -253,18 +245,6 @@
 		max-width: var(--measure);
 		margin-left: auto;
 		margin-right: auto;
-	}
-
-	/* The text size of the description, Logistics and the FAQ around it. */
-	.contact {
-		margin-top: 0;
-		margin-bottom: 1.5rem;
-		font-size: var(--prose-size);
-	}
-
-	/* The site's link style (app.css); long addresses may break. */
-	.contact :global(a) {
-		overflow-wrap: anywhere;
 	}
 
 	.lede {
