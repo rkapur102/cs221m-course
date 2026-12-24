@@ -570,7 +570,7 @@
 
 <style>
 	.hero {
-		/* Spacing: --space-plot (app.css) above and below the plots, --section-gap below the buttons. */
+		/* Spacing: --space-plot (app.css) above and below the plots, 1rem before the course overview button. */
 		/* As tall as its content: layoutPlots() sizes the plots so that is one screen where it can be,
 		   less where they cannot fill it (more of the page shows), more on very short screens (it
 		   scrolls). Nothing in it can overflow. */
@@ -781,8 +781,8 @@
 
 	.foot {
 		flex: 0 0 auto;
-		/* The page's first section starts one section gap below the buttons. */
-		padding-bottom: var(--section-gap);
+		/* Keep the overview action close to Begin. */
+		padding-bottom: 1rem;
 		display: grid;
 		grid-template-columns: max-content;
 		justify-content: center;

@@ -1,6 +1,8 @@
 <script lang="ts">
+	import CompanionVideo from './CompanionVideo.svelte';
 	import { citeEnd, lectureAnchor, lectureLabel, slidesUrl, type Lecture } from '../course';
 	import { notebookPages } from '../notebooks';
+	import { videoId } from '../companion';
 	import { href, linkHref } from '../paths';
 	import { hug } from '../hug';
 
@@ -12,20 +14,19 @@
 	<!-- As on the schedule: the cardinal label above the title. -->
 	<h2><span class="kicker">{lectureLabel(lecture)}</span> {lecture.title}</h2>
 
-	<!-- The schedule's words, no icons: Notebook opens the notebook's page on the site (which links Colab),
-	     Slides the hosted PDF. -->
-	<div class="buttons">
-		{#each notebookPages.filter((p) => p.lecture === lecture) as nb}
-			<a class="btn-quiet" href={href(nb.href)}>
-				<span class="label" use:hug>Notebook{nb.notebook.title ? `: ${nb.notebook.title}` : ''}</span>
-			</a>
-		{/each}
+	<!-- Slides, Notebook, then Watch lecture (expanding the inline player below). -->
+	<CompanionVideo id={videoId(lecture)} title={lecture.title}>
 		{#if lecture.slides}
 			<a class="btn-quiet" href={href(slidesUrl(lecture.num))} target="_blank" rel="noopener">
 				<span class="label">Slides</span>
 			</a>
 		{/if}
-	</div>
+		{#each notebookPages.filter((p) => p.lecture === lecture) as nb}
+			<a class="btn-quiet" href={href(nb.href)}>
+				<span class="label" use:hug>Notebook{nb.notebook.title ? `: ${nb.notebook.title}` : ''}</span>
+			</a>
+		{/each}
+	</CompanionVideo>
 
 	{#if lecture.readings.length > 0}
 		<div class="supplemental">
@@ -59,19 +60,14 @@
 		font-size: 1.5rem;
 	}
 
-	.buttons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.7rem;
-	}
 	/* A long notebook name wraps inside its pill where the column is narrower than it (phones), so the
 	   page never scrolls sideways; its lines balanced and as far apart as the label's own size allows. The
 	   pill then fits its widest line (hug.ts), so it stays a pill around its text. */
-	.buttons .btn-quiet {
+	.btn-quiet {
 		max-width: 100%;
 		white-space: normal;
 	}
-	.buttons .label {
+	.btn-quiet .label {
 		line-height: 1.5;
 		text-align: center;
 		text-wrap: balance;

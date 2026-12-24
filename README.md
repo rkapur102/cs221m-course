@@ -14,6 +14,12 @@ cd site && npm install && npm run dev
 
 Then open http://localhost:5173. Build the static site with `npm run build`.
 
+## Companion videos
+
+Self-hosted narrated companion videos for the course overview, Lectures 1–10, and both extra topics live in `materials/videos/` (1080p MP4s, WebVTT/SRT captions, chapter metadata, poster frames, and Markdown lesson guides) and open inline on the course website alongside the slides and notebooks.
+
+These videos were created as study aids from the published course materials using original diagrams rendered with [Hyperframes](https://github.com/heygen-com/hyperframes) (with GSAP and FFmpeg) and synthetic narration generated locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (`af_heart`). They contain no classroom recordings. Everything is served directly from `materials/videos/` via the site's static build. If hosting the videos externally, host the entire `materials/videos/` directory (`.mp4`, `.vtt`, `.srt`, `.jpg`, `.md`, and `lessons.json`) under the URL prefix passed to `VITE_VIDEO_BASE` at build time, and configure CORS headers (e.g., `Access-Control-Allow-Origin` allowing the site origin, or `*`) on all responses—including MP4 videos, WebVTT captions, SRT transcripts, Markdown guides, and `lessons.json`—since the player fetches those files directly and uses `crossorigin="anonymous"` for cross-origin caption tracks.
+
 ## Syllabus
 
 **Weeks 1-5**: core materials.

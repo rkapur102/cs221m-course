@@ -1,0 +1,384 @@
+1
+00:00:00,000 --> 00:00:05,952
+Type the words, the capital of Japan is, into a base language model. What is it being asked to do?
+
+2
+00:00:05,952 --> 00:00:12,309
+A chat assistant might treat this as a request for a fact. A base model is trained to continue the text.
+
+3
+00:00:12,309 --> 00:00:17,877
+It could supply Tokyo. It could also begin a longer phrase, such as the city of Tokyo.
+
+4
+00:00:17,877 --> 00:00:25,259
+Our goal is to trace that choice from the text, through a transformer, and back to a distribution of possible continuations.
+
+5
+00:00:25,259 --> 00:00:33,621
+Keep two windows open for this lesson. The linked notebook contains a generation experiment and a closer inspection of a smaller network.
+
+6
+00:00:33,621 --> 00:00:41,237
+Autoregressive means that we predict the next item using earlier items. It gives us a way to score an entire sequence.
+
+7
+00:00:41,237 --> 00:00:48,853
+Take three tokens. Multiply the probability of the first by the conditional probability of the second given the first.
+
+8
+00:00:48,853 --> 00:00:56,427
+Then multiply by the probability of the third given both earlier tokens. This is the chain rule of probability.
+
+9
+00:00:56,427 --> 00:01:01,483
+Suppose those numbers are a half, a quarter, and a tenth. Their product is one eightieth.
+
+10
+00:01:01,483 --> 00:01:08,843
+Long products become tiny. Taking logarithms lets us add instead, and negating the log gives a loss to minimize.
+
+11
+00:01:08,843 --> 00:01:15,307
+During training the actual prefix is known. During generation a choice becomes part of the next prefix.
+
+12
+00:01:15,307 --> 00:01:22,731
+Start with the text generation pipeline in the notebook. It bundles a tokenizer, a model, and a decoding procedure.
+
+13
+00:01:22,731 --> 00:01:30,517
+The first experiment uses G P T two. The stored continuation of a story opening reads like more story text.
+
+14
+00:01:30,517 --> 00:01:35,552
+A plausible sentence and a correct answer are different evaluation criteria.
+
+15
+00:01:35,552 --> 00:01:43,061
+Try a fact and a calculation. Change the numbers while preserving the format, then try rephrasing the same calculation.
+
+16
+00:01:43,061 --> 00:01:49,909
+For a controlled comparison record the model version, prompt, generation length, and whether sampling was enabled.
+
+17
+00:01:49,909 --> 00:01:56,693
+Greedy decoding takes the highest scoring token each time. It need not find the most probable complete sequence.
+
+18
+00:01:56,693 --> 00:02:03,285
+A first branch with probability point six followed by point two loses to point four followed by point nine.
+
+19
+00:02:03,285 --> 00:02:10,837
+The model cannot multiply a string by a matrix. The tokenizer maps pieces of text to integer identifiers.
+
+20
+00:02:10,837 --> 00:02:18,112
+A common word can be one piece, while an unfamiliar name can require several. Punctuation and whitespace matter too.
+
+21
+00:02:18,112 --> 00:02:24,064
+The stored example uses a vocabulary of fifty thousand, two hundred and fifty seven tokens.
+
+22
+00:02:24,064 --> 00:02:30,165
+The name Paris with a leading space has identifier six thousand three hundred forty two in that tokenizer.
+
+23
+00:02:30,165 --> 00:02:38,592
+Without the space, the identifier is forty thousand three hundred thirteen. Those numbers are labels, with no meaningful distance between them.
+
+24
+00:02:38,592 --> 00:02:45,120
+Before comparing activations, print each token with its position and decode the full list to check your alignment.
+
+25
+00:02:45,120 --> 00:02:52,800
+The model returns a score for every possible next token at every input position. These unnormalized scores are logits.
+
+26
+00:02:52,800 --> 00:03:01,120
+A single sequence of ten tokens gives a ten by fifty thousand two hundred and fifty seven array after removing the batch dimension.
+
+27
+00:03:01,120 --> 00:03:07,349
+The first row predicts what follows the first token. To continue the whole prompt, select the last row.
+
+28
+00:03:07,349 --> 00:03:15,157
+Subtract its maximum for numerical stability. Exponentiate each result and divide by the sum of the exponentials.
+
+29
+00:03:15,157 --> 00:03:21,963
+For logits zero and the natural logarithm of three, those weights are one and three before normalization.
+
+30
+00:03:21,963 --> 00:03:28,619
+The probabilities are one quarter and three quarters. Adding a constant to both logits changes neither value.
+
+31
+00:03:28,619 --> 00:03:33,525
+The saved landmark completion selects the version of Paris with a space attached.
+
+32
+00:03:33,525 --> 00:03:39,051
+For the second exercise, add a space at the end of the prompt and recompute the tokenization.
+
+33
+00:03:39,051 --> 00:03:46,112
+Apply the top three operation to the last row. Keep both values and indices. Decode each index separately.
+
+34
+00:03:46,112 --> 00:03:53,237
+Print the string representation so that leading spaces remain visible. Compare probability mass as well as rank.
+
+35
+00:03:53,237 --> 00:04:00,000
+A standalone trailing space can change the segmentation, so you cannot infer the new rankings from the old ones.
+
+36
+00:04:00,000 --> 00:04:06,613
+For a multi token answer, sum conditional log probabilities, advancing the prefix after each piece.
+
+37
+00:04:06,613 --> 00:04:12,651
+The second part switches to the hundred and thirty five million parameter version of Smol L M two.
+
+38
+00:04:12,651 --> 00:04:17,792
+Inspect the printed module tree. The embedding table selects one vector per token.
+
+39
+00:04:17,792 --> 00:04:26,581
+A stack of decoder blocks transforms those vectors. A final normalization precedes the output projection into vocabulary space.
+
+40
+00:04:26,581 --> 00:04:32,341
+The trace in the notebook saves a tensor with dimensions one, six, and five hundred seventy six.
+
+41
+00:04:32,341 --> 00:04:38,421
+Read those as one sequence, six positions, and five hundred seventy six coordinates per position.
+
+42
+00:04:38,421 --> 00:04:45,504
+Select the first sequence and the position of interest. The remaining vector is the state of that token at the chosen site.
+
+43
+00:04:45,504 --> 00:04:52,480
+Save a projection matrix from one layer. Run the same layer on two sentences and save its output each time.
+
+44
+00:04:52,480 --> 00:04:59,456
+The matrix is a parameter. Its values persist across ordinary inference calls. The outputs are activations.
+
+45
+00:04:59,456 --> 00:05:05,835
+A trace lets us name a module and capture intermediate values while its forward computation runs.
+
+46
+00:05:05,835 --> 00:05:12,768
+Save the desired tensor inside the trace. Inspect it afterward, checking batch, sequence and feature dimensions.
+
+47
+00:05:12,768 --> 00:05:19,381
+If the module returns a tuple, distinguish the hidden state tensor from additional outputs before indexing.
+
+48
+00:05:19,381 --> 00:05:25,589
+Changing a saved copy after the forward pass cannot alter a prediction that has already been computed.
+
+49
+00:05:25,589 --> 00:05:30,880
+Think of a position as a running vector that successive components can read and update.
+
+50
+00:05:30,880 --> 00:05:37,557
+In this pre normalized architecture, attention reads normalized states and writes a vector back by addition.
+
+51
+00:05:37,557 --> 00:05:43,211
+The feed forward block reads a normalized version of that new state and adds its own update.
+
+52
+00:05:43,211 --> 00:05:51,872
+The direct path preserves earlier contributions. Later components can reinforce them, cancel them, or use them in new combinations.
+
+53
+00:05:51,872 --> 00:06:00,448
+At one layer, different token positions can be processed together. A causal mask stops the attention operation from reading future positions.
+
+54
+00:06:00,448 --> 00:06:05,589
+Parallel processing of a known prefix is compatible with left to right generation.
+
+55
+00:06:05,589 --> 00:06:10,859
+Take two sentences that start with the same tokens and diverge after the word bank.
+
+56
+00:06:10,859 --> 00:06:16,363
+At that position, can a causal transformer already use the later words to distinguish the meanings?
+
+57
+00:06:16,363 --> 00:06:25,024
+No. With identical tokenization, positions, and deterministic evaluation, every layer there has the same available information.
+
+58
+00:06:25,024 --> 00:06:32,277
+The notebook demonstrates matching entries for a shared prefix. Small numerical differences can occur with different kernels.
+
+59
+00:06:32,277 --> 00:06:38,293
+Move a clue to the left. Compare river bank with savings bank and now the earlier context can matter.
+
+60
+00:06:38,293 --> 00:06:45,184
+Be careful with the tokenizer. A common string prefix does not always guarantee identical token boundaries.
+
+61
+00:06:45,184 --> 00:06:50,325
+To compare two nonzero states, divide their dot product by the product of their lengths.
+
+62
+00:06:50,325 --> 00:06:56,149
+Parallel vectors score one, orthogonal vectors zero, and opposite vectors negative one.
+
+63
+00:06:56,149 --> 00:07:02,400
+For the third exercise, the word break can describe damage, a relationship ending, or taking a rest.
+
+64
+00:07:02,400 --> 00:07:07,392
+Put the disambiguating clues before the target. A tired runner might take a break.
+
+65
+00:07:07,392 --> 00:07:12,640
+Extract the same token at the same layer and measure its cosine against each reference use.
+
+66
+00:07:12,640 --> 00:07:21,685
+The exercise asks for an intermediate similarity between point five and point eight. Try multiple contexts and report both comparisons.
+
+67
+00:07:21,685 --> 00:07:27,787
+That interval is an experimental target. It is not a universal boundary between word senses.
+
+68
+00:07:27,787 --> 00:07:33,376
+The feed forward network applies the same transformation independently at each position.
+
+69
+00:07:33,376 --> 00:07:39,157
+Its input can already contain information from earlier words because attention has written to the stream.
+
+70
+00:07:39,157 --> 00:07:45,685
+A simple version expands the vector, applies a nonlinear function, then projects back to the original width.
+
+71
+00:07:45,685 --> 00:07:54,155
+The inspected gated block uses two upward projections. One passes through a smooth gate and multiplies the other element by element.
+
+72
+00:07:54,155 --> 00:07:58,549
+A downward projection converts that product into a residual update.
+
+73
+00:07:58,549 --> 00:08:06,528
+Dense matrices can produce activation patterns with a few large entries. A small value is different from a missing parameter.
+
+74
+00:08:06,528 --> 00:08:14,912
+For a bias free gated block, each of those three matrices contains five hundred seventy six times fifteen hundred thirty six entries.
+
+75
+00:08:14,912 --> 00:08:20,075
+That makes two million, six hundred fifty four thousand, two hundred and eight weights per block.
+
+76
+00:08:20,075 --> 00:08:28,416
+For the fourth exercise loop through named parameters, add the number of elements for every feed forward parameter, then divide by the total.
+
+77
+00:08:28,416 --> 00:08:34,987
+Count tied parameters once. A shared embedding and output table can otherwise distort the denominator.
+
+78
+00:08:34,987 --> 00:08:40,405
+Multiply by a hundred for a percentage. The exact share depends on the architecture.
+
+79
+00:08:40,405 --> 00:08:48,363
+These weights can support factual associations, nonlinear feature combinations, and transformations of grammatical information.
+
+80
+00:08:48,363 --> 00:08:56,747
+Each head computes three projections. A query describes what the current position seeks. A key describes what another position offers.
+
+81
+00:08:56,747 --> 00:09:04,277
+The value carries the content available for transfer. Compare each query with eligible keys by taking dot products.
+
+82
+00:09:04,277 --> 00:09:10,869
+Divide by the square root of the key width. This keeps scores from growing simply because we added coordinates.
+
+83
+00:09:10,869 --> 00:09:17,035
+Mask future scores before the softmax. Normalize each query row over the positions it may read.
+
+84
+00:09:17,035 --> 00:09:22,880
+With weights point eight and point two, and scalar values five and minus five, the output is three.
+
+85
+00:09:22,880 --> 00:09:31,307
+Combine head outputs and project them back into the residual stream. A large weight alone does not tell you the final contribution.
+
+86
+00:09:31,307 --> 00:09:38,731
+The notebook switches to an attention implementation that exposes the weights. Select the batch, layer and head before plotting.
+
+87
+00:09:38,731 --> 00:09:46,432
+Its example has nine query heads per layer. Layer ten, head three, illustrates an apparent match in a repeated sequence.
+
+88
+00:09:46,432 --> 00:09:52,683
+Insert an extra token. If the link stays the same distance back, a fixed offset may explain it.
+
+89
+00:09:52,683 --> 00:09:59,936
+An induction pattern instead finds an earlier occurrence and uses what followed it. Vary both content and spacing.
+
+90
+00:09:59,936 --> 00:10:06,016
+For exercise five, look for a bright first column across many rows. This can be an attention sink.
+
+91
+00:10:06,016 --> 00:10:13,056
+Record the layer and head. Inspect the value and output projection before claiming the sink discards information.
+
+92
+00:10:13,056 --> 00:10:18,816
+Start with a string and trace the exact pieces the tokenizer emitted. Look up each embedding.
+
+93
+00:10:18,816 --> 00:10:26,901
+Within every block, attention moves information across positions and the feed forward network transforms each updated state.
+
+94
+00:10:26,901 --> 00:10:33,216
+After the final normalization and vocabulary projection, the last row provides the next decision.
+
+95
+00:10:33,216 --> 00:10:40,533
+Choose one token, append it, and repeat. Cached keys and values can save recomputation of the earlier prefix.
+
+96
+00:10:40,533 --> 00:10:46,805
+We now know where to look inside a transformer. Next we'll establish what behavior actually needs explaining.
+

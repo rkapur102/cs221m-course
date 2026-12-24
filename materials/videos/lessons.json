@@ -1,0 +1,777 @@
+[
+  {
+    "id": "00",
+    "title": "Course overview",
+    "seconds": 190,
+    "chapters": [
+      [
+        0.0,
+        "Welcome to the course"
+      ],
+      [
+        28.48,
+        "Stop the story halfway"
+      ],
+      [
+        52.587,
+        "Plan a test that could fail"
+      ],
+      [
+        79.467,
+        "The first two weeks"
+      ],
+      [
+        102.912,
+        "From reading to changing"
+      ],
+      [
+        127.253,
+        "How to work through a notebook"
+      ],
+      [
+        158.208,
+        "A project you can carry through the series"
+      ]
+    ]
+  },
+  {
+    "id": "01",
+    "title": "Introduction: Explaining a black box",
+    "seconds": 1701,
+    "chapters": [
+      [
+        0.0,
+        "Explanations"
+      ],
+      [
+        286.833,
+        "Behavior"
+      ],
+      [
+        701.083,
+        "Representations"
+      ],
+      [
+        1150.333,
+        "Algorithms"
+      ],
+      [
+        1606.667,
+        "Synthesis"
+      ]
+    ]
+  },
+  {
+    "id": "02",
+    "title": "Review of language models",
+    "seconds": 648,
+    "chapters": [
+      [
+        0.0,
+        "From text to a prediction"
+      ],
+      [
+        33.621,
+        "The autoregressive factorization"
+      ],
+      [
+        75.307,
+        "Generation is a series of decisions"
+      ],
+      [
+        123.285,
+        "Where the spaces go"
+      ],
+      [
+        165.12,
+        "Read the correct row"
+      ],
+      [
+        208.619,
+        "The trailing-space experiment"
+      ],
+      [
+        246.613,
+        "Inside a transformer"
+      ],
+      [
+        285.504,
+        "Parameters and activations"
+      ],
+      [
+        325.589,
+        "The residual stream"
+      ],
+      [
+        365.589,
+        "A prediction about identical prefixes"
+      ],
+      [
+        405.184,
+        "Measuring similarity"
+      ],
+      [
+        447.787,
+        "Position-wise computation"
+      ],
+      [
+        486.528,
+        "Count the weights"
+      ],
+      [
+        528.363,
+        "Attention moves information"
+      ],
+      [
+        571.307,
+        "Inspect an attention map"
+      ],
+      [
+        613.056,
+        "Put the pieces together"
+      ]
+    ]
+  },
+  {
+    "id": "03",
+    "title": "Behavioral analysis and input attribution",
+    "seconds": 573,
+    "chapters": [
+      [
+        0.0,
+        "What did the score measure?"
+      ],
+      [
+        40.512,
+        "How benchmarks change behavior"
+      ],
+      [
+        78.123,
+        "Build an inference contrast"
+      ],
+      [
+        111.275,
+        "Two kinds of minimal pair"
+      ],
+      [
+        144.171,
+        "Distractors in a passage"
+      ],
+      [
+        181.952,
+        "Changing the ingredients of a problem"
+      ],
+      [
+        223.531,
+        "Binding words to objects"
+      ],
+      [
+        258.133,
+        "Reproduce the baseline calculation"
+      ],
+      [
+        299.285,
+        "The permutation test"
+      ],
+      [
+        337.621,
+        "Exercise one  ·  change the labels"
+      ],
+      [
+        371.499,
+        "Exercise two  ·  change the answer"
+      ],
+      [
+        413.781,
+        "Bring back the old answer"
+      ],
+      [
+        453.099,
+        "From edits to gradients"
+      ],
+      [
+        496.363,
+        "Why a zero derivative can mislead"
+      ],
+      [
+        526.293,
+        "Integrate over the path"
+      ]
+    ]
+  },
+  {
+    "id": "04",
+    "title": "Probes for decoding activations",
+    "seconds": 517,
+    "chapters": [
+      [
+        0.0,
+        "Reading an activation"
+      ],
+      [
+        30.997,
+        "Borrow the output layer"
+      ],
+      [
+        77.824,
+        "Does an English token imply English thought?"
+      ],
+      [
+        124.267,
+        "What other lenses ask"
+      ],
+      [
+        155.221,
+        "Find the directions of variation"
+      ],
+      [
+        194.389,
+        "Read the projection critically"
+      ],
+      [
+        229.696,
+        "Exercise two  ·  leave the training set"
+      ],
+      [
+        274.432,
+        "Learn a boundary from labels"
+      ],
+      [
+        315.989,
+        "Exercise three  ·  inspect mistakes"
+      ],
+      [
+        355.904,
+        "A good predictor can give bad advice"
+      ],
+      [
+        393.109,
+        "An alternative direction"
+      ],
+      [
+        427.776,
+        "Steer a completion"
+      ],
+      [
+        466.368,
+        "Optional extension and controls"
+      ]
+    ]
+  },
+  {
+    "id": "05",
+    "title": "Causal methods for interpretability",
+    "seconds": 568,
+    "chapters": [
+      [
+        0.0,
+        "What makes an explanation mechanistic?"
+      ],
+      [
+        36.544,
+        "Control through activation steering"
+      ],
+      [
+        77.781,
+        "Compare against a simple request"
+      ],
+      [
+        119.445,
+        "Read a benchmark in context"
+      ],
+      [
+        156.117,
+        "Follow an effect through a model"
+      ],
+      [
+        187.072,
+        "Separate direct and indirect contrasts"
+      ],
+      [
+        221.163,
+        "What activation patching tests"
+      ],
+      [
+        266.219,
+        "Different edits ask different questions"
+      ],
+      [
+        301.611,
+        "From location to implementation"
+      ],
+      [
+        335.701,
+        "Work an interchange by hand"
+      ],
+      [
+        371.456,
+        "Exchange a feature, preserve the rest"
+      ],
+      [
+        403.349,
+        "Supervise the intervention"
+      ],
+      [
+        443.52,
+        "Was the answer stored or retrieved?"
+      ],
+      [
+        480.704,
+        "Choose the time of the intervention"
+      ],
+      [
+        521.941,
+        "When mechanisms share the work"
+      ]
+    ]
+  },
+  {
+    "id": "06",
+    "title": "Interventions for steering activations",
+    "seconds": 516,
+    "chapters": [
+      [
+        0.0,
+        "Three reasons to intervene"
+      ],
+      [
+        26.155,
+        "Define the bias metric first"
+      ],
+      [
+        74.837,
+        "Find a direction to remove"
+      ],
+      [
+        114.197,
+        "Why iterate?"
+      ],
+      [
+        159.637,
+        "Put the edited vectors back"
+      ],
+      [
+        204.821,
+        "What does removal mean?"
+      ],
+      [
+        243.627,
+        "A network small enough to solve"
+      ],
+      [
+        276.971,
+        "Trace the gates"
+      ],
+      [
+        313.813,
+        "Ablate one unit, then two"
+      ],
+      [
+        354.517,
+        "Interchange the contents"
+      ],
+      [
+        387.456,
+        "Interchange the decision"
+      ],
+      [
+        428.203,
+        "Learning a steering intervention"
+      ],
+      [
+        472.213,
+        "Read the configuration as an experiment"
+      ]
+    ]
+  },
+  {
+    "id": "07",
+    "title": "Causal mediation analysis",
+    "seconds": 536,
+    "chapters": [
+      [
+        0.0,
+        "Where does the answer change?"
+      ],
+      [
+        31.019,
+        "Start with a readout"
+      ],
+      [
+        72.021,
+        "A signed measure of preference"
+      ],
+      [
+        109.845,
+        "Total, direct, and indirect effects"
+      ],
+      [
+        144.747,
+        "Build the patch map"
+      ],
+      [
+        185.856,
+        "Read the boundaries before the middle"
+      ],
+      [
+        227.755,
+        "Exercise one  ·  change the attribute"
+      ],
+      [
+        260.16,
+        "Open the attention output"
+      ],
+      [
+        299.691,
+        "Weights and effects answer different questions"
+      ],
+      [
+        342.4,
+        "Tracking something that moves"
+      ],
+      [
+        382.059,
+        "Test a situation model"
+      ],
+      [
+        421.995,
+        "Compose two sources"
+      ],
+      [
+        462.613,
+        "Predict the fourth answer"
+      ],
+      [
+        497.045,
+        "What the map cannot establish"
+      ]
+    ]
+  },
+  {
+    "id": "08",
+    "title": "Theory of causal abstraction",
+    "seconds": 536,
+    "chapters": [
+      [
+        0.0,
+        "What does it mean to implement a rule?"
+      ],
+      [
+        37.739,
+        "Write the high-level causal model"
+      ],
+      [
+        75.584,
+        "Trace three inputs"
+      ],
+      [
+        109.291,
+        "Override one equation"
+      ],
+      [
+        146.325,
+        "Let another run supply the value"
+      ],
+      [
+        181.568,
+        "Build the low-level graph"
+      ],
+      [
+        224.085,
+        "Recover the pair distances"
+      ],
+      [
+        259.755,
+        "Why the final comparison works"
+      ],
+      [
+        312.299,
+        "Intervene on neural variables"
+      ],
+      [
+        348.501,
+        "Specify the alignment"
+      ],
+      [
+        389.419,
+        "Two routes around a diagram"
+      ],
+      [
+        431.232,
+        "Measure interchange agreement"
+      ],
+      [
+        472.875,
+        "How strong is the evidence?"
+      ]
+    ]
+  },
+  {
+    "id": "09",
+    "title": "Designing counterfactuals",
+    "seconds": 494,
+    "chapters": [
+      [
+        0.0,
+        "What kind of memory is this?"
+      ],
+      [
+        30.997,
+        "A pointer is different from its value"
+      ],
+      [
+        74.325,
+        "Define the test at the algorithm level"
+      ],
+      [
+        116.224,
+        "Three filters for an informative pair"
+      ],
+      [
+        155.883,
+        "When two changes look identical"
+      ],
+      [
+        190.315,
+        "Repair the pair"
+      ],
+      [
+        219.52,
+        "Build and audit three datasets"
+      ],
+      [
+        261.547,
+        "Read the heatmaps as contrasts"
+      ],
+      [
+        309.781,
+        "A choice is not its label"
+      ],
+      [
+        341.675,
+        "Make a novel answer predictable"
+      ],
+      [
+        378.965,
+        "Entity binding and lookbacks"
+      ],
+      [
+        410.581,
+        "Three routes, three outcomes"
+      ],
+      [
+        446.763,
+        "When the route changes with context"
+      ]
+    ]
+  },
+  {
+    "id": "10",
+    "title": "Automated causal interpretability",
+    "seconds": 678,
+    "chapters": [
+      [
+        0.0,
+        "What if the coordinates are wrong?"
+      ],
+      [
+        29.568,
+        "The familiar comparison circuit"
+      ],
+      [
+        59.115,
+        "A second way to store the state"
+      ],
+      [
+        96.341,
+        "Invert a Boolean change of variables"
+      ],
+      [
+        142.699,
+        "Why the obvious edit fails"
+      ],
+      [
+        173.973,
+        "Pull the intervention back"
+      ],
+      [
+        210.645,
+        "Check exactness on a finite domain"
+      ],
+      [
+        252.651,
+        "Make memorizing individual symbols useless"
+      ],
+      [
+        296.064,
+        "Make a counterfactual training example"
+      ],
+      [
+        327.893,
+        "Search in a rotated space"
+      ],
+      [
+        371.925,
+        "Is a low rank map invertible?"
+      ],
+      [
+        403.499,
+        "Read the held-out results"
+      ],
+      [
+        445.291,
+        "Second notebook  ·  edit just one fact"
+      ],
+      [
+        487.872,
+        "Read the full-vector baseline"
+      ],
+      [
+        522.539,
+        "Learn which coordinates to replace"
+      ],
+      [
+        562.965,
+        "Learn directions instead of axes"
+      ],
+      [
+        600.149,
+        "Demand one shared solution"
+      ],
+      [
+        636.693,
+        "What did automation buy us?"
+      ]
+    ]
+  },
+  {
+    "id": "A",
+    "title": "Pragmatic inference and Rational Speech Acts",
+    "seconds": 467,
+    "chapters": [
+      [
+        0.0,
+        "Which object did I mean?"
+      ],
+      [
+        27.456,
+        "Literal meaning leaves a tie"
+      ],
+      [
+        57.664,
+        "Write a meaning table"
+      ],
+      [
+        88.896,
+        "Literal listener L zero"
+      ],
+      [
+        117.269,
+        "Pragmatic speaker S one"
+      ],
+      [
+        152.939,
+        "Compute the other columns"
+      ],
+      [
+        182.187,
+        "Pragmatic listener L one"
+      ],
+      [
+        223.829,
+        "Change one assumption"
+      ],
+      [
+        262.293,
+        "Test a language model as listener"
+      ],
+      [
+        303.765,
+        "Condition on the answer set"
+      ],
+      [
+        348.523,
+        "Design the causal comparison"
+      ],
+      [
+        387.925,
+        "Patch a candidate stage"
+      ],
+      [
+        435.029,
+        "When would the algorithm be convincing?"
+      ]
+    ]
+  },
+  {
+    "id": "B",
+    "title": "Sparse autoencoders",
+    "seconds": 667,
+    "chapters": [
+      [
+        0.0,
+        "What does one neuron respond to?"
+      ],
+      [
+        38.379,
+        "Build a token display"
+      ],
+      [
+        83.712,
+        "Move beyond hand-picked sentences"
+      ],
+      [
+        129.003,
+        "What does the neuron write?"
+      ],
+      [
+        171.627,
+        "Design a validation study"
+      ],
+      [
+        212.715,
+        "When several patterns share a neuron"
+      ],
+      [
+        251.499,
+        "Why superposition might help"
+      ],
+      [
+        295.317,
+        "Encode a sparse description"
+      ],
+      [
+        338.944,
+        "Read the objective term by term"
+      ],
+      [
+        383.573,
+        "Walk through the stored optimization"
+      ],
+      [
+        430.485,
+        "Look for dead and rare features"
+      ],
+      [
+        470.997,
+        "Compare settings fairly"
+      ],
+      [
+        510.379,
+        "Test whether a description predicts"
+      ],
+      [
+        544.875,
+        "Steer a neuron before a feature"
+      ],
+      [
+        580.629,
+        "Find the corresponding dictionary direction"
+      ],
+      [
+        615.872,
+        "Inspect a pretrained dictionary"
+      ]
+    ]
+  }
+]

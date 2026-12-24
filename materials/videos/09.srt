@@ -1,0 +1,296 @@
+1
+00:00:00,000 --> 00:00:06,805
+Uma and Vic arrive at the depot. Vic hands a parcel to someone. Which of the two names is likely to come next?
+
+2
+00:00:06,805 --> 00:00:12,907
+In an indirect object identification task, the intended recipient is the other person, Uma.
+
+3
+00:00:12,907 --> 00:00:20,523
+A model could store the name Uma directly. It could store a pointer to the first name. Or it could suppress the repeated subject.
+
+4
+00:00:20,523 --> 00:00:26,240
+On this prompt all three explanations favor Uma. Which change to the story would separate them?
+
+5
+00:00:26,240 --> 00:00:30,997
+This lesson is about designing the examples before looking at the neural results.
+
+6
+00:00:30,997 --> 00:00:37,099
+In an ordinary program an address tells you where to read. The contents tell you what value is stored there.
+
+7
+00:00:37,099 --> 00:00:43,328
+If a state stores the first position, a later operation must still retrieve the name from the current story.
+
+8
+00:00:43,328 --> 00:00:51,861
+Replace both names while preserving their roles. A stored name from the old story and a pointer into the new one now predict different strings.
+
+9
+00:00:51,861 --> 00:00:59,712
+Reverse the order of the opening names while preserving the repeated subject. This separates a fixed position from a role based rule.
+
+10
+00:00:59,712 --> 00:01:08,139
+For the workbench exercise, choose equal length names under the actual tokenizer. Verify that the clean model handles both prompts.
+
+11
+00:01:08,139 --> 00:01:14,325
+Patch at the repeated subject and near the answer separately. The form of the memory can change between them.
+
+12
+00:01:14,325 --> 00:01:21,301
+Choose a causal algorithm, a base input and a source input. Run both and record every intermediate variable.
+
+13
+00:01:21,301 --> 00:01:29,323
+For a target variable V, replace its base value with the source value. Recompute the base output and call it the target prediction.
+
+14
+00:01:29,323 --> 00:01:36,747
+Repeat from a clean base for the competing variable W. This gives an alternative prediction for the very same pair.
+
+15
+00:01:36,747 --> 00:01:43,296
+A localization hypothesis says that replacing some neural site should reproduce the target prediction.
+
+16
+00:01:43,296 --> 00:01:50,955
+The abstraction framework compares a neural run followed by translation with the corresponding intervention on the algorithm.
+
+17
+00:01:50,955 --> 00:01:56,224
+We can check whether those predictions distinguish our hypotheses before touching the network.
+
+18
+00:01:56,224 --> 00:02:01,109
+First, verify that the target variable takes different values on the two inputs.
+
+19
+00:02:01,109 --> 00:02:06,101
+Second, verify that exchanging that variable actually changes the base answer.
+
+20
+00:02:06,101 --> 00:02:14,699
+Imagine a Boolean circuit that takes the logical and of two inputs. With the second input false, changing the first cannot affect the output.
+
+21
+00:02:14,699 --> 00:02:20,416
+Third, verify that swapping the rival variable would give a different result from swapping the target.
+
+22
+00:02:20,416 --> 00:02:28,267
+Passing the third test only distinguishes the named rival. A different untested variable could still make the same prediction.
+
+23
+00:02:28,267 --> 00:02:35,883
+Keep the rejected cases as controls. An intervention that changes an answer when it should do nothing is informative too.
+
+24
+00:02:35,883 --> 00:02:42,347
+Return to hierarchical equality. The base starts with matching fours and ends with two different digits.
+
+25
+00:02:42,347 --> 00:02:46,699
+The left comparison is true, the right false, and the two results disagree.
+
+26
+00:02:46,699 --> 00:02:51,605
+Choose a source whose left comparison is false and whose right comparison is true.
+
+27
+00:02:51,605 --> 00:02:56,299
+Swap just the left comparison. Now both are false, so the output is true.
+
+28
+00:02:56,299 --> 00:03:02,635
+Restore the base and swap just the right comparison. Now both are true, so the output is again true.
+
+29
+00:03:02,635 --> 00:03:10,315
+Both swaps change the answer. Even a perfect match to the left prediction cannot identify the left comparison on this pair.
+
+30
+00:03:10,315 --> 00:03:15,648
+Change the source's last digit from six to three. Both source comparisons are now false.
+
+31
+00:03:15,648 --> 00:03:20,363
+The left swap still makes the two base comparisons agree, so the target predicts true.
+
+32
+00:03:20,363 --> 00:03:25,568
+The right swap installs false where the base already had false. Its prediction stays false.
+
+33
+00:03:25,568 --> 00:03:33,675
+Now the pair isolates the left comparison relative to its rival. The source symbols themselves can all be different from the base symbols.
+
+34
+00:03:33,675 --> 00:03:39,520
+For abstract variables, holding a value fixed need not mean holding every word or digit fixed.
+
+35
+00:03:39,520 --> 00:03:46,901
+Generate a random sample to establish a reference. Generate a targeted sample by enforcing the first two filters.
+
+36
+00:03:46,901 --> 00:03:54,432
+For the isolated sample apply all three. Before patching, measure how often each condition actually holds in each set.
+
+37
+00:03:54,432 --> 00:04:01,707
+The notebook's diagnostic tables also track conditional rates. State the denominator when reporting those rates.
+
+38
+00:04:01,707 --> 00:04:08,896
+Inspect examples by hand. Check for repeated sources, unequal answer frequencies and differences in prompt length.
+
+39
+00:04:08,896 --> 00:04:16,448
+A generator can accidentally introduce a new cue, such as always using the same replacement digit for the target class.
+
+40
+00:04:16,448 --> 00:04:21,547
+Keep development pairs separate from the pairs used to report localization results.
+
+41
+00:04:21,547 --> 00:04:28,053
+For each position and layer, patch the residual vector and compare the decoded answer to the algorithm's target.
+
+42
+00:04:28,053 --> 00:04:36,267
+Average the agreement indicators over the selected pairs. This is interchange intervention accuracy for that site and dataset.
+
+43
+00:04:36,267 --> 00:04:44,544
+A site that looks good on targeted cases can lose its advantage after isolation. Its earlier agreement could have followed the rival.
+
+44
+00:04:44,544 --> 00:04:54,400
+A random map can look broadly successful because unchanged answers are common. A concentrated peak on isolated cases is more diagnostic.
+
+45
+00:04:54,400 --> 00:05:01,504
+Read both absolute maps before reading their difference. Check which map is subtracted and whether color scales match.
+
+46
+00:05:01,504 --> 00:05:09,781
+Differences in sample difficulty can also move scores. Verify any candidate site on independently generated contrasts.
+
+47
+00:05:09,781 --> 00:05:15,499
+In multiple choice answering, a model might first identify the position of the correct content.
+
+48
+00:05:15,499 --> 00:05:22,176
+A separate step could look up the letter attached to that position. Another model might cache the answer letter directly.
+
+49
+00:05:22,176 --> 00:05:29,173
+Use a base where the labels appear in alphabetical order and the second option is correct. The base answer is B.
+
+50
+00:05:29,173 --> 00:05:36,619
+If we move the correct answer to the third slot and leave all labels fixed, both a position swap and an answer swap give C.
+
+51
+00:05:36,619 --> 00:05:41,675
+That pair is targeted but confounded. We need independent variation of the labels.
+
+52
+00:05:41,675 --> 00:05:47,520
+Give the source the labels B, C, D, A, in that order, and put its correct content in slot three.
+
+53
+00:05:47,520 --> 00:05:51,808
+The source model should emit D. In the base, slot three is labeled C.
+
+54
+00:05:51,808 --> 00:05:57,653
+A pointer swap reads slot three in the base and predicts C. A direct answer swap copies D.
+
+55
+00:05:57,653 --> 00:06:02,304
+Doing nothing gives B. The three possibilities now have three distinct outcomes.
+
+56
+00:06:02,304 --> 00:06:10,219
+For an additional control, move the correct slot while keeping the correct letter fixed. Check that the direct answer stays invariant.
+
+57
+00:06:10,219 --> 00:06:18,965
+Validate the clean answers and record what proportion survive filtering. Filtering changes the population to which the conclusion applies.
+
+58
+00:06:18,965 --> 00:06:24,021
+A binding is a relation between an entity and a value in this particular context.
+
+59
+00:06:24,021 --> 00:06:31,488
+A lexical strategy matches the queried name to an earlier name. A positional strategy retrieves from a group index.
+
+60
+00:06:31,488 --> 00:06:38,016
+A lookback mechanism can carry a pointer to an earlier address and bring forward the payload associated with it.
+
+61
+00:06:38,016 --> 00:06:43,563
+To separate these, arrange for the same person to occupy different positions across stories.
+
+62
+00:06:43,563 --> 00:06:50,581
+First run the causal models on paper. List the queried name, the group index and the item each story would return.
+
+63
+00:06:50,581 --> 00:06:55,915
+In the source, put Teo first with oats, followed by Mara with peas. Ask about Teo.
+
+64
+00:06:55,915 --> 00:07:01,611
+Copy the queried name Teo into the original story, and the lexical strategy returns rice.
+
+65
+00:07:01,611 --> 00:07:06,603
+Copy the first group index into the base, and the positional strategy returns figs.
+
+66
+00:07:06,603 --> 00:07:13,557
+Copy the source answer itself and the result is oats. These distinct predictions make interpretation possible.
+
+67
+00:07:13,557 --> 00:07:22,048
+The notebook contrasts the queried entity with the positional group. Inspect the diagnostic rates before comparing the residual patch maps.
+
+68
+00:07:22,048 --> 00:07:26,763
+For longer lists, repeat the test with the target near the beginning, middle and end.
+
+69
+00:07:26,763 --> 00:07:33,781
+The research discussed in the notebook also distinguishes a reflexive route that directly points to the answer entity.
+
+70
+00:07:33,781 --> 00:07:41,141
+Gur Arieh and colleagues report that positional retrieval becomes less reliable for groups in the middle of long contexts.
+
+71
+00:07:41,141 --> 00:07:48,203
+Other mechanisms can then recover the answer. Averages over positions can conceal this change of strategy.
+
+72
+00:07:48,203 --> 00:07:56,821
+Choose contrasts where the candidate mechanisms predict different answers, and compare the entire answer distribution with a proposed mixture.
+
+73
+00:07:56,821 --> 00:08:06,613
+A successful contrast rules out particular alternatives under a stated model. It cannot certify that we listed every algorithm the network might use.
+
+74
+00:08:06,613 --> 00:08:12,480
+In the next lecture we'll automate the search for an alignment while keeping the test design under our control.
+

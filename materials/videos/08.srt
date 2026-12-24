@@ -1,0 +1,308 @@
+1
+00:00:00,000 --> 00:00:07,467
+Give a program four symbols. It must decide whether the first pair and the second pair have the same equality relationship.
+
+2
+00:00:07,467 --> 00:00:12,331
+If both pairs match, answer true. If both pairs differ, also answer true.
+
+3
+00:00:12,331 --> 00:00:17,173
+If exactly one pair matches, answer false. This is hierarchical equality.
+
+4
+00:00:17,173 --> 00:00:24,939
+A lookup table can solve this task over a small alphabet. So can an algorithm that explicitly performs three comparisons.
+
+5
+00:00:24,939 --> 00:00:31,189
+We want to know whether the comparisons provide a faithful causal description of a particular neural network.
+
+6
+00:00:31,189 --> 00:00:37,739
+This notebook builds the network by hand, which gives us a chance to test our definitions against a known circuit.
+
+7
+00:00:37,739 --> 00:00:44,629
+Begin with a directed graph with no directed cycles. Each node is a variable with a set of allowed values.
+
+8
+00:00:44,629 --> 00:00:50,432
+Each noninput variable has a mechanism, a function that assigns its value from its parents.
+
+9
+00:00:50,432 --> 00:00:56,128
+The first equality has the first two inputs as parents. The second equality has the last two.
+
+10
+00:00:56,128 --> 00:01:00,629
+Only the two equality variables are direct parents of the final output.
+
+11
+00:01:00,629 --> 00:01:08,971
+Once a particular input arrives, evaluate in dependency order. The result is a trace, a record of all variable values.
+
+12
+00:01:08,971 --> 00:01:15,584
+Writing a trace is like keeping the intermediate calculations on paper instead of recording just the answer.
+
+13
+00:01:15,584 --> 00:01:23,733
+Start with a pair of identical P symbols and a pair of identical Q symbols. Both comparisons are true, so the answer is true.
+
+14
+00:01:23,733 --> 00:01:30,880
+Replace the second P with Q. The first pair now differs. The second still matches, so the output becomes false.
+
+15
+00:01:30,880 --> 00:01:36,981
+Finally choose four distinct letters. Both comparisons are false. The output returns to true.
+
+16
+00:01:36,981 --> 00:01:42,955
+Notice that the first and last cases yield identical answers through different intermediate states.
+
+17
+00:01:42,955 --> 00:01:49,291
+A test that only scores the output cannot establish whether those intermediate distinctions are represented.
+
+18
+00:01:49,291 --> 00:01:57,632
+An intervention changes the rules for a run. A hard intervention replaces a variable's ordinary mechanism with a constant.
+
+19
+00:01:57,632 --> 00:02:01,749
+Keep the first input unchanged, but force the first equality to false.
+
+20
+00:02:01,749 --> 00:02:08,469
+Even though the two P symbols match, their comparison now reads false. The second comparison remains true.
+
+21
+00:02:08,469 --> 00:02:16,683
+Recompute the output. It changes to false. The intervention overrides the incoming dependencies without modifying the letters.
+
+22
+00:02:16,683 --> 00:02:26,325
+This differs from conditioning on the first pair being unequal. Conditioning restricts which cases we observe. Intervention changes what the graph computes.
+
+23
+00:02:26,325 --> 00:02:32,512
+Interchange interventions obtain the replacement from another trace instead of specifying it directly.
+
+24
+00:02:32,512 --> 00:02:39,467
+Run the source normally. Read its first comparison. Then force that value in the base and recompute descendants.
+
+25
+00:02:39,467 --> 00:02:45,120
+If the source starts with different letters, the result matches the hard intervention we just performed.
+
+26
+00:02:45,120 --> 00:02:53,803
+Now vary the source's last pair. In the proposed algorithm it cannot affect this intervention because we copy only the first comparison.
+
+27
+00:02:53,803 --> 00:03:01,568
+That invariance is a useful control. It can expose an alignment that accidentally transports information about the wrong pair.
+
+28
+00:03:01,568 --> 00:03:09,141
+The notebook assigns each letter a fixed two dimensional embedding. Concatenating four embeddings gives eight input numbers.
+
+29
+00:03:09,141 --> 00:03:15,413
+Each neuron is now a variable with a numerical mechanism. A weight connects a parent to its child.
+
+30
+00:03:15,413 --> 00:03:23,413
+The first matrix is block diagonal. Its first four rows see only the first pair and its last four see only the second pair.
+
+31
+00:03:23,413 --> 00:03:30,005
+For each coordinate compute both possible differences. Apply a rectifier to keep only positive parts.
+
+32
+00:03:30,005 --> 00:03:37,131
+If two vectors are identical, every one of those four numbers is zero. If distinct, at least one is positive.
+
+33
+00:03:37,131 --> 00:03:44,085
+This assumes distinct letter embeddings. A collision in the embedding table would already prevent perfect decoding.
+
+34
+00:03:44,085 --> 00:03:49,056
+Consider a two dimensional example with coordinates one and four versus three and one.
+
+35
+00:03:49,056 --> 00:03:56,437
+Subtract the second vector from the first and obtain minus two and three. Reverse the subtraction for two and minus three.
+
+36
+00:03:56,437 --> 00:04:01,941
+After rectification the four outputs are zero, three, two, and zero. Their sum is five.
+
+37
+00:04:01,941 --> 00:04:07,915
+The positive part of a number plus the positive part of its negative equals its absolute value.
+
+38
+00:04:07,915 --> 00:04:12,288
+So the four neuron sum is the Manhattan distance between the two embeddings.
+
+39
+00:04:12,288 --> 00:04:19,755
+Call the two pair distances a and b. A zero distance means equality. A positive distance means inequality.
+
+40
+00:04:19,755 --> 00:04:27,008
+The next layer computes the positive parts of a minus b and b minus a. Summing them gives the absolute difference.
+
+41
+00:04:27,008 --> 00:04:35,349
+The network also forwards the two distances. Its first output subtracts just under one times their sum from that absolute difference.
+
+42
+00:04:35,349 --> 00:04:41,877
+The second output is a tiny positive constant. The network returns true when the second output wins.
+
+43
+00:04:41,877 --> 00:04:47,467
+If both distances vanish, the first output is zero. True wins by a tiny margin.
+
+44
+00:04:47,467 --> 00:04:56,832
+If exactly one is positive, the absolute difference equals the sum. The small leftover is positive and exceeds the threshold on this alphabet.
+
+45
+00:04:56,832 --> 00:05:03,957
+If both are positive, the absolute difference falls short of their sum by twice the smaller distance. True wins again.
+
+46
+00:05:03,957 --> 00:05:12,299
+This reasoning uses the finite range and separation of the stored embeddings. It is not a guarantee for arbitrary real vectors.
+
+47
+00:05:12,299 --> 00:05:19,381
+To implement the first equality intervention, take the first four hidden numbers from a source with an unequal first pair.
+
+48
+00:05:19,381 --> 00:05:24,843
+Write those numbers into the base trace. Recompute the second layer and the two output logits.
+
+49
+00:05:24,843 --> 00:05:31,797
+The notebook demonstrates both assigning the values explicitly and using a source trace in the interchange operation.
+
+50
+00:05:31,797 --> 00:05:39,712
+Those procedures should give identical results when they use the same replacement. Check each intermediate value if they disagree.
+
+51
+00:05:39,712 --> 00:05:48,501
+Many different positive distances represent false. The algorithm predicts they should be interchangeable for the final decision on this domain.
+
+52
+00:05:48,501 --> 00:05:56,565
+An alignment answers two questions for each high level variable. Which low level variables correspond to it, and how do we read them?
+
+53
+00:05:56,565 --> 00:06:02,453
+For the first comparison choose the first block of four neurons. Decode true if all four are zero.
+
+54
+00:06:02,453 --> 00:06:07,509
+Use the second block for the second comparison. For the output compare the two logits.
+
+55
+00:06:07,509 --> 00:06:15,253
+Recover an input letter by looking for its nearest stored embedding. Going the other way, encode the four letters by table lookup.
+
+56
+00:06:15,253 --> 00:06:22,421
+The collection of readouts translates a complete neural trace into an algorithmic trace. We'll call this translation tau.
+
+57
+00:06:22,421 --> 00:06:29,419
+Start with an untouched example and verify every decoded variable, including both intermediate comparisons.
+
+58
+00:06:29,419 --> 00:06:33,579
+We also need a translation for interventions, often called omega.
+
+59
+00:06:33,579 --> 00:06:40,405
+For a replacement of the first four neurons, use their decoded Boolean as the intervention on the first comparison.
+
+60
+00:06:40,405 --> 00:06:47,680
+Now follow one route. Encode the input, intervene on the network, execute it, and translate the resulting trace.
+
+61
+00:06:47,680 --> 00:06:54,037
+Along the other route, translate the intervention first and execute the high level model on the original symbols.
+
+62
+00:06:54,037 --> 00:07:01,056
+Exact abstraction requires the two routes to agree for every input and intervention in the specified domain.
+
+63
+00:07:01,056 --> 00:07:11,232
+State the allowed interventions explicitly. An arbitrary change to one neuron need not correspond to a well defined intervention on a Boolean variable.
+
+64
+00:07:11,232 --> 00:07:19,147
+The practical test in the notebook focuses on the decoded output. Generate all four letter strings from a four letter alphabet.
+
+65
+00:07:19,147 --> 00:07:26,123
+There are two hundred fifty six inputs and sixty five thousand five hundred thirty six ordered base and source pairs.
+
+66
+00:07:26,123 --> 00:07:32,693
+The stored run samples five hundred pairs. For each pair, perform corresponding swaps at the two levels.
+
+67
+00:07:32,693 --> 00:07:39,648
+Give a point when the decoded neural answer equals the intervened algorithmic answer. Average over the pairs.
+
+68
+00:07:39,648 --> 00:07:43,915
+The correct groups achieve perfect agreement for both variables in the sample.
+
+69
+00:07:43,915 --> 00:07:52,875
+Two deliberately mixed groups score about eighty five and eighty two point six percent. Imperfect alignments can still score surprisingly high.
+
+70
+00:07:52,875 --> 00:08:00,448
+With independent uniform letters, a pair matches one quarter of the time. The comparison is false three quarters of the time.
+
+71
+00:08:00,448 --> 00:08:07,147
+Two independent comparisons agree with probability one sixteenth plus nine sixteenths, or five eighths.
+
+72
+00:08:07,147 --> 00:08:13,227
+So many swaps change nothing. A system ignoring the intervention could receive considerable credit.
+
+73
+00:08:13,227 --> 00:08:22,016
+Report accuracy separately for changed and unchanged high level values. Test additional alignments and combinations of interventions.
+
+74
+00:08:22,016 --> 00:08:31,296
+For soft outputs, the notebook also considers one minus the average K L divergence from the target distribution to the translated prediction.
+
+75
+00:08:31,296 --> 00:08:38,784
+Matching distributions give one. Large divergences can make the score negative. It is not an ordinary percentage.
+
+76
+00:08:38,784 --> 00:08:49,109
+With hard point masses a mismatch can even yield infinite divergence. Use discrete agreement for deterministic answers, or specify smoothing explicitly.
+
+77
+00:08:49,109 --> 00:08:55,125
+The evidence depends on which pairs we choose. Designing those pairs is the topic of the next lecture.
+

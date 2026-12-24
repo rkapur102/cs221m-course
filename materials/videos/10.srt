@@ -1,0 +1,392 @@
+1
+00:00:00,000 --> 00:00:07,445
+Imagine reading a map printed diagonally across two sheets. Searching one page at a time could miss the road you need.
+
+2
+00:00:07,445 --> 00:00:13,717
+A similar issue arises when a causal variable is spread across several coordinates of a hidden state.
+
+3
+00:00:13,717 --> 00:00:20,245
+In the first notebook we'll construct two circuits for hierarchical equality and translate between their descriptions.
+
+4
+00:00:20,245 --> 00:00:29,568
+Then we'll learn a change of coordinates from counterfactual predictions. The second notebook asks whether one edit can change only the intended fact.
+
+5
+00:00:29,568 --> 00:00:35,349
+Use binary inputs this time. Let one denote equality and zero denote inequality.
+
+6
+00:00:35,349 --> 00:00:41,493
+The first circuit compares its first two bits, compares the last two, then checks whether the results match.
+
+7
+00:00:41,493 --> 00:00:48,853
+There are sixteen possible input strings. On zero, zero, one, zero, the first pair matches and the second differs.
+
+8
+00:00:48,853 --> 00:00:52,565
+The intermediate bits are one and zero, so the answer is zero.
+
+9
+00:00:52,565 --> 00:00:59,115
+Keep a complete trace with four inputs, two intermediates and an output. We need to translate more than the answer.
+
+10
+00:00:59,115 --> 00:01:03,488
+In the second circuit, the first intermediate stores the same left comparison.
+
+11
+00:01:03,488 --> 00:01:09,717
+The second intermediate directly evaluates the equality of both comparisons from all four inputs.
+
+12
+00:01:09,717 --> 00:01:16,181
+The output simply copies that second intermediate. There is no dedicated node storing the right comparison.
+
+13
+00:01:16,181 --> 00:01:23,563
+On our example, the stored values are one and zero. Change the first pair to unequal and keep the second pair unequal.
+
+14
+00:01:23,563 --> 00:01:29,515
+Now the first intermediate is zero and the second is one. The right comparison is still zero.
+
+15
+00:01:29,515 --> 00:01:36,341
+Reading the second coordinate as the right comparison would give a wrong answer. We need both coordinates to recover it.
+
+16
+00:01:36,341 --> 00:01:41,824
+If the left comparison is true, the overall equality bit is just the right comparison.
+
+17
+00:01:41,824 --> 00:01:48,096
+If the left comparison is false, the overall equality bit is the opposite of the right comparison.
+
+18
+00:01:48,096 --> 00:01:54,816
+In both cases, comparing the first stored bit with the second stored bit recovers the missing right comparison.
+
+19
+00:01:54,816 --> 00:02:01,045
+The inverse copies the first equality and compares it with the second. Inputs and output stay fixed.
+
+20
+00:02:01,045 --> 00:02:07,573
+Each setting has one unique partner in the new coordinates. This transformation loses no information.
+
+21
+00:02:07,573 --> 00:02:15,424
+There are a hundred twenty eight possible settings of seven binary variables, even though only sixteen ordinary input traces occur.
+
+22
+00:02:15,424 --> 00:02:22,699
+Testing the inverse on every setting checks the coordinate transformation separately from testing the causal mechanisms.
+
+23
+00:02:22,699 --> 00:02:29,440
+Return to the case where the first comparison is one and the second zero. Force the first comparison to zero.
+
+24
+00:02:29,440 --> 00:02:33,323
+The second comparison stays zero, and now the output should be one.
+
+25
+00:02:33,323 --> 00:02:37,973
+What happens if we set only the first stored bit of the alternative circuit to zero?
+
+26
+00:02:37,973 --> 00:02:44,245
+Its second bit still computes the old overall answer from the original inputs. The output stays zero.
+
+27
+00:02:44,245 --> 00:02:53,973
+Worse, translating back now gives a different second comparison. A simple edit in one coordinate system can require a coordinated edit in another.
+
+28
+00:02:53,973 --> 00:03:01,504
+Decode the original state, apply the desired high level operation, and express the result back in the circuit's coordinates.
+
+29
+00:03:01,504 --> 00:03:10,656
+Replace the first mechanism by a constant. Replace the second by a comparison between that constant and the equality of the final two inputs.
+
+30
+00:03:10,656 --> 00:03:14,688
+This preserves the right pair while allowing the final answer to update.
+
+31
+00:03:14,688 --> 00:03:23,029
+For the example both stored bits now read zero and one respectively. Decoding yields two false comparisons and a true answer.
+
+32
+00:03:23,029 --> 00:03:30,645
+The new second mechanism depends on the original right pair. It is not a universal constant that works on every input.
+
+33
+00:03:30,645 --> 00:03:36,896
+The notebook checks both forced values on every binary input. That makes thirty two intervention cases.
+
+34
+00:03:36,896 --> 00:03:41,824
+On each, execute the modified alternative circuit and translate its full trace.
+
+35
+00:03:41,824 --> 00:03:48,629
+Independently execute the high level circuit with its first equality forced. Compare corresponding variables.
+
+36
+00:03:48,629 --> 00:03:57,440
+If the check fails, retain the input and both traces. A disagreement in an intermediate value matters even when the final answer agrees.
+
+37
+00:03:57,440 --> 00:04:05,888
+This establishes exact agreement for the tested intervention family. It does not automatically extend to every possible joint edit.
+
+38
+00:04:05,888 --> 00:04:12,651
+Abstraction under translation first changes coordinates, then groups or compresses variables in that new space.
+
+39
+00:04:12,651 --> 00:04:19,733
+A learned network gives us a harder case. The notebook replaces letters with fresh random vectors for each example.
+
+40
+00:04:19,733 --> 00:04:26,091
+Within a matching pair use the exact same vector twice. Within a differing pair use independent vectors.
+
+41
+00:04:26,091 --> 00:04:31,403
+Keep the two pairs' identities separate. Cross pair repetitions could introduce another cue.
+
+42
+00:04:31,403 --> 00:04:38,549
+Create four patterns. Both pairs differ, both pairs match, only the first matches, or only the second matches.
+
+43
+00:04:38,549 --> 00:04:48,171
+The first two have positive labels and the others negative labels. Identity across positions, rather than a fixed vocabulary, now supplies the signal.
+
+44
+00:04:48,171 --> 00:04:56,064
+The stored ordinary test accuracy is ninety nine point nine four percent. This is the baseline before swapping anything.
+
+45
+00:04:56,064 --> 00:05:03,552
+Draw a base and source and compute their two comparisons. Choose the first, second, or both comparisons to exchange.
+
+46
+00:05:03,552 --> 00:05:09,973
+For a base with one and zero and a source with zero and one, swapping only the left produces two zeros.
+
+47
+00:05:09,973 --> 00:05:15,797
+So the target becomes true. Swapping both produces zero and one, returning the target to false.
+
+48
+00:05:15,797 --> 00:05:21,515
+The training label comes from the intervened algorithm, not from the source model's ordinary answer.
+
+49
+00:05:21,515 --> 00:05:27,893
+Store the choice of intervention with each example. A prediction is only meaningful relative to that choice.
+
+50
+00:05:27,893 --> 00:05:35,915
+Freeze the trained network. Choose an intermediate layer and learn rows of a matrix that are mutually orthogonal and have unit length.
+
+51
+00:05:35,915 --> 00:05:41,824
+The notebook allocates eight coordinates per comparison. Compute the projected base and source states.
+
+52
+00:05:41,824 --> 00:05:48,075
+Select one block or both. Compute the source minus base difference only in the selected coordinates.
+
+53
+00:05:48,075 --> 00:05:53,557
+Multiply that difference by the transpose of the projection and add it to the original base state.
+
+54
+00:05:53,557 --> 00:06:00,171
+The resulting vector contains the new coordinates but preserves its component outside the selected subspace.
+
+55
+00:06:00,171 --> 00:06:05,568
+Pass it through the remaining network and compute cross entropy against the counterfactual label.
+
+56
+00:06:05,568 --> 00:06:11,925
+Only the change of basis is trained. In this walkthrough we are interpreting the notebook's saved training trace.
+
+57
+00:06:11,925 --> 00:06:18,368
+A short vector of projected coordinates cannot by itself recover a longer arbitrary hidden state.
+
+58
+00:06:18,368 --> 00:06:24,405
+The translation keeps a second quantity, the residual left after subtracting the projected component.
+
+59
+00:06:24,405 --> 00:06:31,573
+Reconstruction adds the lifted coordinates back to that residual. That is why the full description can be invertible.
+
+60
+00:06:31,573 --> 00:06:38,101
+After translation, a complex distributed swap becomes a simple replacement of a coordinate block.
+
+61
+00:06:38,101 --> 00:06:43,499
+The act of reading only a comparison bit from that block is then a separate abstraction step.
+
+62
+00:06:43,499 --> 00:06:49,557
+The saved training trace shows rapid improvement in counterfactual accuracy over ten epochs.
+
+63
+00:06:49,557 --> 00:06:55,659
+On the held out set the notebook reports agreement of point nine nine nine two for the left variable alone.
+
+64
+00:06:55,659 --> 00:07:02,037
+The right variable scores point nine nine nine five. The joint exchange scores point nine nine nine one.
+
+65
+00:07:02,037 --> 00:07:08,779
+Joint performance checks whether the two proposed subspaces can be used together without interfering destructively.
+
+66
+00:07:08,779 --> 00:07:17,781
+The aggregate score happens to be very close to ordinary accuracy. They measure different predictions and can differ substantially in other tasks.
+
+67
+00:07:17,781 --> 00:07:25,291
+These results support a particular alignment. Other transformations within the same subspaces may be equally effective.
+
+68
+00:07:25,291 --> 00:07:32,565
+The second notebook is read only. Its figures were computed in advance with training scripts that are not in the public checkout.
+
+69
+00:07:32,565 --> 00:07:36,085
+We'll interpret the experiment rather than claim a reproduction.
+
+70
+00:07:36,085 --> 00:07:43,531
+Imagine a base city, Lima, and a source city, Osaka. We want to transfer the continent while preserving the base country.
+
+71
+00:07:43,531 --> 00:07:50,251
+A cause question should now return Asia. An isolate question about the country should still return Peru.
+
+72
+00:07:50,251 --> 00:07:59,339
+The edited pairing is deliberately counterfactual. It tests whether the model can selectively change a variable even when facts normally correlate.
+
+73
+00:07:59,339 --> 00:08:07,872
+Filter for items the clean model answers correctly. Keep separate counts of how many examples survive and how well the intervention works.
+
+74
+00:08:07,872 --> 00:08:15,851
+First replace an entire residual vector at the entity position. Evaluate both question types over layers and positions.
+
+75
+00:08:15,851 --> 00:08:20,864
+The stored figures show that a high cause score can accompany a low isolation score.
+
+76
+00:08:20,864 --> 00:08:28,331
+Copying Osaka's entire identity would produce the desired continent but could also change the country to Japan.
+
+77
+00:08:28,331 --> 00:08:34,432
+An edit that does nothing has the opposite problem. It preserves Peru but fails to produce Asia.
+
+78
+00:08:34,432 --> 00:08:42,539
+A combined score is useful only alongside its components. Inspect the two maps at the same site before interpreting a peak.
+
+79
+00:08:42,539 --> 00:08:49,344
+Differentiable binary masking assigns a keep or replace decision to each coordinate of the candidate state.
+
+80
+00:08:49,344 --> 00:08:58,709
+During training a continuous relaxation allows gradient based optimization. A sparsity preference discourages copying every dimension.
+
+81
+00:08:58,709 --> 00:09:05,899
+The effective edit adds the masked source minus base difference. At a mask entry of zero the base value survives.
+
+82
+00:09:05,899 --> 00:09:12,512
+At one, the corresponding source coordinate replaces it. This searches for a subset of the existing axes.
+
+83
+00:09:12,512 --> 00:09:22,965
+Read the learned mask size together with success rates. If coordinates jointly represent many facts, selecting whole axes may still transport unwanted information.
+
+84
+00:09:22,965 --> 00:09:28,149
+Distributed alignment search can rotate the feature space before selecting a subspace.
+
+85
+00:09:28,149 --> 00:09:35,573
+If one diagonal carries continent and another country, a rotation could separate them where a coordinate mask cannot.
+
+86
+00:09:35,573 --> 00:09:41,440
+Hold the site, data split, evaluation rule and subspace budget fixed as far as possible.
+
+87
+00:09:41,440 --> 00:09:50,123
+The notebook compares separate cause and isolate fits. High scores from different fitted maps do not yet show that a single edit can do both.
+
+88
+00:09:50,123 --> 00:10:00,149
+A cause optimized transformation might simply move the entire identity. An isolate optimized transformation could avoid any meaningful change.
+
+89
+00:10:00,149 --> 00:10:06,997
+Multi task alignment search trains one transformation on a mixture of cause and isolation examples.
+
+90
+00:10:06,997 --> 00:10:13,525
+On a cause item the target is the transferred fact. On an isolate item the target is the original answer.
+
+91
+00:10:13,525 --> 00:10:21,931
+Use the same learned subspace and edit at evaluation time. This is a stricter test than comparing maxima from separate searches.
+
+92
+00:10:21,931 --> 00:10:27,029
+The stored results show sites where a shared subspace performs well on both objectives.
+
+93
+00:10:27,029 --> 00:10:36,693
+Closely related attributes can remain difficult to separate. A negative result can reflect the data, the chosen basis, or an actual dependency.
+
+94
+00:10:36,693 --> 00:10:42,517
+We started with a hand derived coordinate change, then used a supervised search to discover one.
+
+95
+00:10:42,517 --> 00:10:51,499
+The algorithm supplied counterfactual labels. The network supplied candidate states. Held out swaps tested whether the alignment generalized.
+
+96
+00:10:51,499 --> 00:10:58,496
+Automation does not choose the right explanatory variable for us. That choice determines which pairs are informative.
+
+97
+00:10:58,496 --> 00:11:07,200
+For a final project, compare a full vector baseline, an axis aligned selection, and a learned direction under one evaluation protocol.
+
+98
+00:11:07,200 --> 00:11:16,459
+Report ordinary accuracy, transfer, preservation, and failures on combined edits. Those results say much more than a single best heatmap.
+

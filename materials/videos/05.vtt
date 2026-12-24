@@ -1,0 +1,338 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:08.640
+People use the term mechanistic interpretability in several ways. Sometimes it identifies a research community and its motivations.
+
+2
+00:00:08.640 --> 00:00:17.429
+Sometimes it means any investigation of what happens inside a network. A more demanding interpretation asks for causal mechanisms.
+
+3
+00:00:17.429 --> 00:00:22.336
+The distinction, discussed by Saphra and Wiegreffe, changes what counts as evidence.
+
+4
+00:00:22.336 --> 00:00:31.168
+We will separate four objectives. Control an output, locate an effect, identify an algorithm, and distinguish competing algorithms.
+
+5
+00:00:31.168 --> 00:00:36.544
+An experiment can be excellent evidence for one objective and weak evidence for another.
+
+6
+00:00:36.544 --> 00:00:44.139
+A famous demonstration made a language model bring up a particular bridge across remarkably unrelated conversations.
+
+7
+00:00:44.139 --> 00:00:50.091
+It illustrates control. Increasing a feature can change how often a subject enters a response.
+
+8
+00:00:50.091 --> 00:00:57.493
+Try a gentler example. Construct paired reviews of the same concerts, some enthusiastic and some disappointed.
+
+9
+00:00:57.493 --> 00:01:03.317
+Average the hidden states in each condition and subtract the negative mean from the positive mean.
+
+10
+00:01:03.317 --> 00:01:09.312
+Add a multiple of that difference to a new state. Compare the answer to the same question about the concert.
+
+11
+00:01:09.312 --> 00:01:17.781
+If it grows enthusiastic, we have an intervention with a measurable effect. We haven't yet isolated how the original answer was formed.
+
+12
+00:01:17.781 --> 00:01:23.285
+Ask a model to explain a recipe while mentioning a lighthouse. How should we score an intervention?
+
+13
+00:01:23.285 --> 00:01:28.320
+Repeating lighthouse fifty times is strong on one dimension and useless on the others.
+
+14
+00:01:28.320 --> 00:01:36.213
+In the benchmark presented in the lecture, judges score coherence, adherence to the original request, and the desired steering effect.
+
+15
+00:01:36.213 --> 00:01:44.384
+The harmonic mean penalizes a weak dimension. Scores of two, two, and one give three divided by two, or one point five.
+
+16
+00:01:44.384 --> 00:01:52.320
+A zero on any dimension yields zero under the usual convention. Report each component so failures remain visible.
+
+17
+00:01:52.320 --> 00:01:59.445
+Compare an activation edit with simply adding the request to the prompt. Both methods should face the same evaluation.
+
+18
+00:01:59.445 --> 00:02:04.693
+In the baseline table shown in this lecture, prompting averages about point eight nine four.
+
+19
+00:02:04.693 --> 00:02:12.032
+The difference in means method averages roughly point two three nine. Some learned interventions do better than that mean shift.
+
+20
+00:02:12.032 --> 00:02:19.200
+These figures summarize particular models, evaluation prompts, and layers. They don't rank all possible control methods.
+
+21
+00:02:19.200 --> 00:02:27.691
+If the goal is a useful response, prompting is an important baseline. If the goal is a mechanism, prompting answers a different question.
+
+22
+00:02:27.691 --> 00:02:36.117
+Judge reliability matters too. Inspect disagreements, randomize answer order and compare a sample with human evaluations.
+
+23
+00:02:36.117 --> 00:02:42.048
+Now ask how an input contrast reaches the output. Let the input be a profession in a sentence.
+
+24
+00:02:42.048 --> 00:02:49.323
+A mediator could be a particular attention head at a chosen token. The response might be a pronoun log odds score.
+
+25
+00:02:49.323 --> 00:02:57.237
+Changing the profession changes many internal states at once. That comparison gives the total effect for the selected contrast.
+
+26
+00:02:57.237 --> 00:03:01.739
+To isolate one path, we would like to set the mediator separately from the input.
+
+27
+00:03:01.739 --> 00:03:07.072
+In a network we can save its value under each condition, then run a hybrid computation.
+
+28
+00:03:07.072 --> 00:03:11.851
+Here are three hypothetical scores. The base gives one and the source gives six.
+
+29
+00:03:11.851 --> 00:03:16.693
+Keep the base input and install the source mediator. Suppose the result is three.
+
+30
+00:03:16.693 --> 00:03:21.493
+Subtracting one from three gives an indirect contrast of two at the base input.
+
+31
+00:03:21.493 --> 00:03:26.976
+Subtracting three from six gives a direct contrast of three with the source mediator fixed.
+
+32
+00:03:26.976 --> 00:03:33.099
+The two changes telescope to five, the total effect. This is one particular decomposition.
+
+33
+00:03:33.099 --> 00:03:41.163
+If the response depends on an interaction between input and mediator, exchanging them in the opposite order can assign different shares.
+
+34
+00:03:41.163 --> 00:03:49.611
+Run the source and store the candidate value. During the base run, intercept the same site before downstream operations consume it.
+
+35
+00:03:49.611 --> 00:03:56.224
+Keep the model fixed and repeat for other sites. This gives a map of effects indexed by layer and position.
+
+36
+00:03:56.224 --> 00:04:03.669
+Vig and colleagues used this framework to investigate gender bias. Other studies examine agreement and arithmetic.
+
+37
+00:04:03.669 --> 00:04:10.453
+For causal tracing of factual recall, start with a clean prediction and corrupt the subject's embedding with noise.
+
+38
+00:04:10.453 --> 00:04:18.389
+Patch clean information back into the corrupted run. Compare recovery for residual states, attention and feed forward outputs.
+
+39
+00:04:18.389 --> 00:04:26.219
+Average over noise draws and consider windows of layers. A restored answer can depend on several components working together.
+
+40
+00:04:26.219 --> 00:04:31.467
+Ablation asks what happens without a chosen signal under a specific replacement rule.
+
+41
+00:04:31.467 --> 00:04:38.741
+Clamping forces a value and tests the consequences. Erasure can target a whole family of decodable directions.
+
+42
+00:04:38.741 --> 00:04:48.064
+A circuit hypothesis also proposes connections. Patching a destination state can inadvertently replace contributions from several sources.
+
+43
+00:04:48.064 --> 00:04:54.741
+To study an edge, vary the contribution through that edge while preserving the other routes as carefully as possible.
+
+44
+00:04:54.741 --> 00:05:01.611
+A null effect might mean redundancy, an ineffective contrast, or a measurement that ignores a meaningful change.
+
+45
+00:05:01.611 --> 00:05:10.443
+Knowing that a component matters leaves open what it computes. A computational explanation names the intermediate quantities and update rules.
+
+46
+00:05:10.443 --> 00:05:17.739
+Represent the network as a causal model whose variables are activations and whose equations are forward operations.
+
+47
+00:05:17.739 --> 00:05:24.309
+Represent an algorithm as another causal model with variables such as digits, carries and partial sums.
+
+48
+00:05:24.309 --> 00:05:29.067
+An alignment specifies how to recover an algorithmic state from a network state.
+
+49
+00:05:29.067 --> 00:05:35.701
+Causal abstraction requires agreement under the relevant interventions as well as on untouched examples.
+
+50
+00:05:35.701 --> 00:05:42.891
+Consider two digit addition. For the base, eight plus five gives thirteen. Write three in the units place and carry one.
+
+51
+00:05:42.891 --> 00:05:47.840
+The tens are four plus one plus one, making six. The answer is sixty three.
+
+52
+00:05:47.840 --> 00:05:52.875
+In the source, twenty two plus thirty four, the units sum to six, so there is no carry.
+
+53
+00:05:52.875 --> 00:05:58.699
+Replace just the base carry by the source carry. The units still read three. The tens become five.
+
+54
+00:05:58.699 --> 00:06:05.291
+The high level target is fifty three. Copying the entire source answer would give fifty six and fail this test.
+
+55
+00:06:05.291 --> 00:06:11.456
+Make another pair whose units sum to exactly ten. The correct carry rule includes equality at ten.
+
+56
+00:06:11.456 --> 00:06:17.877
+A hidden vector may combine several variables in the same coordinates. First convert it to a feature system.
+
+57
+00:06:17.877 --> 00:06:24.213
+Compute that transformation for the base and the source. Replace only the coordinates assigned to the carry.
+
+58
+00:06:24.213 --> 00:06:31.381
+Transform back and run the remaining layers. When the transformation is orthogonal its transpose reverses it.
+
+59
+00:06:31.381 --> 00:06:36.928
+In a plane, a diagonal axis can encode a sum and the perpendicular axis a difference.
+
+60
+00:06:36.928 --> 00:06:43.349
+A raw coordinate swap changes both. A swap in the rotated system can leave the difference untouched.
+
+61
+00:06:43.349 --> 00:06:51.179
+Distributed alignment search learns the orientation of a subspace by comparing intervened outputs with high level targets.
+
+62
+00:06:51.179 --> 00:06:57.536
+A masking approach instead scores a fixed collection of proposed features and learns which ones to replace.
+
+63
+00:06:57.536 --> 00:07:04.405
+Use many base and source pairs. On each, compute the target from the algorithm before reading the network's answer.
+
+64
+00:07:04.405 --> 00:07:09.547
+The network stays fixed. Optimization adjusts the alignment or the selection mask.
+
+65
+00:07:09.547 --> 00:07:16.032
+Test on new inputs, new combinations of digit values, and pairs for which the carry stays unchanged.
+
+66
+00:07:16.032 --> 00:07:23.520
+Report interchange intervention accuracy together with ordinary task accuracy so that a weak base model is visible.
+
+67
+00:07:23.520 --> 00:07:28.789
+Suppose a story assigns a pear to Inez and a plum to Noel. We ask what Noel received.
+
+68
+00:07:28.789 --> 00:07:35.701
+One algorithm forms an association at the point where the fruit appears. Another waits for the question and looks back.
+
+69
+00:07:35.701 --> 00:07:40.693
+A third may answer from the position of the last fruit. All three give plum in this story.
+
+70
+00:07:40.693 --> 00:07:48.181
+Reverse the order of the clauses while keeping ownership fixed. The last fruit changes, but the correct answer remains plum.
+
+71
+00:07:48.181 --> 00:07:52.832
+Then swap the names without moving the fruit. The correct answer changes to pear.
+
+72
+00:07:52.832 --> 00:08:00.704
+These two controls separate ownership from position. Distinguishing the timing of retrieval requires internal interventions.
+
+73
+00:08:00.704 --> 00:08:06.677
+In a lookback experiment, intervene near an early binding site and separately at a later answer site.
+
+74
+00:08:06.677 --> 00:08:14.080
+A full state patch may carry identity, position, and the answer together. A learned subspace may change only one.
+
+75
+00:08:14.080 --> 00:08:22.293
+The lecture compares these interventions across depth. Read each curve against the prediction of the particular causal model being tested.
+
+76
+00:08:22.293 --> 00:08:27.563
+A transition near an answer token can reflect retrieval rather than initial storage.
+
+77
+00:08:27.563 --> 00:08:35.861
+Choose pairs that hold the final answer fixed while changing a binding, then pairs that change the answer while preserving retrieval structure.
+
+78
+00:08:35.861 --> 00:08:41.941
+If the predictions never differ, more interventions of that same kind cannot separate the mechanisms.
+
+79
+00:08:41.941 --> 00:08:47.339
+The closing example combines positional, lexical, and reflexive cues for retrieval.
+
+80
+00:08:47.339 --> 00:08:54.976
+When all cues refer to the same object, a model switching strategies is indistinguishable from a model following one rule.
+
+81
+00:08:54.976 --> 00:09:01.397
+Make the cues point to different objects and measure the distribution of predictions. Vary each cue in turn.
+
+82
+00:09:01.397 --> 00:09:09.312
+A weighted mixture is a candidate account of the pattern. Fit its weights on development examples and test fresh combinations.
+
+83
+00:09:09.312 --> 00:09:17.248
+A match in aggregate can still hide several internal implementations. Use selective patches to test which routes contribute.
+
+84
+00:09:17.248 --> 00:09:27.040
+Control, mediation, abstraction, and counterfactual design each provide a different piece of evidence. Next we'll make the edits themselves precise.
+
