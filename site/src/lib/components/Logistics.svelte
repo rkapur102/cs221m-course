@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { href } from '../paths';
-	import Emails from './Emails.svelte';
 </script>
 
 <div class="logistics">
 	<ul class="facts">
 		<li><b>Time:</b> Monday, Wednesday 2:30pm-3:50pm</li>
 		<li><b>Location:</b> McMurtry Art Building, Oshman</li>
-		<li id="logistics-office-hours"><b>Office hours:</b> By appointment. Email <Emails /> to schedule.</li>
+		<li id="logistics-office-hours"><b>Office hours:</b> By appointment.</li>
 	</ul>
 
 	<h3 id="logistics-coursework">Coursework</h3>
